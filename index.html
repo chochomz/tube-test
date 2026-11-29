@@ -2412,27 +2412,26 @@
     .skin-eq-bars span:nth-child(4) { animation-delay: 0.12s; background: #ff4757; }
     @keyframes skinEqAnim { from { height: 3px; } to { height: 11px; } }
 
-    /* 성경말씀 무한 슬라이드 바 + 최상단 우측 성경책 이모지(좌측 음영 밑으로 글 통과) */
+    /* 성경말씀 무한 슬라이드 바 + 우측 디자인 성경아이콘(아래 설정창과 0px 수직정렬 · 테두리 없음 · 테마 자동 조화) */
     .faith-verse-bar {
       display: flex;
       align-items: center;
       gap: 0;
-      min-height: 33px;
+      min-height: 31px;
       height: auto;
-      padding: 1px 0 1px 6px;
+      padding: 0 0 0 6px;
       margin-bottom: 5px;
       border-radius: 7px;
       overflow: hidden;
-      background: var(--faith-bar-bg, rgba(255, 255, 255, 0.08));
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--faith-bar-bg, rgba(255, 255, 255, 0.06));
+      border: none;
     }
     body.light-skin .faith-verse-bar {
-      background: var(--faith-bar-bg, rgba(0, 0, 0, 0.06));
-      border-color: rgba(0, 0, 0, 0.12);
+      background: var(--faith-bar-bg, rgba(0, 0, 0, 0.05));
     }
     body.tablet-mode .faith-verse-bar {
-      min-height: 46px;
-      padding: 1px 0 1px 10px;
+      min-height: 44px;
+      padding: 0 0 0 10px;
       margin-bottom: 8px;
       border-radius: 10px;
     }
@@ -2477,44 +2476,66 @@
     .fv-bible-ctrl {
       position: relative;
       z-index: 3;
+      width: 31px;
+      height: 31px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      padding: 1px 2px 1px 6px;
-      background: var(--header-box-rgba);
-      border-left: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: -7px 0 10px -4px rgba(0, 0, 0, 0.44);
+      padding: 0;
+      background: var(--faith-bar-bg, var(--header-box-rgba));
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: -7px 0 10px -4px rgba(0, 0, 0, 0.42);
     }
     body.light-skin .fv-bible-ctrl {
-      border-left-color: rgba(0, 0, 0, 0.14);
-      box-shadow: -7px 0 10px -4px rgba(0, 0, 0, 0.24);
+      border-left-color: rgba(0, 0, 0, 0.12);
+      box-shadow: -7px 0 10px -4px rgba(0, 0, 0, 0.22);
     }
     .fv-bible-btn {
       width: 31px;
       height: 31px;
       border-radius: 7px;
-      border: 1px solid #353535;
-      background: var(--settings-btn-bg);
-      color: var(--settings-btn-fg);
-      font-size: 15px;
-      line-height: 1;
+      border: none;
+      background: transparent;
+      color: var(--faith-verse-fg, var(--header-border-color, var(--settings-btn-fg)));
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background 0.15s, transform 0.1s;
+      padding: 0;
+      opacity: 0.92;
+      transition: opacity 0.15s, transform 0.12s, background 0.15s;
     }
-    .fv-bible-btn:active { background: #333; transform: scale(0.94); }
+    body.light-skin .fv-bible-btn {
+      color: var(--faith-verse-fg, var(--tab-text-color, #27272a));
+    }
+    .fv-bible-btn:active {
+      background: rgba(128, 128, 128, 0.18);
+      transform: scale(0.92);
+      opacity: 1;
+    }
+    .fv-bible-svg {
+      width: 19px;
+      height: 19px;
+      display: block;
+      filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.28));
+    }
+    body.light-skin .fv-bible-svg {
+      filter: none;
+    }
     body.tablet-mode .fv-bible-ctrl {
-      padding: 1px 3px 1px 9px;
+      width: 44px;
+      height: 44px;
     }
     body.tablet-mode .fv-bible-btn {
       width: 44px;
       height: 44px;
       border-radius: 10px;
-      font-size: 21px;
+    }
+    body.tablet-mode .fv-bible-svg {
+      width: 26px;
+      height: 26px;
     }
     @keyframes faithVerseMarquee {
       0% { transform: translate3d(0, 0, 0); }
@@ -2595,27 +2616,102 @@
       border-color: rgba(0, 0, 0, 0.16);
       color: #18181b;
     }
-    .faith-gem-result-text {
-      font-size: 11.5px;
-      line-height: 1.48;
-      white-space: pre-wrap;
+    .faith-gem-status {
+      font-size: 11px;
+      line-height: 1.42;
+      opacity: 0.85;
+      padding: 2px 2px;
+    }
+    .faith-gem-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 175px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding-right: 2px;
+    }
+    .faith-gem-list::-webkit-scrollbar { width: 4px; }
+    .faith-gem-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 4px;
+    }
+    .faith-gem-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    body.light-skin .faith-gem-row {
+      background: rgba(0, 0, 0, 0.04);
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+    .faith-gem-item-txt {
+      flex: 1;
+      min-width: 0;
+      font-size: 11px;
+      line-height: 1.4;
       word-break: keep-all;
+      overflow-wrap: anywhere;
       user-select: text;
       -webkit-user-select: text;
     }
-    .faith-gem-insert-btn {
-      width: 100%;
-      padding: 7px 10px;
-      border-radius: 7px;
+    .faith-gem-pick-btn {
+      padding: 4px 8px;
+      border-radius: 5px;
       border: none;
       background: #f5c542;
       color: #111111;
-      font-size: 11.5px;
+      font-size: 10px;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 1px;
       transition: transform 0.1s, opacity 0.15s;
     }
-    .faith-gem-insert-btn:active { transform: scale(0.98); opacity: 0.9; }
+    .faith-gem-pick-btn:active { transform: scale(0.94); }
+    .faith-gem-pick-btn.picked {
+      background: #4ade80;
+      color: #052e16;
+    }
+    .faith-gem-pager {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .faith-gem-pager.show { display: flex; }
+    body.light-skin .faith-gem-pager { border-top-color: rgba(0, 0, 0, 0.12); }
+    .faith-gem-page-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.1);
+      color: inherit;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .faith-gem-page-btn.next-btn {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+    .faith-gem-page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .faith-gem-page-info {
+      font-size: 10.5px;
+      font-weight: 700;
+      opacity: 0.8;
+      font-variant-numeric: tabular-nums;
+    }
     .faith-sec-card {
       display: flex;
       flex-direction: column;
@@ -2681,8 +2777,13 @@
     body.tablet-mode .faith-modal-title { font-size: 17px; }
     body.tablet-mode .faith-gem-box,
     body.tablet-mode .faith-sec-card { padding: 11px 12px; gap: 8px; border-radius: 11px; }
-    body.tablet-mode .faith-gem-result-text { font-size: 14px; }
-    body.tablet-mode .faith-gem-insert-btn { padding: 9px 12px; font-size: 13.5px; }
+    body.tablet-mode .faith-gem-list { max-height: 245px; gap: 6px; }
+    body.tablet-mode .faith-gem-row { padding: 7px 9px; }
+    body.tablet-mode .faith-gem-item-txt { font-size: 13px; line-height: 1.45; }
+    body.tablet-mode .faith-gem-pick-btn { padding: 5px 11px; font-size: 12px; }
+    body.tablet-mode .faith-gem-page-btn,
+    body.tablet-mode .faith-gem-page-info,
+    body.tablet-mode .faith-gem-status { font-size: 12.5px; }
     body.tablet-mode .faith-color-grid-256 { height: 136px; gap: 1.5px; padding: 3px; }
 
     /* 설정 > 테마변경 탭 & 말씀·절기 설정 서랍 */
@@ -3661,7 +3762,7 @@
       <div class="faith-verse-bar" id="faithVerseBar">
         <div class="fv-marquee" id="faithVerseMarquee" title="터치 시 일시정지 / 재개"><div class="fv-track" id="faithVerseTrack"></div></div>
         <div class="fv-bible-ctrl">
-          <button type="button" class="fv-bible-btn" id="faithBibleOpenBtn" onclick="openFaithModal(event)" title="말씀 설정 및 성경 검색">📖</button>
+          <button type="button" class="fv-bible-btn" id="faithBibleOpenBtn" onclick="openFaithModal(event)" title="말씀 설정 및 성경 검색" aria-label="말씀 설정"><svg class="fv-bible-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5h11A2.5 2.5 0 0 1 19 6v13.5a1 1 0 0 1-1 1H6.5a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M4.5 18.5A2 2 0 0 1 6.5 16.5H19"/><path d="M12 7.2v6.1"/><path d="M9.6 9.6h4.8"/></svg></button>
         </div>
       </div>
       <div class="skin-deco-bar" id="skinDecoBar"><span class="skin-deco-l" id="skinDecoL"></span><span class="skin-deco-r" id="skinDecoR"></span></div>
@@ -4062,23 +4163,28 @@
   <div id="faith-modal-overlay" onclick="if(event.target===this){closeFaithModal()}">
     <div class="manage-modal-box">
       <div class="settings-tabs-header">
-        <div class="faith-modal-title">📖 말씀</div>
+        <div class="faith-modal-title"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5h11A2.5 2.5 0 0 1 19 6v13.5a1 1 0 0 1-1 1H6.5a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M4.5 18.5A2 2 0 0 1 6.5 16.5H19"/><path d="M12 7.2v6.1"/><path d="M9.6 9.6h4.8"/></svg><span>말씀</span></div>
         <button type="button" class="settings-x-btn" onclick="closeFaithModal()" title="닫기">✕</button>
       </div>
 
       <div class="faith-modal-scroll">
-        <!-- 상부: 관련정보 스타일 제미나이 성경 장절 검색 & 슬라이드 자동 이동 -->
+        <!-- 상부: 관련정보 스타일 제미나이 성경 10구절 검색 + 다음 10구절 페이징 + 선택 자동 추가 -->
         <div class="faith-gem-box">
           <div class="faith-gem-head">
-            <button type="button" class="ly-gemini-main-btn" id="faithGemSearchBtn" onclick="searchBibleVerseWithGemini()" title="제미나이 성경 말씀 검색">✦ 말씀검색</button>
-            <form class="ly-custom-search-wrap" action="javascript:void(0)" onsubmit="event.preventDefault(); searchBibleVerseWithGemini(); return false;">
-              <input type="search" id="faithBibleQueryInput" class="ly-custom-input" enterkeyhint="search" placeholder="예: 요한복음 3:16, 시편 23:1 (터치 시 비움)" autocomplete="off" onfocus="this.value=''" onclick="this.value=''" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault(); searchBibleVerseWithGemini();}">
+            <button type="button" class="ly-gemini-main-btn" id="faithGemSearchBtn" onclick="searchBibleVerseWithGemini('new')" title="제미나이 성경 말씀 10구절 검색">✦ 말씀검색</button>
+            <form class="ly-custom-search-wrap" action="javascript:void(0)" onsubmit="event.preventDefault(); searchBibleVerseWithGemini('new'); return false;">
+              <input type="search" id="faithBibleQueryInput" class="ly-custom-input" enterkeyhint="search" placeholder="예: 사랑, 평안, 시편 23편, 요 3장" autocomplete="off" onfocus="this.value=''" onclick="this.value=''" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault(); searchBibleVerseWithGemini('new');}">
               <button type="submit" class="ly-confirm-btn">검색</button>
             </form>
           </div>
           <div class="faith-gem-result" id="faithGemResultBox">
-            <div class="faith-gem-result-text" id="faithGemResultText"></div>
-            <button type="button" class="faith-gem-insert-btn" id="faithGemInsertBtn" onclick="insertSearchedBibleVerseToSlide()" style="display:none;">📥 슬라이드 창에 바로 넣기</button>
+            <div class="faith-gem-status" id="faithGemStatus"></div>
+            <div class="faith-gem-list" id="faithGemList"></div>
+            <div class="faith-gem-pager" id="faithGemPager">
+              <button type="button" class="faith-gem-page-btn" id="faithGemPrevBtn" onclick="searchBibleVerseWithGemini('prev')">◀ 이전</button>
+              <span class="faith-gem-page-info" id="faithGemPageInfo">1페이지</span>
+              <button type="button" class="faith-gem-page-btn next-btn" id="faithGemNextBtn" onclick="searchBibleVerseWithGemini('next')">다음 10구절 ▶</button>
+            </div>
           </div>
         </div>
 
@@ -4511,7 +4617,7 @@
     let currentSkinCategory = 'all';
     let customThemeBackup = null;
     let faithConfig = { showMode: 'faith', speed: 'normal', fontSize: 'normal', textColor: '', verses: [] };
-    let lastSearchedBibleVerse = '';
+    let bibleSearchState = { query: '', pages: [], pageIdx: 0, seenRefs: [], loading: false };
     let savedMobileTopBeforeLyrics = null;
     let mobileUserDraggedWhileLyricsOpen = false;
     let blackoutWakeLock = null;
@@ -6033,24 +6139,139 @@
       return { text: '', error: lastErr || '네트워크 오류', hadAuthErr };
     }
 
-    async function searchBibleVerseWithGemini() {
+    function parseBibleSearchLines(rawText) {
+      const lines = String(rawText || '').split(/\r?\n/);
+      const out = [];
+      const seen = new Set();
+      for (const rawLine of lines) {
+        let s = String(rawLine || '')
+          .replace(/\*\*/g, '')
+          .replace(/^\s*(?:\d+[.)]|[-•*]\s*)+/, '')
+          .replace(/^["'「『]+|["'」』]+$/g, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+        if (!s || s.length < 8) continue;
+        if (!/[가-힣]/.test(s)) continue;
+        if (/^(아래|다음은|요청하신|관련된|참고|이상입니다)/.test(s)) continue;
+        s = s.slice(0, 160);
+        if (!seen.has(s)) {
+          seen.add(s);
+          out.push(s);
+        }
+        if (out.length >= 10) break;
+      }
+      return out;
+    }
+
+    function extractBibleRefKey(line) {
+      const m = String(line || '').match(/^([가-힣0-9\s]{1,18}\d+\s*[:장편]\s*\d+(?:\s*[-~]\s*\d+)?)/);
+      return m ? m[1].trim() : String(line || '').slice(0, 18).trim();
+    }
+
+    function renderBibleSearchPage() {
+      const listEl = document.getElementById('faithGemList');
+      const statusEl = document.getElementById('faithGemStatus');
+      const pagerEl = document.getElementById('faithGemPager');
+      const prevBtn = document.getElementById('faithGemPrevBtn');
+      const nextBtn = document.getElementById('faithGemNextBtn');
+      const infoEl = document.getElementById('faithGemPageInfo');
+      if (!listEl) return;
+
+      const items = bibleSearchState.pages[bibleSearchState.pageIdx] || [];
+      const pageNum = bibleSearchState.pageIdx + 1;
+      const startNum = bibleSearchState.pageIdx * 10 + 1;
+      const savedSet = new Set(Array.isArray(faithConfig.verses) ? faithConfig.verses : []);
+
+      listEl.innerHTML = '';
+      if (statusEl) {
+        statusEl.textContent = '"' + bibleSearchState.query + '" 관련 말씀 ' + items.length + '구절 (원하는 구절의 [+ 넣기] 터치)';
+      }
+
+      const frag = document.createDocumentFragment();
+      items.forEach((verse, idx) => {
+        const row = document.createElement('div');
+        row.className = 'faith-gem-row';
+
+        const txt = document.createElement('div');
+        txt.className = 'faith-gem-item-txt';
+        txt.textContent = (startNum + idx) + '. ' + verse;
+
+        const pickBtn = document.createElement('button');
+        pickBtn.type = 'button';
+        const already = savedSet.has(verse);
+        pickBtn.className = 'faith-gem-pick-btn' + (already ? ' picked' : '');
+        pickBtn.textContent = already ? '✓ 넣음' : '+ 넣기';
+        pickBtn.onclick = () => insertBibleVerseItemToSlide(verse, pickBtn);
+
+        row.appendChild(txt);
+        row.appendChild(pickBtn);
+        frag.appendChild(row);
+      });
+      listEl.appendChild(frag);
+      listEl.scrollTop = 0;
+
+      if (pagerEl) pagerEl.classList.toggle('show', items.length > 0);
+      if (prevBtn) prevBtn.disabled = (bibleSearchState.pageIdx <= 0) || bibleSearchState.loading;
+      if (nextBtn) {
+        nextBtn.disabled = bibleSearchState.loading;
+        nextBtn.textContent = bibleSearchState.loading ? '불러오는 중...' : '다음 10구절 ▶';
+      }
+      if (infoEl) infoEl.textContent = pageNum + '페이지 (' + startNum + '~' + (startNum + items.length - 1) + ')';
+    }
+
+    async function searchBibleVerseWithGemini(pageMode = 'new') {
+      if (bibleSearchState.loading) return;
       const inp = document.getElementById('faithBibleQueryInput');
       const btn = document.getElementById('faithGemSearchBtn');
       const resBox = document.getElementById('faithGemResultBox');
-      const resTxt = document.getElementById('faithGemResultText');
-      const insBtn = document.getElementById('faithGemInsertBtn');
-      const q = inp ? inp.value.trim() : '';
+      const statusEl = document.getElementById('faithGemStatus');
+      const listEl = document.getElementById('faithGemList');
+      const pagerEl = document.getElementById('faithGemPager');
+      const nextBtn = document.getElementById('faithGemNextBtn');
       if (inp) inp.blur();
-      if (!q) {
-        if (inp) inp.focus();
+
+      // 이전 페이지 즉시 복원
+      if (pageMode === 'prev') {
+        if (bibleSearchState.pageIdx > 0) {
+          bibleSearchState.pageIdx -= 1;
+          renderBibleSearchPage();
+        }
         return;
       }
 
-      lastSearchedBibleVerse = '';
+      // 다음 페이지가 이미 캐시되어 있으면 API 호출 없이 즉시 표시
+      if (pageMode === 'next') {
+        if (!bibleSearchState.query) return;
+        if (bibleSearchState.pageIdx + 1 < bibleSearchState.pages.length) {
+          bibleSearchState.pageIdx += 1;
+          renderBibleSearchPage();
+          return;
+        }
+      } else {
+        const q = inp ? inp.value.trim() : '';
+        if (!q) {
+          if (inp) inp.focus();
+          return;
+        }
+        bibleSearchState = { query: q, pages: [], pageIdx: 0, seenRefs: [], loading: false };
+      }
+
+      const q = bibleSearchState.query;
+      const nextPageNum = bibleSearchState.pages.length + 1;
+      bibleSearchState.loading = true;
+
       if (resBox) resBox.classList.add('show');
-      if (insBtn) insBtn.style.display = 'none';
-      if (resTxt) resTxt.textContent = '✦ "' + q + '" 성경 말씀을 찾는 중...';
+      if (pageMode === 'new') {
+        if (listEl) listEl.innerHTML = '';
+        if (pagerEl) pagerEl.classList.remove('show');
+      }
+      if (statusEl) {
+        statusEl.textContent = pageMode === 'next'
+          ? '✦ "' + q + '" 다음 10구절(' + nextPageNum + '페이지)을 찾는 중...'
+          : '✦ "' + q + '" 관련 성경 말씀 10구절을 찾는 중...';
+      }
       if (btn) btn.textContent = '✦ 검색중...';
+      if (nextBtn) { nextBtn.disabled = true; nextBtn.textContent = '불러오는 중...'; }
 
       if (!getEffectiveGeminiApiKey() && fbReady && db) {
         await forceRefreshGeminiKeyFromCloud();
@@ -6058,21 +6279,30 @@
       let apiKey = getEffectiveGeminiApiKey();
       let projectId = getEffectiveGeminiProjectId();
       if (!apiKey) {
+        bibleSearchState.loading = false;
         if (btn) btn.textContent = '✦ 말씀검색';
-        if (resTxt) resTxt.textContent = '⚠️ 제미나이 API 키가 등록되어 있지 않습니다. 설정(⚙) > 로그인 탭에서 API 키를 저장해 주세요.';
+        if (statusEl) statusEl.textContent = '⚠️ 제미나이 API 키가 등록되어 있지 않습니다. 설정(⚙) > 로그인 탭에서 API 키를 저장해 주세요.';
         return;
       }
 
-      const prompt = '사용자가 요청한 성경 장절 또는 성경 말씀: "' + q + '"\n' +
-        '한국어 성경(개역개정 기준)으로 해당 성경 구절의 정확한 장절과 본문을 슬라이드 배너용 한 줄로 정확하게 출력해줘.\n' +
-        '출력 형식 예시: 요한복음 3:16 · 하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 그를 믿는 자마다 멸망하지 않고 영생을 얻게 하려 하심이라\n' +
-        '규칙: 인사말, 설명, 따옴표, 마크다운 기호(**) 없이 오직 "성경책 장:절 · 말씀 본문" 한 줄만 깔끔하게 출력할 것. 요청한 절이 여러 절이면 이어서 자연스럽게 한 줄로 출력하고, 155자 이내로 정확히 작성할 것.';
+      const excludeStr = bibleSearchState.seenRefs.length > 0
+        ? '\n이미 출력한 구절(절대 중복 금지): ' + bibleSearchState.seenRefs.slice(-40).join(', ')
+        : '';
+
+      const prompt = '사용자가 검색한 성경 주제 또는 장절: "' + q + '"\n' +
+        '한국어 성경(개역개정 기준)에서 검색어와 가장 잘 맞는 성경 구절 정확히 10개를 찾아 한 줄에 하나씩 총 10줄로 출력해줘.' +
+        excludeStr + '\n' +
+        '출력 형식 (번호와 인사말 없이 오직 아래 형식 10줄만 출력):\n' +
+        '요한복음 3:16 · 하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 그를 믿는 자마다 멸망하지 않고 영생을 얻게 하려 하심이라\n' +
+        '규칙:\n' +
+        '1. 정확히 10줄, 각 줄은 "성경책 장:절 · 말씀 본문" 형식이며 150자 이내.\n' +
+        '2. 특정 장절(예: 시편 23편, 요한복음 3장)을 입력했다면 해당 장의 절들을 순서대로 포함하고, 부족하면 가장 밀접한 관련 구절로 총 10구절을 채울 것.\n' +
+        '3. 마크다운(**), 따옴표, 번호(1.), 머리말/맺음말 없이 순수 말씀 10줄만 출력할 것.';
 
       let res = await runBibleGeminiQueryOnce(prompt, apiKey, projectId);
 
-      // 모바일 로컬에 구형/오류 키가 캐시되어 403/401이 난 경우: DB 공용 키 강제 재동기화 후 1회 자동 재시도
       if (!res.text && res.hadAuthErr && fbReady && db) {
-        if (resTxt) resTxt.textContent = '🔄 DB에서 최신 공용 API 키를 다시 불러와 재시도 중...';
+        if (statusEl) statusEl.textContent = '🔄 DB에서 최신 공용 API 키를 다시 불러와 재시도 중...';
         const prevKey = apiKey;
         const prevPid = projectId;
         await forceRefreshGeminiKeyFromCloud();
@@ -6084,34 +6314,38 @@
         }
       }
 
+      bibleSearchState.loading = false;
       if (btn) btn.textContent = '✦ 말씀검색';
+
       if (res.text) {
-        const cleaned = res.text
-          .replace(/\*\*/g, '')
-          .replace(/^["'「『]+|["'」』]+$/g, '')
-          .replace(/\s*\n+\s*/g, ' ')
-          .replace(/\s{2,}/g, ' ')
-          .trim()
-          .slice(0, 160);
-        lastSearchedBibleVerse = cleaned;
-        if (resTxt) resTxt.textContent = '📜 ' + cleaned;
-        if (insBtn) {
-          insBtn.textContent = '📥 슬라이드 창에 바로 넣기';
-          insBtn.style.display = 'block';
+        const parsed = parseBibleSearchLines(res.text);
+        if (parsed.length > 0) {
+          parsed.forEach(line => {
+            const refKey = extractBibleRefKey(line);
+            if (refKey && !bibleSearchState.seenRefs.includes(refKey)) {
+              bibleSearchState.seenRefs.push(refKey);
+            }
+          });
+          bibleSearchState.pages.push(parsed);
+          bibleSearchState.pageIdx = bibleSearchState.pages.length - 1;
+          renderBibleSearchPage();
+        } else {
+          if (statusEl) statusEl.textContent = '✕ 검색 결과를 구절 형식으로 읽지 못했습니다. 다시 시도해 주세요.';
+          if (nextBtn) { nextBtn.disabled = false; nextBtn.textContent = '다음 10구절 ▶'; }
         }
       } else {
-        if (resTxt) resTxt.textContent = '✕ 성경 말씀을 불러오지 못했습니다 (' + res.error + ').';
+        if (statusEl) statusEl.textContent = '✕ 성경 말씀을 불러오지 못했습니다 (' + res.error + ').';
+        if (nextBtn) { nextBtn.disabled = false; nextBtn.textContent = '다음 10구절 ▶'; }
       }
     }
 
-    function insertSearchedBibleVerseToSlide() {
-      const val = String(lastSearchedBibleVerse || '').trim().slice(0, 160);
+    function insertBibleVerseItemToSlide(verseText, btnEl) {
+      const val = String(verseText || '').trim().slice(0, 160);
       if (!val) return;
       if (!Array.isArray(faithConfig.verses)) faithConfig.verses = [];
-      const insBtn = document.getElementById('faithGemInsertBtn');
 
       if (faithConfig.verses.includes(val)) {
-        if (insBtn) insBtn.textContent = '✓ 이미 슬라이드 목록에 들어 있습니다';
+        if (btnEl) { btnEl.classList.add('picked'); btnEl.textContent = '✓ 넣음'; }
         return;
       }
       if (faithConfig.verses.length >= MAX_FAITH_VERSES) {
@@ -6128,7 +6362,7 @@
       applyFaithVerseBarToDOM();
       persistFaithConfig(true);
       renderFaithConfigUI();
-      if (insBtn) insBtn.textContent = '✓ 슬라이드 창에 자동 반영 완료!';
+      if (btnEl) { btnEl.classList.add('picked'); btnEl.textContent = '✓ 넣음'; }
     }
 
     function setFaithShowMode(mode) {
