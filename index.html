@@ -1467,6 +1467,7 @@
     body.blackout-active .feed-scroll-sentinel,
     body.blackout-active #slide-bookmark,
     body.blackout-active #manage-modal-overlay,
+    body.blackout-active #faith-modal-overlay,
     body.blackout-active #settings-auth-overlay { visibility: hidden !important; }
     #battery-blackout-overlay {
       position: fixed;
@@ -2411,42 +2412,51 @@
     .skin-eq-bars span:nth-child(4) { animation-delay: 0.12s; background: #ff4757; }
     @keyframes skinEqAnim { from { height: 3px; } to { height: 11px; } }
 
-    /* 성경말씀 무한 슬라이드 바 (모든 테마 지원 · 초저속 정속 무한루프 · 가변 폰트 크기) */
+    /* 성경말씀 무한 슬라이드 바 + 최상단 우측 성경책 이모지(좌측 음영 밑으로 글 통과) */
     .faith-verse-bar {
-      display: none;
+      display: flex;
       align-items: center;
-      gap: 6px;
-      min-height: 22px;
+      gap: 0;
+      min-height: 33px;
       height: auto;
-      padding: 3px 7px;
+      padding: 1px 0 1px 6px;
       margin-bottom: 5px;
-      border-radius: 6px;
+      border-radius: 7px;
       overflow: hidden;
       background: var(--faith-bar-bg, rgba(255, 255, 255, 0.08));
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
-    body.faith-bar-on .faith-verse-bar { display: flex; }
+    body.light-skin .faith-verse-bar {
+      background: var(--faith-bar-bg, rgba(0, 0, 0, 0.06));
+      border-color: rgba(0, 0, 0, 0.12);
+    }
     body.tablet-mode .faith-verse-bar {
-      min-height: 28px;
-      padding: 4px 10px;
+      min-height: 46px;
+      padding: 1px 0 1px 10px;
       margin-bottom: 8px;
-      gap: 9px;
-      border-radius: 8px;
+      border-radius: 10px;
     }
     .fv-marquee {
       flex: 1;
       min-width: 0;
       overflow: hidden;
       position: relative;
-      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
-      mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+      z-index: 1;
+      padding-right: 10px;
+      cursor: pointer;
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 calc(100% - 14px), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 calc(100% - 14px), transparent 100%);
+    }
+    body:not(.faith-bar-on) .fv-track {
+      visibility: hidden;
+      animation-play-state: paused !important;
     }
     .fv-track {
       display: inline-flex;
       align-items: center;
       white-space: nowrap;
       will-change: transform;
-      color: var(--faith-verse-fg, var(--search-fg));
+      color: var(--faith-verse-custom-fg, var(--faith-verse-fg, var(--search-fg)));
       animation: faithVerseMarquee var(--faith-verse-dur, 40s) linear infinite;
     }
     .fv-half {
@@ -2454,7 +2464,6 @@
       align-items: center;
       flex-shrink: 0;
     }
-    .faith-verse-bar:hover .fv-track,
     .faith-verse-bar.fv-paused .fv-track {
       animation-play-state: paused;
     }
@@ -2465,10 +2474,210 @@
       padding-right: 48px;
       letter-spacing: 0.15px;
     }
+    .fv-bible-ctrl {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 1px 2px 1px 6px;
+      background: var(--header-box-rgba);
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: -7px 0 10px -4px rgba(0, 0, 0, 0.44);
+    }
+    body.light-skin .fv-bible-ctrl {
+      border-left-color: rgba(0, 0, 0, 0.14);
+      box-shadow: -7px 0 10px -4px rgba(0, 0, 0, 0.24);
+    }
+    .fv-bible-btn {
+      width: 31px;
+      height: 31px;
+      border-radius: 7px;
+      border: 1px solid #353535;
+      background: var(--settings-btn-bg);
+      color: var(--settings-btn-fg);
+      font-size: 15px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .fv-bible-btn:active { background: #333; transform: scale(0.94); }
+    body.tablet-mode .fv-bible-ctrl {
+      padding: 1px 3px 1px 9px;
+    }
+    body.tablet-mode .fv-bible-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      font-size: 21px;
+    }
     @keyframes faithVerseMarquee {
       0% { transform: translate3d(0, 0, 0); }
       100% { transform: translate3d(-50%, 0, 0); }
     }
+
+    /* 독립 [말씀 설정창] 모달 (#faith-modal-overlay) */
+    #faith-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 10002;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: calc(env(safe-area-inset-top, 0px) + 8px) calc(env(safe-area-inset-right, 0px) + 6px) calc(env(safe-area-inset-bottom, 0px) + 8px) calc(env(safe-area-inset-left, 0px) + 6px);
+      touch-action: pan-y;
+    }
+    .faith-modal-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--settings-modal-fg);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .faith-modal-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 3px;
+    }
+    .faith-modal-scroll::-webkit-scrollbar { width: 5px; }
+    .faith-modal-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 4px;
+    }
+    .faith-gem-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 9px;
+      background: rgba(244, 114, 182, 0.08);
+      border: 1px solid rgba(244, 114, 182, 0.38);
+      flex-shrink: 0;
+    }
+    body.light-skin .faith-gem-box {
+      background: rgba(2, 132, 199, 0.06);
+      border-color: rgba(2, 132, 199, 0.32);
+    }
+    .faith-gem-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .faith-gem-result {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 9px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .faith-gem-result.show { display: flex; }
+    body.light-skin .faith-gem-result {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: rgba(0, 0, 0, 0.16);
+      color: #18181b;
+    }
+    .faith-gem-result-text {
+      font-size: 11.5px;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .faith-gem-insert-btn {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: none;
+      background: #f5c542;
+      color: #111111;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .faith-gem-insert-btn:active { transform: scale(0.98); opacity: 0.9; }
+    .faith-sec-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+    body.light-skin .faith-sec-card {
+      background: rgba(0, 0, 0, 0.05);
+      border-color: rgba(0, 0, 0, 0.14);
+    }
+    .faith-color-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .faith-color-cur {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+    .faith-color-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      display: inline-block;
+    }
+    .faith-color-grid-16 {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .faith-c16-btn {
+      height: 24px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.1s, box-shadow 0.12s;
+    }
+    .faith-c16-btn:active { transform: scale(0.92); }
+    .faith-c16-btn.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px #f472b6;
+      transform: scale(1.06);
+      z-index: 2;
+    }
+    body.tablet-mode .faith-modal-title { font-size: 17px; }
+    body.tablet-mode .faith-gem-box,
+    body.tablet-mode .faith-sec-card { padding: 11px 12px; gap: 8px; border-radius: 11px; }
+    body.tablet-mode .faith-gem-result-text { font-size: 14px; }
+    body.tablet-mode .faith-gem-insert-btn { padding: 9px 12px; font-size: 13.5px; }
+    body.tablet-mode .faith-c16-btn { height: 32px; border-radius: 7px; }
 
     /* 설정 > 테마변경 탭 & 말씀·절기 설정 서랍 */
     #settings-pane-theme { overflow: hidden; }
@@ -3443,8 +3652,11 @@
   <div class="top-header">
     <div class="header-unified-box">
       <svg class="header-dash-svg" preserveAspectRatio="none"><rect id="headerDashRect" x="1.2" y="1.2" width="calc(100% - 2.4px)" height="calc(100% - 2.4px)" rx="9" ry="9" fill="none" stroke="var(--header-border-color)" stroke-width="2.2" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/></svg>
-      <div class="faith-verse-bar" id="faithVerseBar" title="터치 시 일시정지 / 재개">
-        <div class="fv-marquee"><div class="fv-track" id="faithVerseTrack"></div></div>
+      <div class="faith-verse-bar" id="faithVerseBar">
+        <div class="fv-marquee" id="faithVerseMarquee" title="터치 시 일시정지 / 재개"><div class="fv-track" id="faithVerseTrack"></div></div>
+        <div class="fv-bible-ctrl">
+          <button type="button" class="fv-bible-btn" id="faithBibleOpenBtn" onclick="openFaithModal(event)" title="말씀 설정 및 성경 검색">📖</button>
+        </div>
       </div>
       <div class="skin-deco-bar" id="skinDecoBar"><span class="skin-deco-l" id="skinDecoL"></span><span class="skin-deco-r" id="skinDecoR"></span></div>
       <div class="header-top-row">
@@ -3636,7 +3848,7 @@
         <div class="manage-list" id="manageTabList"></div>
       </div>
 
-      <!-- 탭 1-1: 30종 스킨 테마 변경 + 절기명 변경 + 성경말씀 슬라이드 설정 -->
+      <!-- 탭 1-1: 30종 스킨 테마 변경 (말씀 기능 독립으로 전체 공간 확보) -->
       <div class="settings-pane active" id="settings-pane-theme">
         <div class="theme-pane-top">
           <div class="theme-pane-status">
@@ -3644,44 +3856,7 @@
               <span class="theme-device-badge" id="themeDeviceBadge">📱 모바일</span>
               <span class="theme-active-name" id="themeActiveName">0. 기본 (내 색상)</span>
             </div>
-            <button type="button" class="faith-cfg-toggle-btn" id="faithCfgToggleBtn" onclick="toggleFaithConfigDrawer()">📖 말씀·절기▾</button>
           </div>
-
-          <div class="faith-cfg-drawer" id="faithConfigDrawer">
-            <div class="fc-row">
-              <span class="fc-lbl">표시 범위</span>
-              <div class="fc-btns">
-                <button type="button" class="fc-btn" data-fshow="faith" onclick="setFaithShowMode('faith')">신앙테마만</button>
-                <button type="button" class="fc-btn" data-fshow="all" onclick="setFaithShowMode('all')">모든테마 ON</button>
-                <button type="button" class="fc-btn" data-fshow="off" onclick="setFaithShowMode('off')">끄기</button>
-              </div>
-            </div>
-            <div class="fc-row">
-              <span class="fc-lbl">슬라이드 속도</span>
-              <div class="fc-btns">
-                <button type="button" class="fc-btn" data-fspeed="slow" onclick="setFaithSpeed('slow')">느림</button>
-                <button type="button" class="fc-btn" data-fspeed="normal" onclick="setFaithSpeed('normal')">보통</button>
-                <button type="button" class="fc-btn" data-fspeed="fast" onclick="setFaithSpeed('fast')">빠름</button>
-              </div>
-            </div>
-            <div class="fc-row">
-              <span class="fc-lbl">슬라이드 글자</span>
-              <div class="fc-btns">
-                <button type="button" class="fc-btn" data-ffsize="small" onclick="setFaithFontSize('small')">작게</button>
-                <button type="button" class="fc-btn" data-ffsize="normal" onclick="setFaithFontSize('normal')">보통</button>
-                <button type="button" class="fc-btn" data-ffsize="large" onclick="setFaithFontSize('large')">크게</button>
-              </div>
-            </div>
-            <div class="fc-row" style="flex-direction:column; align-items:stretch; gap:4px;">
-              <span class="fc-lbl" id="faithVerseCountLbl">📖 내 성경말씀 추가 (0/20 · 여러 개 저장 시 이어서 슬라이드)</span>
-              <div class="fc-input-row">
-                <input type="text" id="faithVerseInput" class="fc-input" maxlength="160" placeholder="성경 구절 입력 (최대 20개까지 각자 저장)" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault(); addFaithCustomVerse();}">
-                <button type="button" class="fc-act-btn" onclick="addFaithCustomVerse()">추가</button>
-              </div>
-              <div class="fc-verses-list" id="faithVersesList"></div>
-            </div>
-          </div>
-
           <div class="theme-cat-filters" id="themeCatFilters"></div>
         </div>
         <div class="theme-cards-grid" id="themeCardsGrid"></div>
@@ -3874,6 +4049,85 @@
       </div>
 
       <button type="button" class="manage-close-btn" onclick="closeManageModal()">적용후 닫기</button>
+    </div>
+  </div>
+
+  <!-- 5-2. 독립 [말씀] 설정 모달 (제미나이 성경 장절 검색 + 슬라이드 자동 이동 + 16색 글자색) -->
+  <div id="faith-modal-overlay" onclick="if(event.target===this){closeFaithModal()}">
+    <div class="manage-modal-box">
+      <div class="settings-tabs-header">
+        <div class="faith-modal-title">📖 말씀</div>
+        <button type="button" class="settings-x-btn" onclick="closeFaithModal()" title="닫기">✕</button>
+      </div>
+
+      <div class="faith-modal-scroll">
+        <!-- 상부: 관련정보 스타일 제미나이 성경 장절 검색 & 슬라이드 자동 이동 -->
+        <div class="faith-gem-box">
+          <div class="faith-gem-head">
+            <button type="button" class="ly-gemini-main-btn" id="faithGemSearchBtn" onclick="searchBibleVerseWithGemini()" title="제미나이 성경 말씀 검색">✦ 말씀검색</button>
+            <form class="ly-custom-search-wrap" action="javascript:void(0)" onsubmit="event.preventDefault(); searchBibleVerseWithGemini(); return false;">
+              <input type="search" id="faithBibleQueryInput" class="ly-custom-input" enterkeyhint="search" placeholder="예: 요한복음 3:16, 시편 23:1 (터치 시 비움)" autocomplete="off" onfocus="this.value=''" onclick="this.value=''" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault(); searchBibleVerseWithGemini();}">
+              <button type="submit" class="ly-confirm-btn">검색</button>
+            </form>
+          </div>
+          <div class="faith-gem-result" id="faithGemResultBox">
+            <div class="faith-gem-result-text" id="faithGemResultText"></div>
+            <button type="button" class="faith-gem-insert-btn" id="faithGemInsertBtn" onclick="insertSearchedBibleVerseToSlide()" style="display:none;">📥 슬라이드 창에 바로 넣기</button>
+          </div>
+        </div>
+
+        <!-- 중부: 기존 말씀 슬라이드 설정 및 목록 기능 100% 보존 -->
+        <div class="faith-sec-card">
+          <div class="fc-row">
+            <span class="fc-lbl">표시 범위</span>
+            <div class="fc-btns">
+              <button type="button" class="fc-btn" data-fshow="faith" onclick="setFaithShowMode('faith')">신앙테마만</button>
+              <button type="button" class="fc-btn" data-fshow="all" onclick="setFaithShowMode('all')">모든테마 ON</button>
+              <button type="button" class="fc-btn" data-fshow="off" onclick="setFaithShowMode('off')">끄기</button>
+            </div>
+          </div>
+          <div class="fc-row">
+            <span class="fc-lbl">슬라이드 속도</span>
+            <div class="fc-btns">
+              <button type="button" class="fc-btn" data-fspeed="slow" onclick="setFaithSpeed('slow')">느림</button>
+              <button type="button" class="fc-btn" data-fspeed="normal" onclick="setFaithSpeed('normal')">보통</button>
+              <button type="button" class="fc-btn" data-fspeed="fast" onclick="setFaithSpeed('fast')">빠름</button>
+            </div>
+          </div>
+          <div class="fc-row">
+            <span class="fc-lbl">슬라이드 글자</span>
+            <div class="fc-btns">
+              <button type="button" class="fc-btn" data-ffsize="small" onclick="setFaithFontSize('small')">작게</button>
+              <button type="button" class="fc-btn" data-ffsize="normal" onclick="setFaithFontSize('normal')">보통</button>
+              <button type="button" class="fc-btn" data-ffsize="large" onclick="setFaithFontSize('large')">크게</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="faith-sec-card">
+          <span class="fc-lbl" id="faithVerseCountLbl">📖 슬라이드 문구 추가 (0/20 · 입력한 순수 문구만 슬라이드)</span>
+          <div class="fc-input-row">
+            <input type="text" id="faithVerseInput" class="fc-input" maxlength="160" placeholder="성경 구절 직접 입력 (최대 20개까지 각자 저장)" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault(); addFaithCustomVerse();}">
+            <button type="button" class="fc-act-btn" onclick="addFaithCustomVerse()">추가</button>
+          </div>
+          <div class="fc-verses-list" id="faithVersesList"></div>
+        </div>
+
+        <!-- 하부: 슬라이드 말씀 글자색 16색 변경 -->
+        <div class="faith-sec-card">
+          <div class="faith-color-head">
+            <span class="fc-lbl">🎨 슬라이드 말씀 글자색 (16색)</span>
+            <div class="faith-color-cur">
+              <span class="faith-color-dot" id="faithColorCurDot"></span>
+              <span id="faithColorCurHex">테마 기본</span>
+              <button type="button" class="fc-btn" onclick="setFaithTextColor('')">기본복원</button>
+            </div>
+          </div>
+          <div class="faith-color-grid-16" id="faithColorGrid16"></div>
+        </div>
+      </div>
+
+      <button type="button" class="manage-close-btn" onclick="closeFaithModal()">적용후 닫기</button>
     </div>
   </div>
 
@@ -4250,7 +4504,14 @@
     let currentSkinId = 'default';
     let currentSkinCategory = 'all';
     let customThemeBackup = null;
-    let faithConfig = { showMode: 'faith', verseMode: 'default', speed: 'normal', fontSize: 'normal', verses: [], badgeOverrides: {} };
+    let faithConfig = { showMode: 'faith', speed: 'normal', fontSize: 'normal', textColor: '', verses: [] };
+    let lastSearchedBibleVerse = '';
+    const FAITH_TEXT_COLORS_16 = [
+      '#ffffff', '#fef08a', '#fde68a', '#fed7aa',
+      '#fca5a5', '#f9a8d4', '#d8b4fe', '#bfdbfe',
+      '#a7f3d0', '#bef264', '#38bdf8', '#facc15',
+      '#fb923c', '#f43f5e', '#4ade80', '#18181b'
+    ];
     let savedMobileTopBeforeLyrics = null;
     let mobileUserDraggedWhileLyricsOpen = false;
     let blackoutWakeLock = null;
@@ -5413,11 +5674,10 @@
     function getDefaultFaithConfig() {
       return {
         showMode: 'faith',
-        verseMode: 'default',
         speed: 'normal',
         fontSize: 'normal',
-        verses: [],
-        badgeOverrides: {}
+        textColor: '',
+        verses: []
       };
     }
 
@@ -5441,6 +5701,11 @@
         ? { small: '12px', normal: '14px', large: '17px' }
         : { small: '10px', normal: '12px', large: '14.5px' };
       document.documentElement.style.setProperty('--faith-verse-size', sizePxMap[szKey] || '12px');
+      if (faithConfig.textColor && /^#[0-9a-fA-F]{6}$/.test(faithConfig.textColor)) {
+        document.documentElement.style.setProperty('--faith-verse-custom-fg', faithConfig.textColor.toLowerCase());
+      } else {
+        document.documentElement.style.removeProperty('--faith-verse-custom-fg');
+      }
 
       const trackEl = document.getElementById('faithVerseTrack');
       if (!trackEl) return;
@@ -5552,7 +5817,6 @@
 
     function initSavedFaithConfig() {
       faithConfig = getDefaultFaithConfig();
-      faithConfig.verseMode = 'custom';
       if (currentUser) {
         try {
           const raw = localStorage.getItem(FAITH_CFG_STORAGE_KEY + '_' + getUid());
@@ -5560,9 +5824,11 @@
             const p = JSON.parse(raw);
             if (p && typeof p === 'object') {
               if (['faith', 'all', 'off'].includes(p.showMode)) faithConfig.showMode = p.showMode;
-              faithConfig.verseMode = 'custom';
               if (['slow', 'normal', 'fast'].includes(p.speed)) faithConfig.speed = p.speed;
               if (['small', 'normal', 'large'].includes(p.fontSize)) faithConfig.fontSize = p.fontSize;
+              if (typeof p.textColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(p.textColor)) {
+                faithConfig.textColor = p.textColor.toLowerCase();
+              }
               if (Array.isArray(p.verses)) faithConfig.verses = p.verses.map(v => String(v || '').trim()).filter(Boolean).slice(0, MAX_FAITH_VERSES);
             }
           }
@@ -5609,13 +5875,192 @@
       renderFaithConfigUI();
     }
 
-    function toggleFaithConfigDrawer() {
-      const dr = document.getElementById('faithConfigDrawer');
-      const btn = document.getElementById('faithCfgToggleBtn');
-      if (!dr) return;
-      const open = dr.classList.toggle('open');
-      if (btn) btn.classList.toggle('open', open);
-      if (open) renderFaithConfigUI();
+    function openFaithModal(ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      closeTabHistoryDrawer();
+      closeFilterPanel();
+      autoDockPlayerIfOpen();
+      lockBackgroundScroll();
+      const ov = document.getElementById('faith-modal-overlay');
+      if (ov) ov.style.display = 'flex';
+      renderFaithConfigUI();
+    }
+
+    function closeFaithModal() {
+      try {
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+      } catch (e) {}
+      const ov = document.getElementById('faith-modal-overlay');
+      if (ov) ov.style.display = 'none';
+      if (!manageOverlay || manageOverlay.style.display !== 'flex') {
+        unlockBackgroundScroll();
+      }
+      forceRepaintSavedTabs();
+    }
+
+    function setFaithTextColor(hex) {
+      const clean = /^#[0-9a-fA-F]{6}$/.test(String(hex || '')) ? String(hex).toLowerCase() : '';
+      faithConfig.textColor = clean;
+      applyFaithVerseBarToDOM();
+      persistFaithConfig(true);
+      renderFaithConfigUI();
+    }
+
+    function renderFaithColor16Grid() {
+      const grid = document.getElementById('faithColorGrid16');
+      const dot = document.getElementById('faithColorCurDot');
+      const hexLbl = document.getElementById('faithColorCurHex');
+      const cur = (faithConfig.textColor && /^#[0-9a-fA-F]{6}$/.test(faithConfig.textColor))
+        ? faithConfig.textColor.toLowerCase()
+        : '';
+
+      if (dot) dot.style.background = cur || 'var(--faith-verse-fg, var(--search-fg))';
+      if (hexLbl) hexLbl.textContent = cur ? cur.toUpperCase() : '테마 기본';
+      if (!grid) return;
+
+      if (grid.children.length === 0) {
+        const frag = document.createDocumentFragment();
+        FAITH_TEXT_COLORS_16.forEach(c => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'faith-c16-btn';
+          b.dataset.color = c;
+          b.style.background = c;
+          b.title = c.toUpperCase();
+          b.onclick = () => setFaithTextColor(c);
+          frag.appendChild(b);
+        });
+        grid.appendChild(frag);
+      }
+      grid.querySelectorAll('.faith-c16-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.color === cur);
+      });
+    }
+
+    async function searchBibleVerseWithGemini() {
+      const inp = document.getElementById('faithBibleQueryInput');
+      const btn = document.getElementById('faithGemSearchBtn');
+      const resBox = document.getElementById('faithGemResultBox');
+      const resTxt = document.getElementById('faithGemResultText');
+      const insBtn = document.getElementById('faithGemInsertBtn');
+      const q = inp ? inp.value.trim() : '';
+      if (inp) inp.blur();
+      if (!q) {
+        if (inp) inp.focus();
+        return;
+      }
+
+      lastSearchedBibleVerse = '';
+      if (resBox) resBox.classList.add('show');
+      if (insBtn) insBtn.style.display = 'none';
+      if (resTxt) resTxt.textContent = '✦ "' + q + '" 성경 말씀을 찾는 중...';
+      if (btn) btn.textContent = '✦ 검색중...';
+
+      if (!getEffectiveGeminiApiKey() && fbReady && db) {
+        try { await loadAuthConfigFromCloud(); } catch (e) {}
+      }
+      const apiKey = getEffectiveGeminiApiKey();
+      const projectId = getEffectiveGeminiProjectId();
+      if (!apiKey) {
+        if (btn) btn.textContent = '✦ 말씀검색';
+        if (resTxt) resTxt.textContent = '⚠️ 제미나이 API 키가 등록되어 있지 않습니다. 설정(⚙) > 로그인 탭에서 API 키를 저장해 주세요.';
+        return;
+      }
+
+      const prompt = '사용자가 요청한 성경 장절 또는 성경 말씀: "' + q + '"\n' +
+        '한국어 성경(개역개정 기준)으로 해당 성경 구절의 정확한 장절과 본문을 슬라이드 배너용 한 줄로 정확하게 출력해줘.\n' +
+        '출력 형식 예시: 요한복음 3:16 · 하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 그를 믿는 자마다 멸망하지 않고 영생을 얻게 하려 하심이라\n' +
+        '규칙: 인사말, 설명, 따옴표, 마크다운 기호(**) 없이 오직 "성경책 장:절 · 말씀 본문" 한 줄만 깔끔하게 출력할 것. 요청한 절이 여러 절이면 이어서 자연스럽게 한 줄로 출력하고, 155자 이내로 정확히 작성할 것.';
+
+      const cleanKey = sanitizeGeminiKeyString(apiKey);
+      const isAqKey = cleanKey.startsWith('AQ.');
+      const coreModels = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+      const modelQueue = [];
+      if (lastWorkingGeminiModel && isPureTextGeminiModel(lastWorkingGeminiModel)) modelQueue.push(lastWorkingGeminiModel);
+      coreModels.forEach(m => { if (!modelQueue.includes(m)) modelQueue.push(m); });
+
+      let foundText = '';
+      let lastErr = '';
+
+      for (const m of modelQueue) {
+        const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + encodeURIComponent(cleanKey);
+        const r = await callSingleGeminiEndpoint(url, prompt, cleanKey);
+        if (r.ok && r.text) {
+          lastWorkingGeminiModel = m;
+          foundText = r.text;
+          break;
+        }
+        if (r.error) lastErr = r.error;
+        if (isAqKey) {
+          const vxUrl = 'https://aiplatform.googleapis.com/v1/publishers/google/models/' + m + ':generateContent?key=' + encodeURIComponent(cleanKey);
+          const rx = await callSingleGeminiEndpoint(vxUrl, prompt, cleanKey);
+          if (rx.ok && rx.text) {
+            lastWorkingGeminiModel = m;
+            foundText = rx.text;
+            break;
+          }
+          if (rx.error) lastErr = rx.error;
+        }
+        if (!isAqKey && /API_KEY_INVALID|API key not valid/i.test(r.error || '')) break;
+      }
+
+      if (!foundText && isAqKey && projectId) {
+        const encPid = encodeURIComponent(projectId);
+        for (const m of ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash-001']) {
+          const url = 'https://aiplatform.googleapis.com/v1/projects/' + encPid + '/locations/global/publishers/google/models/' + m + ':generateContent?key=' + encodeURIComponent(cleanKey);
+          const r = await callSingleGeminiEndpoint(url, prompt, cleanKey);
+          if (r.ok && r.text) { foundText = r.text; break; }
+          if (r.error) lastErr = r.error;
+        }
+      }
+
+      if (btn) btn.textContent = '✦ 말씀검색';
+      if (foundText) {
+        const cleaned = foundText
+          .replace(/\*\*/g, '')
+          .replace(/^["'「『]+|["'」』]+$/g, '')
+          .replace(/\s*\n+\s*/g, ' ')
+          .replace(/\s{2,}/g, ' ')
+          .trim()
+          .slice(0, 160);
+        lastSearchedBibleVerse = cleaned;
+        if (resTxt) resTxt.textContent = '📜 ' + cleaned;
+        if (insBtn) {
+          insBtn.textContent = '📥 슬라이드 창에 바로 넣기';
+          insBtn.style.display = 'block';
+        }
+      } else {
+        if (resTxt) resTxt.textContent = '✕ 성경 말씀을 불러오지 못했습니다 (' + (lastErr || '네트워크 오류') + ').';
+      }
+    }
+
+    function insertSearchedBibleVerseToSlide() {
+      const val = String(lastSearchedBibleVerse || '').trim().slice(0, 160);
+      if (!val) return;
+      if (!Array.isArray(faithConfig.verses)) faithConfig.verses = [];
+      const insBtn = document.getElementById('faithGemInsertBtn');
+
+      if (faithConfig.verses.includes(val)) {
+        if (insBtn) insBtn.textContent = '✓ 이미 슬라이드 목록에 들어 있습니다';
+        return;
+      }
+      if (faithConfig.verses.length >= MAX_FAITH_VERSES) {
+        alert('슬라이드 문구는 최대 ' + MAX_FAITH_VERSES + '개까지 저장할 수 있습니다. 아래 목록에서 기존 문구를 삭제한 뒤 넣어 주세요.');
+        return;
+      }
+      faithConfig.verses.unshift(val);
+      faithConfig.verses = faithConfig.verses.slice(0, MAX_FAITH_VERSES);
+      const entry = getSkinEntryById(currentSkinId);
+      const isFaithTheme = !!(entry && entry.isFaith);
+      if (faithConfig.showMode === 'off' || (faithConfig.showMode === 'faith' && !isFaithTheme)) {
+        faithConfig.showMode = 'all';
+      }
+      applyFaithVerseBarToDOM();
+      persistFaithConfig(true);
+      renderFaithConfigUI();
+      if (insBtn) insBtn.textContent = '✓ 슬라이드 창에 자동 반영 완료!';
     }
 
     function setFaithShowMode(mode) {
@@ -5657,7 +6102,6 @@
       }
       faithConfig.verses.unshift(val);
       faithConfig.verses = faithConfig.verses.slice(0, MAX_FAITH_VERSES);
-      faithConfig.verseMode = 'custom';
       if (typeof faithConfig.showMode === 'string' && faithConfig.showMode === 'off') {
         faithConfig.showMode = 'all';
       }
@@ -5688,6 +6132,7 @@
       document.querySelectorAll('.fc-btn[data-ffsize]').forEach(b => {
         b.classList.toggle('active', b.getAttribute('data-ffsize') === (faithConfig.fontSize || 'normal'));
       });
+      renderFaithColor16Grid();
 
       const verses = Array.isArray(faithConfig.verses) ? faithConfig.verses : [];
       const cntLbl = document.getElementById('faithVerseCountLbl');
@@ -6863,8 +7308,9 @@
         inp.addEventListener('focus', () => { inp.value = ''; });
       }
       const fBar = document.getElementById('faithVerseBar');
-      if (fBar) {
-        fBar.addEventListener('click', () => { fBar.classList.toggle('fv-paused'); });
+      const fMarquee = document.getElementById('faithVerseMarquee');
+      if (fBar && fMarquee) {
+        fMarquee.addEventListener('click', () => { fBar.classList.toggle('fv-paused'); });
       }
     })();
 
@@ -8895,6 +9341,7 @@
     function logoutUser() {
       closePlayerModal();
       closeManageModal();
+      closeFaithModal();
       closeSettingsAuthModal();
       settingsAdminUnlocked = false;
       currentUser = null;
@@ -9050,11 +9497,14 @@
           if (faithCfgEntry && faithCfgEntry.data) {
             const fc = faithCfgEntry.data;
             if (['faith', 'all', 'off'].includes(fc.showMode)) faithConfig.showMode = fc.showMode;
-            if (['default', 'custom'].includes(fc.verseMode)) faithConfig.verseMode = fc.verseMode;
             if (['slow', 'normal', 'fast'].includes(fc.speed)) faithConfig.speed = fc.speed;
             if (['small', 'normal', 'large'].includes(fc.fontSize)) faithConfig.fontSize = fc.fontSize;
+            if (typeof fc.textColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(fc.textColor)) {
+              faithConfig.textColor = fc.textColor.toLowerCase();
+            } else {
+              faithConfig.textColor = '';
+            }
             if (Array.isArray(fc.verses)) faithConfig.verses = fc.verses.map(v => String(v || '').trim()).filter(Boolean).slice(0, MAX_FAITH_VERSES);
-            if (fc.badgeOverrides && typeof fc.badgeOverrides === 'object') faithConfig.badgeOverrides = { ...fc.badgeOverrides };
             persistFaithConfig(false);
           }
 
@@ -10185,7 +10635,7 @@
       function isIgnoredTarget(el) {
         if (!el || !el.closest) return false;
         return !!el.closest(
-          '#floating-player-modal, #slide-bookmark, #manage-modal-overlay, ' +
+          '#floating-player-modal, #slide-bookmark, #manage-modal-overlay, #faith-modal-overlay, ' +
           '#settings-auth-overlay, #auth-gate-overlay, #battery-blackout-overlay, ' +
           '#tabHistoryDrawer, #filterSlidePanel, #savedTabsList, input, textarea, select'
         );
@@ -11072,7 +11522,7 @@
         if (!el || !el.closest) return false;
         return !!el.closest(
           '#floating-player-modal, #slide-bookmark, ' +
-          '#manage-modal-overlay, #settings-auth-overlay, #auth-gate-overlay, ' +
+          '#manage-modal-overlay, #faith-modal-overlay, #settings-auth-overlay, #auth-gate-overlay, ' +
           '#battery-blackout-overlay, #tabHistoryDrawer, #filterSlidePanel, #savedTabsList, input, textarea'
         );
       }
