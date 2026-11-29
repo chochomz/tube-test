@@ -1053,7 +1053,6 @@
       white-space: nowrap;
     }
     .mini-btn.danger {
-      border-color: #662222;
       background: #3a1515;
       color: #ff7777;
     }
@@ -2077,6 +2076,7 @@
        ===================================================================== */
     body.tablet-mode {
       padding: 0 calc(env(safe-area-inset-right, 0px) + 12px) calc(env(safe-area-inset-bottom, 0px) + 20px) calc(env(safe-area-inset-left, 0px) + 12px);
+      overscroll-behavior-y: none;
     }
 
     /* 로그인 / 2차 인증 대형 중앙 입력창 */
@@ -2107,9 +2107,6 @@
     body.tablet-mode .auth-gate-btn { height: 48px; font-size: 16px; border-radius: 12px; }
 
     /* 최상단 정중앙 검색창 모듈 + 드롭다운 */
-    body.tablet-mode {
-      overscroll-behavior-y: none;
-    }
     body.tablet-mode .top-header {
       margin-left: calc(-1 * (env(safe-area-inset-left, 0px) + 12px));
       margin-right: calc(-1 * (env(safe-area-inset-right, 0px) + 12px));
@@ -4863,6 +4860,12 @@
     }
 
     function evaluateSecurityBlurNow() {
+      if (!securityBlurConfig || (!securityBlurConfig.mobile && !securityBlurConfig.tablet && !securityBlurConfig.pc)) {
+        if (document.documentElement.style.filter) {
+          document.documentElement.style.filter = '';
+        }
+        return;
+      }
       const devType = detectCurrentBlurDeviceType();
       const enabled = !!(securityBlurConfig && securityBlurConfig[devType]);
       if (!enabled) {
@@ -5134,15 +5137,24 @@
 
     async function smartFetch(path) {
       const krPath = withKoreanSearchParams(path);
+      const timedFetch = async (url, init = {}, ms = 5500) => {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), ms);
+        try {
+          return await fetch(url, { ...init, signal: ctrl.signal });
+        } finally {
+          clearTimeout(timer);
+        }
+      };
       for (let i = 0; i < SEARCH_SERVERS.length; i++) {
         const serverIdx = (activeServerIndex + i) % SEARCH_SERVERS.length;
         const server = SEARCH_SERVERS[serverIdx];
         try {
-          let res = await fetch(server + krPath, {
+          let res = await timedFetch(server + krPath, {
             headers: { 'Accept-Language': 'ko-KR,ko;q=0.95' }
-          });
+          }, 5500);
           if (!res.ok && krPath !== path) {
-            res = await fetch(server + path);
+            res = await timedFetch(server + path, {}, 5500);
           }
           if (!res.ok) throw new Error();
           const data = await res.json();
@@ -5279,17 +5291,14 @@
     }
 
     function updateFilterUI() {
-      const btn = document.getElementById('filterToggleBtn');
       const label = document.getElementById('filterBtnLabel');
       const hint = document.getElementById('filterOrderHint');
 
       if (activeFilterOrder.length > 0) {
-        btn.classList.add('has-active');
         const firstLabel = (FILTER_LABELS[activeFilterOrder[0]] || '조건').slice(0, 3);
         label.textContent = '▾ ' + firstLabel;
         hint.textContent = activeFilterOrder.map(k => FILTER_LABELS[k]).join(' → ');
       } else {
-        btn.classList.remove('has-active');
         label.textContent = '▾ 조건';
         hint.textContent = '기본순';
       }
@@ -6581,7 +6590,7 @@
         apiKey = getEffectiveGeminiApiKey();
         projectId = getEffectiveGeminiProjectId();
         if (apiKey && (apiKey !== prevKey || projectId !== prevPid)) {
-          lastWorkingGeminiModel = '';
+          clearCachedGeminiRoute();
           res = await runBibleGeminiQueryOnce(prompt, apiKey, projectId);
         }
       }
@@ -6846,7 +6855,6 @@
     let lyricsFetchSeq = 0;
     let lyricsFontStep = 0;
     let adminSaveNoticeTimer = null;
-    let lastWorkingGeminiModel = '';
 
     function sanitizeGeminiKeyString(raw) {
       return String(raw || '').replace(/[\s\u200B-\u200D\uFEFF"'`]/g, '').trim();
@@ -6979,7 +6987,6 @@
       localGeminiApiKey = val;
       sharedGeminiProjectId = pid;
       localGeminiProjectId = pid;
-      lastWorkingGeminiModel = '';
       clearCachedGeminiRoute();
       if (inp) inp.value = val;
       try {
@@ -7066,7 +7073,6 @@
       if (!hint || !route || !route.type || !route.model) return;
       const entry = { keyHint: hint, type: route.type, model: route.model, noThink: !!route.noThink };
       cachedFastGeminiRoute = entry;
-      lastWorkingGeminiModel = route.model;
       try { localStorage.setItem(GEMINI_FAST_ROUTE_KEY, JSON.stringify(entry)); } catch (e) {}
     }
 
@@ -7339,38 +7345,47 @@
       return String(str || '').replace(/(?:\s*\.\.\.|\s*…)+\s*$/g, '').trim();
     }
 
+    function parsePipedVideoMeta(d) {
+      if (!d || (!d.description && !d.title)) return null;
+      const chapters = Array.isArray(d.chapters) && d.chapters.length > 0
+        ? d.chapters.map(c => formatDuration(c.start || 0) + '  ' + String(c.title || '')).join('\n')
+        : '';
+      const tags = Array.isArray(d.tags) && d.tags.length > 0
+        ? d.tags.map(t => '#' + String(t).replace(/^#+/, '').trim()).join(' ')
+        : '';
+      const rawDesc = String(d.description || '')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/p>/gi, '\n')
+        .replace(/<a[^>]*href=["']([^"']+)["'][^>]*>(.*?)<\/a>/gi, '$2 ($1)')
+        .replace(/<[^>]+>/g, '');
+      return {
+        title: String(d.title || ''),
+        uploader: String(d.uploader || ''),
+        subCount: Number(d.uploaderSubscriberCount || 0),
+        uploadDate: String(d.uploadDate || ''),
+        views: Number(d.views || 0),
+        likes: Number(d.likes || 0),
+        duration: Number(d.duration || 0),
+        category: String(d.category || ''),
+        tags: tags,
+        chapters: chapters,
+        description: stripTrailingEllipsis(decodeHtmlEntities(rawDesc).replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n'))
+      };
+    }
+
+    function cacheVideoMetaSafe(videoId, meta) {
+      if (!videoId || !meta) return;
+      if (videoMetaMemoryCache.size >= 60 && !videoMetaMemoryCache.has(videoId)) {
+        const oldestKey = videoMetaMemoryCache.keys().next().value;
+        if (oldestKey) videoMetaMemoryCache.delete(oldestKey);
+      }
+      videoMetaMemoryCache.set(videoId, meta);
+    }
+
     async function fetchYoutubeVideoDetails(videoId) {
       if (!videoId) return null;
       const cached = videoMetaMemoryCache.get(videoId);
       if (cached && cached.description && cached.description.length > 0) return cached;
-
-      const parsePipedMeta = (d) => {
-        if (!d || (!d.description && !d.title)) return null;
-        const chapters = Array.isArray(d.chapters) && d.chapters.length > 0
-          ? d.chapters.map(c => formatDuration(c.start || 0) + '  ' + String(c.title || '')).join('\n')
-          : '';
-        const tags = Array.isArray(d.tags) && d.tags.length > 0
-          ? d.tags.map(t => '#' + String(t).replace(/^#+/, '').trim()).join(' ')
-          : '';
-        const rawDesc = String(d.description || '')
-          .replace(/<br\s*\/?>/gi, '\n')
-          .replace(/<\/p>/gi, '\n')
-          .replace(/<a[^>]*href=["']([^"']+)["'][^>]*>(.*?)<\/a>/gi, '$2 ($1)')
-          .replace(/<[^>]+>/g, '');
-        return {
-          title: String(d.title || ''),
-          uploader: String(d.uploader || ''),
-          subCount: Number(d.uploaderSubscriberCount || 0),
-          uploadDate: String(d.uploadDate || ''),
-          views: Number(d.views || 0),
-          likes: Number(d.likes || 0),
-          duration: Number(d.duration || 0),
-          category: String(d.category || ''),
-          tags: tags,
-          chapters: chapters,
-          description: stripTrailingEllipsis(decodeHtmlEntities(rawDesc).replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n'))
-        };
-      };
 
       const parseInvMeta = (d) => {
         if (!d || (!d.description && !d.title)) return null;
@@ -7399,15 +7414,15 @@
       let fallbackMeta = null;
 
       const richTasks = [
-        ...STREAM_PIPED_SERVERS.map(srv => async () => {
-          const d = await fetchJsonWithTimeout(srv + '/streams/' + videoId, 3200);
-          const m = parsePipedMeta(d);
+        ...STREAM_PIPED_SERVERS.map(srv => async (sig) => {
+          const d = await fetchJsonWithTimeout(srv + '/streams/' + videoId, 3200, sig);
+          const m = parsePipedVideoMeta(d);
           if (!m) return [];
           if (!fallbackMeta) fallbackMeta = m;
           return (m.description.length > 0 || m.chapters.length > 0) ? [m] : [];
         }),
-        ...STREAM_INVIDIOUS_SERVERS.map(inv => async () => {
-          const d = await fetchJsonWithTimeout(inv + '/api/v1/videos/' + videoId + '?fields=title,description,descriptionHtml,author,subCountText,viewCount,likeCount,lengthSeconds,publishedText,genre,keywords', 3200);
+        ...STREAM_INVIDIOUS_SERVERS.map(inv => async (sig) => {
+          const d = await fetchJsonWithTimeout(inv + '/api/v1/videos/' + videoId + '?fields=title,description,descriptionHtml,author,subCountText,viewCount,likeCount,lengthSeconds,publishedText,genre,keywords', 3200, sig);
           const m = parseInvMeta(d);
           if (!m) return [];
           if (!fallbackMeta) fallbackMeta = m;
@@ -8267,13 +8282,20 @@
     async function fetchNextSearchPageSafe(server, query, nextPage) {
       const nextPath = withKoreanSearchParams('/nextpage/search?nextpage=' + encodeURIComponent(nextPage) + '&q=' + encodeURIComponent(query) + '&filter=videos');
       for (let attempt = 0; attempt < 2; attempt++) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 5500);
         try {
-          const nextRes = await fetch(server + nextPath, { headers: { 'Accept-Language': 'ko-KR,ko;q=0.95' } });
+          const nextRes = await fetch(server + nextPath, {
+            headers: { 'Accept-Language': 'ko-KR,ko;q=0.95' },
+            signal: ctrl.signal
+          });
           if (!nextRes.ok) throw new Error('HTTP ' + nextRes.status);
           return await nextRes.json();
         } catch (e) {
           if (attempt === 1) return null;
           await new Promise(r => setTimeout(r, 300));
+        } finally {
+          clearTimeout(timer);
         }
       }
       return null;
@@ -8425,7 +8447,7 @@
           if (newlyCollected.length > 0) {
             const cleanAdded = stripThumbField(newlyCollected);
             dbFeedPool = mergeAndCapItems(dbFeedPool, cleanAdded);
-            renderSortedFeed(isInlinePlaying);
+            renderSortedFeed(true);
             await saveSearchTab(q, dbFeedPool);
           }
         } catch (err) {
@@ -8467,7 +8489,7 @@
 
         activeSearchSession.nextpage = nextPage || null;
         activeSearchSession.exhausted = !nextPage || currentFeedItems.length >= MAX_TAB_ITEMS;
-        renderSortedFeed(isInlinePlaying);
+        renderSortedFeed(true);
 
         if (currentSearchCollected.length > 0) {
           await saveSearchTab(query, currentSearchCollected);
@@ -8534,7 +8556,7 @@
       });
 
       if (!deferRender) {
-        renderSortedFeed(isInlinePlaying);
+        renderSortedFeed(isInlinePlaying || resultsContainer.children.length > 0);
       }
     }
 
@@ -9126,20 +9148,22 @@
     }
 
     function renderSortedFeed(preserveInlineDom = false) {
-      if (preserveInlineDom && isInlinePlaying && resultsContainer.children.length > 0) {
+      if (preserveInlineDom && resultsContainer.children.length > 0) {
         const existingVids = new Set();
         resultsContainer.querySelectorAll('.video-card').forEach(c => {
           if (c.dataset.vid) existingVids.add(c.dataset.vid);
         });
-        const frag = document.createDocumentFragment();
-        currentFeedItems.forEach(item => {
-          if (!existingVids.has(item.id)) {
-            frag.appendChild(createFeedCardElement(item));
+        const newItems = currentFeedItems.filter(item => !existingVids.has(item.id));
+        const hasNewPinned = newItems.some(item => pinnedVideoIds.has(item.id));
+        if (isInlinePlaying || (activeFilterOrder.length === 0 && !hasNewPinned)) {
+          if (newItems.length > 0) {
+            const frag = document.createDocumentFragment();
+            newItems.forEach(item => frag.appendChild(createFeedCardElement(item)));
+            resultsContainer.appendChild(frag);
           }
-        });
-        resultsContainer.appendChild(frag);
-        updateScrollSentinelUI();
-        return;
+          updateScrollSentinelUI();
+          return;
+        }
       }
 
       if (isInlinePlaying) {
@@ -9262,15 +9286,17 @@
     }
 
 
-        function raceFirstNonEmpty(promiseFns) {
+    function raceFirstNonEmpty(promiseFns) {
       return new Promise((resolve) => {
         let settled = false;
         let pending = promiseFns.length;
         if (pending === 0) { resolve([]); return; }
+        const raceAbort = new AbortController();
         promiseFns.forEach(fn => {
-          Promise.resolve().then(fn).then(arr => {
+          Promise.resolve().then(() => fn(raceAbort.signal)).then(arr => {
             if (!settled && Array.isArray(arr) && arr.length > 0) {
               settled = true;
+              try { raceAbort.abort(); } catch (e) {}
               resolve(arr);
             } else if (--pending === 0 && !settled) {
               resolve([]);
@@ -9494,8 +9520,11 @@
       } catch (e) {}
     }
 
-    async function fetchJsonWithTimeout(url, timeoutMs = 5500) {
+    async function fetchJsonWithTimeout(url, timeoutMs = 5500, extSignal = null) {
+      if (extSignal && extSignal.aborted) throw new Error('Aborted');
       const ctrl = new AbortController();
+      const onExtAbort = () => ctrl.abort();
+      if (extSignal) extSignal.addEventListener('abort', onExtAbort, { once: true });
       const timer = setTimeout(() => ctrl.abort(), timeoutMs);
       try {
         const res = await fetch(url, { signal: ctrl.signal });
@@ -9503,6 +9532,7 @@
         return await res.json();
       } finally {
         clearTimeout(timer);
+        if (extSignal) extSignal.removeEventListener('abort', onExtAbort);
       }
     }
 
@@ -9522,12 +9552,18 @@
 
       if (candidates.length === 0) {
         const tasks = [
-          ...STREAM_PIPED_SERVERS.map(server => async () => {
-            const data = await fetchJsonWithTimeout(`${server}/streams/${videoId}`, 5500);
+          ...STREAM_PIPED_SERVERS.map(server => async (sig) => {
+            const data = await fetchJsonWithTimeout(`${server}/streams/${videoId}`, 5500, sig);
+            if (data && !videoMetaMemoryCache.has(videoId)) {
+              const meta = parsePipedVideoMeta(data);
+              if (meta && (meta.description.length > 0 || meta.chapters.length > 0)) {
+                cacheVideoMetaSafe(videoId, meta);
+              }
+            }
             return parseAudioUrlsFromGenericData(data, server, videoId);
           }),
-          ...STREAM_INVIDIOUS_SERVERS.map(inv => async () => {
-            const data = await fetchJsonWithTimeout(`${inv}/api/v1/videos/${videoId}?fields=adaptiveFormats,formatStreams`, 6000);
+          ...STREAM_INVIDIOUS_SERVERS.map(inv => async (sig) => {
+            const data = await fetchJsonWithTimeout(`${inv}/api/v1/videos/${videoId}?fields=adaptiveFormats,formatStreams`, 6000, sig);
             return parseAudioUrlsFromGenericData(data, inv, videoId);
           })
         ];
@@ -10415,6 +10451,11 @@
     }
 
     function logoutUser() {
+      if (profileCloudSaveTimer) {
+        clearTimeout(profileCloudSaveTimer);
+        profileCloudSaveTimer = null;
+      }
+      profileCloudSavePending = false;
       stopPrayerTimer(false);
       closePlayerModal();
       closeManageModal();
@@ -10461,7 +10502,30 @@
       showAuthGate(true);
     }
 
-    async function saveUserProfileDocToCloud() {
+    let profileCloudSaveTimer = null;
+    let profileCloudSavePending = false;
+
+    function saveUserProfileDocToCloud(immediate = false) {
+      if (!fbReady || !db || !currentUser) return Promise.resolve();
+      if (immediate) return flushUserProfileDocToCloudNow();
+      profileCloudSavePending = true;
+      if (profileCloudSaveTimer) clearTimeout(profileCloudSaveTimer);
+      profileCloudSaveTimer = setTimeout(() => {
+        flushUserProfileDocToCloudNow();
+      }, 700);
+      return Promise.resolve();
+    }
+
+    window.addEventListener('pagehide', () => {
+      if (profileCloudSavePending && currentUser) flushUserProfileDocToCloudNow();
+    });
+
+    async function flushUserProfileDocToCloudNow() {
+      if (profileCloudSaveTimer) {
+        clearTimeout(profileCloudSaveTimer);
+        profileCloudSaveTimer = null;
+      }
+      profileCloudSavePending = false;
       if (!fbReady || !db || !currentUser) return;
       const curKey = getDeviceProfileKey();
       cloudDeviceProfiles[curKey] = {
@@ -10806,8 +10870,9 @@
         markDbHealthy();
 
         let cloudMeta = [];
-        if (idxSnap.exists && Array.isArray(idxSnap.data().items) && idxSnap.data().items.length > 0) {
-          cloudMeta = idxSnap.data().items
+        if (idxSnap.exists) {
+          const rawIdxItems = Array.isArray(idxSnap.data().items) ? idxSnap.data().items : [];
+          cloudMeta = rawIdxItems
             .filter(it => it && it.docId && !String(it.docId).startsWith('__') && !String(it.docId).startsWith('sys_'))
             .map(it => ({
               docId: it.docId,
@@ -10872,7 +10937,7 @@
 
         if (missingInCloud.length > 0 || getPendingSyncIds().length > 0) {
           await flushPendingTabsToCloud(missingInCloud);
-        } else if (!idxSnap.exists && cachedTabsMeta.length > 0) {
+        } else if (!idxSnap.exists) {
           await syncTabsIndexToCloud();
         }
       } catch (err) {
@@ -11694,14 +11759,14 @@
         try {
           await db.collection(FB_COLLECTION).doc(docId).delete();
           await syncTabsIndexToCloud();
-          if (lastFeedCleared) await saveUserProfileDocToCloud();
+          if (lastFeedCleared) await saveUserProfileDocToCloud(true);
         } catch (err) {
           recordDbError(err);
         }
       }
     }
 
-        async function deleteAllTabDocs() {
+    async function deleteAllTabDocs() {
       if (!currentUser || cachedTabsMeta.length === 0) return;
       const total = cachedTabsMeta.length;
       if (!confirm(`저장된 검색 목록 전체(${total}개)를 모두 삭제할까요?\n(삭제 후 복구할 수 없습니다)`)) return;
@@ -11728,7 +11793,7 @@
         updateScrollSentinelUI();
       }
 
-      renderSavedTabsBar();
+      forceRepaintSavedTabs();
       if (manageOverlay.style.display === 'flex') renderManageList();
 
       if (fbReady && db) {
@@ -11738,7 +11803,7 @@
             targetDocIds.map(docId => db.collection(FB_COLLECTION).doc(docId).delete())
           );
           await syncTabsIndexToCloud();
-          await saveUserProfileDocToCloud();
+          await saveUserProfileDocToCloud(true);
         } catch (err) {
           recordDbError(err);
         } finally {
@@ -11953,7 +12018,10 @@
               updateSlideBookmarkPlayUI();
             } else if (msg.info.playerState === 2 || msg.info.playerState === 0) {
               isYtVideoPlaying = false;
-              if (msg.info.playerState === 2 && document.body.classList.contains('blackout-active') && blackoutWantPlaying && !userPausedBg && !isBgAudioPlaying && currentVideoId) {
+              if (msg.info.playerState === 0 && prayerTimerState.active && !userPausedBg && !isBgAudioPlaying && currentVideoId) {
+                sendYtCommand('seekTo', [0, true]);
+                sendYtCommand('playVideo');
+              } else if (msg.info.playerState === 2 && document.body.classList.contains('blackout-active') && blackoutWantPlaying && !userPausedBg && !isBgAudioPlaying && currentVideoId) {
                 setTimeout(() => {
                   if (document.body.classList.contains('blackout-active') && blackoutWantPlaying && !userPausedBg && !isYtVideoPlaying && !isBgAudioPlaying) {
                     sendYtCommand('playVideo');
@@ -12034,6 +12102,13 @@
     });
 
     bgAudio.addEventListener('ended', () => {
+      if (prayerTimerState.active && !userPausedBg && currentVideoId && bgAudio.src && bgAudio.src !== SILENT_WAV_URI) {
+        try {
+          bgAudio.currentTime = 0;
+          bgAudio.play().catch(() => {});
+          return;
+        } catch (e) {}
+      }
       isBgAudioPlaying = false;
       updateBgModeUI();
       updateSearchBtnState();
@@ -12171,8 +12246,13 @@
 
     let lastBlackoutTapTime = 0;
 
+    let lastAppliedThemeColorKey = '';
+
     function setSafariThemeColor(hex, forceDark = false) {
       const color = /^#[0-9a-fA-F]{6}$/.test(String(hex || '')) ? String(hex).toLowerCase() : '#0d0d0d';
+      const nextKey = color + '|' + (forceDark ? '1' : '0');
+      if (lastAppliedThemeColorKey === nextKey) return;
+      lastAppliedThemeColorKey = nextKey;
       try {
         const oldTc = document.getElementById('appThemeColorMeta');
         if (oldTc && oldTc.parentNode) oldTc.parentNode.removeChild(oldTc);
@@ -12448,9 +12528,12 @@
       }
     }
 
+    let sbScrollRevealAt = 0;
     window.addEventListener('scroll', () => {
-      lastFeedScrollTime = Date.now();
-      if (currentUser) {
+      const now = Date.now();
+      lastFeedScrollTime = now;
+      if (currentUser && (now - sbScrollRevealAt >= 150)) {
+        sbScrollRevealAt = now;
         revealSlideBookmark(SB_IDLE_HIDE_MS);
       }
     }, { passive: true });
@@ -12801,7 +12884,7 @@
       document.addEventListener('touchcancel', resetPill, { passive: true });
     }
 
-        window.addEventListener('pointerup', finishPointerInteraction);
+    window.addEventListener('pointerup', finishPointerInteraction);
     window.addEventListener('pointercancel', finishPointerInteraction);
   </script>
 </body>
