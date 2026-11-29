@@ -2651,33 +2651,39 @@
       border: 1px solid rgba(255, 255, 255, 0.6);
       display: inline-block;
     }
-    .faith-color-grid-16 {
+    .faith-color-grid-256 {
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      gap: 5px;
-      margin-top: 2px;
-    }
-    .faith-c16-btn {
-      height: 24px;
+      grid-template-columns: repeat(16, 1fr);
+      grid-template-rows: repeat(16, 1fr);
+      gap: 1px;
+      height: 112px;
+      background: #111116;
+      padding: 2px;
       border-radius: 6px;
-      border: 1.5px solid rgba(255, 255, 255, 0.28);
-      cursor: pointer;
-      padding: 0;
-      transition: transform 0.1s, box-shadow 0.12s;
+      border: 1px solid #2e2e36;
+      margin-top: 1px;
     }
-    .faith-c16-btn:active { transform: scale(0.92); }
-    .faith-c16-btn.selected {
-      border-color: #ffffff;
-      box-shadow: 0 0 0 2px #f472b6;
-      transform: scale(1.06);
-      z-index: 2;
+    .faith-c256-btn {
+      width: 100%;
+      height: 100%;
+      min-height: 5px;
+      border: none;
+      border-radius: 1px;
+      padding: 0;
+      cursor: pointer;
+    }
+    .faith-c256-btn.selected {
+      outline: 2px solid #ffffff;
+      outline-offset: -1px;
+      position: relative;
+      z-index: 3;
     }
     body.tablet-mode .faith-modal-title { font-size: 17px; }
     body.tablet-mode .faith-gem-box,
     body.tablet-mode .faith-sec-card { padding: 11px 12px; gap: 8px; border-radius: 11px; }
     body.tablet-mode .faith-gem-result-text { font-size: 14px; }
     body.tablet-mode .faith-gem-insert-btn { padding: 9px 12px; font-size: 13.5px; }
-    body.tablet-mode .faith-c16-btn { height: 32px; border-radius: 7px; }
+    body.tablet-mode .faith-color-grid-256 { height: 136px; gap: 1.5px; padding: 3px; }
 
     /* 설정 > 테마변경 탭 & 말씀·절기 설정 서랍 */
     #settings-pane-theme { overflow: hidden; }
@@ -4113,17 +4119,17 @@
           <div class="fc-verses-list" id="faithVersesList"></div>
         </div>
 
-        <!-- 하부: 슬라이드 말씀 글자색 16색 변경 -->
+        <!-- 하부: 슬라이드 말씀 글자색 256색 초소형 색상표 -->
         <div class="faith-sec-card">
           <div class="faith-color-head">
-            <span class="fc-lbl">🎨 슬라이드 말씀 글자색 (16색)</span>
+            <span class="fc-lbl">🎨 말씀 글자색 (256색)</span>
             <div class="faith-color-cur">
               <span class="faith-color-dot" id="faithColorCurDot"></span>
               <span id="faithColorCurHex">테마 기본</span>
               <button type="button" class="fc-btn" onclick="setFaithTextColor('')">기본복원</button>
             </div>
           </div>
-          <div class="faith-color-grid-16" id="faithColorGrid16"></div>
+          <div class="faith-color-grid-256" id="faithColorGrid256"></div>
         </div>
       </div>
 
@@ -4506,12 +4512,6 @@
     let customThemeBackup = null;
     let faithConfig = { showMode: 'faith', speed: 'normal', fontSize: 'normal', textColor: '', verses: [] };
     let lastSearchedBibleVerse = '';
-    const FAITH_TEXT_COLORS_16 = [
-      '#ffffff', '#fef08a', '#fde68a', '#fed7aa',
-      '#fca5a5', '#f9a8d4', '#d8b4fe', '#bfdbfe',
-      '#a7f3d0', '#bef264', '#38bdf8', '#facc15',
-      '#fb923c', '#f43f5e', '#4ade80', '#18181b'
-    ];
     let savedMobileTopBeforeLyrics = null;
     let mobileUserDraggedWhileLyricsOpen = false;
     let blackoutWakeLock = null;
@@ -5908,8 +5908,8 @@
       renderFaithConfigUI();
     }
 
-    function renderFaithColor16Grid() {
-      const grid = document.getElementById('faithColorGrid16');
+    function renderFaithColor256Grid() {
+      const grid = document.getElementById('faithColorGrid256');
       const dot = document.getElementById('faithColorCurDot');
       const hexLbl = document.getElementById('faithColorCurHex');
       const cur = (faithConfig.textColor && /^#[0-9a-fA-F]{6}$/.test(faithConfig.textColor))
@@ -5922,10 +5922,10 @@
 
       if (grid.children.length === 0) {
         const frag = document.createDocumentFragment();
-        FAITH_TEXT_COLORS_16.forEach(c => {
+        generate256HexColors().forEach(c => {
           const b = document.createElement('button');
           b.type = 'button';
-          b.className = 'faith-c16-btn';
+          b.className = 'faith-c256-btn';
           b.dataset.color = c;
           b.style.background = c;
           b.title = c.toUpperCase();
@@ -5934,9 +5934,103 @@
         });
         grid.appendChild(frag);
       }
-      grid.querySelectorAll('.faith-c16-btn').forEach(btn => {
+      grid.querySelectorAll('.faith-c256-btn').forEach(btn => {
         btn.classList.toggle('selected', btn.dataset.color === cur);
       });
+    }
+
+    async function forceRefreshGeminiKeyFromCloud() {
+      if (!fbReady || !db) return false;
+      try {
+        const snap = await db.collection(FB_COLLECTION).doc(AUTH_DOC_ID).get();
+        if (!snap.exists) return false;
+        const d = snap.data();
+        if (d && Array.isArray(d.items)) {
+          const g0 = d.items.find(it => it && it.id === '__gemini_key__');
+          const cloudKey = (g0 && g0.key) ? _unpackGemKey(g0.key) : '';
+          const cloudPid = (g0 && g0.pid) ? String(g0.pid).trim() : '';
+          if (cloudKey) {
+            const changed = (cloudKey !== getEffectiveGeminiApiKey()) || (cloudPid !== getEffectiveGeminiProjectId());
+            sharedGeminiApiKey = cloudKey;
+            localGeminiApiKey = cloudKey;
+            sharedGeminiProjectId = cloudPid;
+            localGeminiProjectId = cloudPid;
+            try {
+              localStorage.setItem(GEMINI_API_LOCAL_KEY, _packGemKey(cloudKey));
+              if (cloudPid) localStorage.setItem(GEMINI_PROJECT_LOCAL_KEY, cloudPid);
+              else localStorage.removeItem(GEMINI_PROJECT_LOCAL_KEY);
+            } catch (e) {}
+            saveLocalAuthCache();
+            return changed || true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    async function runBibleGeminiQueryOnce(prompt, apiKey, projectId) {
+      const cleanKey = sanitizeGeminiKeyString(apiKey);
+      const cleanPid = String(projectId || '').trim();
+      const isAqKey = cleanKey.startsWith('AQ.');
+      const coreModels = [
+        'gemini-2.5-flash',
+        'gemini-2.5-pro',
+        'gemini-2.5-flash-lite',
+        'gemini-2.0-flash',
+        'gemini-2.0-flash-lite',
+        'gemini-flash-latest',
+        'gemini-1.5-flash',
+        'gemini-1.5-pro'
+      ];
+      const discovered = await discoverAiStudioModels(cleanKey);
+      const modelQueue = [];
+      if (lastWorkingGeminiModel && isPureTextGeminiModel(lastWorkingGeminiModel)) {
+        modelQueue.push(lastWorkingGeminiModel);
+      }
+      [...coreModels, ...discovered].forEach(m => {
+        if (m && isPureTextGeminiModel(m) && !modelQueue.includes(m)) modelQueue.push(m);
+      });
+
+      let lastErr = '';
+      let hadAuthErr = false;
+
+      for (const m of modelQueue) {
+        const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + encodeURIComponent(cleanKey);
+        const r = await callSingleGeminiEndpoint(url, prompt, cleanKey);
+        if (r.ok && r.text) {
+          lastWorkingGeminiModel = m;
+          return { text: r.text, error: '', hadAuthErr: false };
+        }
+        if (r.status === 401 || r.status === 403) hadAuthErr = true;
+        if (r.error) lastErr = 'GeminiAPI/' + m + ' → ' + r.error;
+
+        if (isAqKey) {
+          const vxUrl = 'https://aiplatform.googleapis.com/v1/publishers/google/models/' + m + ':generateContent?key=' + encodeURIComponent(cleanKey);
+          const rx = await callSingleGeminiEndpoint(vxUrl, prompt, cleanKey);
+          if (rx.ok && rx.text) {
+            lastWorkingGeminiModel = m;
+            return { text: rx.text, error: '', hadAuthErr: false };
+          }
+          if (rx.status === 401 || rx.status === 403) hadAuthErr = true;
+          if (rx.error) lastErr = 'VertexExpress/' + m + ' → ' + rx.error;
+        }
+        if (!isAqKey && /API_KEY_INVALID|API key not valid/i.test(r.error || '')) {
+          hadAuthErr = true;
+          break;
+        }
+      }
+
+      if (isAqKey && cleanPid) {
+        const encPid = encodeURIComponent(cleanPid);
+        for (const m of ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash-001']) {
+          const url = 'https://aiplatform.googleapis.com/v1/projects/' + encPid + '/locations/global/publishers/google/models/' + m + ':generateContent?key=' + encodeURIComponent(cleanKey);
+          const r = await callSingleGeminiEndpoint(url, prompt, cleanKey);
+          if (r.ok && r.text) return { text: r.text, error: '', hadAuthErr: false };
+          if (r.status === 401 || r.status === 403) hadAuthErr = true;
+          if (r.error) lastErr = 'Vertex/' + m + ' → ' + r.error;
+        }
+      }
+      return { text: '', error: lastErr || '네트워크 오류', hadAuthErr };
     }
 
     async function searchBibleVerseWithGemini() {
@@ -5959,10 +6053,10 @@
       if (btn) btn.textContent = '✦ 검색중...';
 
       if (!getEffectiveGeminiApiKey() && fbReady && db) {
-        try { await loadAuthConfigFromCloud(); } catch (e) {}
+        await forceRefreshGeminiKeyFromCloud();
       }
-      const apiKey = getEffectiveGeminiApiKey();
-      const projectId = getEffectiveGeminiProjectId();
+      let apiKey = getEffectiveGeminiApiKey();
+      let projectId = getEffectiveGeminiProjectId();
       if (!apiKey) {
         if (btn) btn.textContent = '✦ 말씀검색';
         if (resTxt) resTxt.textContent = '⚠️ 제미나이 API 키가 등록되어 있지 않습니다. 설정(⚙) > 로그인 탭에서 API 키를 저장해 주세요.';
@@ -5974,51 +6068,25 @@
         '출력 형식 예시: 요한복음 3:16 · 하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 그를 믿는 자마다 멸망하지 않고 영생을 얻게 하려 하심이라\n' +
         '규칙: 인사말, 설명, 따옴표, 마크다운 기호(**) 없이 오직 "성경책 장:절 · 말씀 본문" 한 줄만 깔끔하게 출력할 것. 요청한 절이 여러 절이면 이어서 자연스럽게 한 줄로 출력하고, 155자 이내로 정확히 작성할 것.';
 
-      const cleanKey = sanitizeGeminiKeyString(apiKey);
-      const isAqKey = cleanKey.startsWith('AQ.');
-      const coreModels = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-1.5-flash'];
-      const modelQueue = [];
-      if (lastWorkingGeminiModel && isPureTextGeminiModel(lastWorkingGeminiModel)) modelQueue.push(lastWorkingGeminiModel);
-      coreModels.forEach(m => { if (!modelQueue.includes(m)) modelQueue.push(m); });
+      let res = await runBibleGeminiQueryOnce(prompt, apiKey, projectId);
 
-      let foundText = '';
-      let lastErr = '';
-
-      for (const m of modelQueue) {
-        const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + encodeURIComponent(cleanKey);
-        const r = await callSingleGeminiEndpoint(url, prompt, cleanKey);
-        if (r.ok && r.text) {
-          lastWorkingGeminiModel = m;
-          foundText = r.text;
-          break;
-        }
-        if (r.error) lastErr = r.error;
-        if (isAqKey) {
-          const vxUrl = 'https://aiplatform.googleapis.com/v1/publishers/google/models/' + m + ':generateContent?key=' + encodeURIComponent(cleanKey);
-          const rx = await callSingleGeminiEndpoint(vxUrl, prompt, cleanKey);
-          if (rx.ok && rx.text) {
-            lastWorkingGeminiModel = m;
-            foundText = rx.text;
-            break;
-          }
-          if (rx.error) lastErr = rx.error;
-        }
-        if (!isAqKey && /API_KEY_INVALID|API key not valid/i.test(r.error || '')) break;
-      }
-
-      if (!foundText && isAqKey && projectId) {
-        const encPid = encodeURIComponent(projectId);
-        for (const m of ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash-001']) {
-          const url = 'https://aiplatform.googleapis.com/v1/projects/' + encPid + '/locations/global/publishers/google/models/' + m + ':generateContent?key=' + encodeURIComponent(cleanKey);
-          const r = await callSingleGeminiEndpoint(url, prompt, cleanKey);
-          if (r.ok && r.text) { foundText = r.text; break; }
-          if (r.error) lastErr = r.error;
+      // 모바일 로컬에 구형/오류 키가 캐시되어 403/401이 난 경우: DB 공용 키 강제 재동기화 후 1회 자동 재시도
+      if (!res.text && res.hadAuthErr && fbReady && db) {
+        if (resTxt) resTxt.textContent = '🔄 DB에서 최신 공용 API 키를 다시 불러와 재시도 중...';
+        const prevKey = apiKey;
+        const prevPid = projectId;
+        await forceRefreshGeminiKeyFromCloud();
+        apiKey = getEffectiveGeminiApiKey();
+        projectId = getEffectiveGeminiProjectId();
+        if (apiKey && (apiKey !== prevKey || projectId !== prevPid)) {
+          lastWorkingGeminiModel = '';
+          res = await runBibleGeminiQueryOnce(prompt, apiKey, projectId);
         }
       }
 
       if (btn) btn.textContent = '✦ 말씀검색';
-      if (foundText) {
-        const cleaned = foundText
+      if (res.text) {
+        const cleaned = res.text
           .replace(/\*\*/g, '')
           .replace(/^["'「『]+|["'」』]+$/g, '')
           .replace(/\s*\n+\s*/g, ' ')
@@ -6032,7 +6100,7 @@
           insBtn.style.display = 'block';
         }
       } else {
-        if (resTxt) resTxt.textContent = '✕ 성경 말씀을 불러오지 못했습니다 (' + (lastErr || '네트워크 오류') + ').';
+        if (resTxt) resTxt.textContent = '✕ 성경 말씀을 불러오지 못했습니다 (' + res.error + ').';
       }
     }
 
@@ -6132,7 +6200,7 @@
       document.querySelectorAll('.fc-btn[data-ffsize]').forEach(b => {
         b.classList.toggle('active', b.getAttribute('data-ffsize') === (faithConfig.fontSize || 'normal'));
       });
-      renderFaithColor16Grid();
+      renderFaithColor256Grid();
 
       const verses = Array.isArray(faithConfig.verses) ? faithConfig.verses : [];
       const cntLbl = document.getElementById('faithVerseCountLbl');
