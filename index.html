@@ -1948,8 +1948,8 @@
       overflow: visible;
     }
     .tab-close-ear path { fill: var(--header-border-color); }
-    .tab-close-ear.ear-l { left: -7.5px; }
-    .tab-close-ear.ear-r { right: -7.5px; transform: scaleX(-1); }
+    .tab-close-ear.ear-l { left: -7px; }
+    .tab-close-ear.ear-r { right: -7px; transform: scaleX(-1); }
 
     /* 4-2. 슬라이드 책갈피 */
     #slide-bookmark {
@@ -2434,9 +2434,11 @@
       display: inline-flex;
       align-items: center;
       white-space: nowrap;
-      will-change: transform;
       color: var(--faith-verse-custom-fg, var(--faith-verse-fg, var(--search-fg)));
       animation: faithVerseMarquee var(--faith-verse-dur, 40s) linear infinite;
+    }
+    body.faith-bar-on .fv-track {
+      will-change: transform;
     }
     .fv-half {
       display: inline-flex;
@@ -2508,9 +2510,17 @@
       0%, 100% { stroke: #ffffff; }
       50% { stroke: #dc2626; }
     }
+    @keyframes bibleCrossPulseLight {
+      0%, 100% { stroke: #3f3f46; }
+      50% { stroke: #dc2626; }
+    }
     #faithBibleOpenBtn .fv-cross-stroke {
       stroke: #ffffff;
-      animation: bibleCrossPulse 4.6s ease-in-out infinite;
+      animation: bibleCrossPulse 6s ease-in-out infinite;
+    }
+    body.light-skin #faithBibleOpenBtn .fv-cross-stroke {
+      stroke: #3f3f46;
+      animation-name: bibleCrossPulseLight;
     }
     body.tablet-mode .fv-bible-ctrl {
       width: 44px;
@@ -3078,6 +3088,99 @@
     }
     body.light-skin .settings-tabs-header { border-bottom-color: rgba(0, 0, 0, 0.15); }
     body.light-skin .manage-close-btn { background: #18181b; color: #ffffff; }
+    body.light-skin .settings-tab-btn {
+      background: rgba(0, 0, 0, 0.07);
+      border-color: rgba(0, 0, 0, 0.18);
+      color: #3f3f46;
+    }
+    body.light-skin .settings-tab-btn.active {
+      background: #18181b;
+      border-color: #18181b;
+      color: #ffffff;
+    }
+    body.light-skin .settings-x-btn {
+      background: rgba(0, 0, 0, 0.08);
+      border-color: rgba(0, 0, 0, 0.2);
+      color: #27272a;
+    }
+    body.light-skin .mini-btn {
+      background: #ffffff;
+      color: #18181b;
+      border: 1px solid rgba(0, 0, 0, 0.22);
+    }
+    body.light-skin .mini-btn.danger {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+    body.light-skin .manage-search-group { border-bottom-color: rgba(0, 0, 0, 0.12); }
+    body.light-skin .manage-search-meta { color: #52525b; }
+    body.light-skin .manage-tree-item { border-left-color: rgba(0, 0, 0, 0.2); }
+    body.light-skin .manage-tree-link { color: #3f3f46; }
+    body.light-skin .manage-tree-link:active { color: #111111; }
+    body.light-skin .manage-tree-del { color: #71717a; }
+    body.light-skin .manage-item,
+    body.light-skin .auth-profile-card {
+      background: rgba(255, 255, 255, 0.78);
+      border-color: rgba(0, 0, 0, 0.16);
+    }
+    body.light-skin .manage-item-name,
+    body.light-skin .auth-user-name { color: #18181b; }
+    body.light-skin .manage-item-meta,
+    body.light-skin .auth-stats-row { color: #52525b; }
+    body.light-skin .settings-sec-title { color: #3f3f46; }
+    body.light-skin .auth-form-input {
+      background: #ffffff;
+      color: #18181b;
+      border-color: rgba(0, 0, 0, 0.24);
+    }
+    body.light-skin .auth-form-btn {
+      background: #18181b;
+      color: #ffffff;
+    }
+    body.light-skin .db-diag-bar,
+    body.light-skin .stream-api-box {
+      background: rgba(0, 0, 0, 0.05);
+      border-color: rgba(0, 0, 0, 0.16);
+    }
+    body.light-skin .filter-slide-inner { border-color: rgba(0, 0, 0, 0.2); }
+    body.light-skin .filter-check-item {
+      background: rgba(0, 0, 0, 0.06);
+      border-color: rgba(0, 0, 0, 0.18);
+      color: #27272a;
+    }
+    body.light-skin .filter-check-item.checked {
+      background: #18181b;
+      border-color: #18181b;
+      color: #ffffff;
+    }
+    body.light-skin .filter-reset-btn,
+    body.light-skin .filter-apply-btn,
+    body.light-skin .tab-history-close {
+      background: #18181b;
+      color: #ffffff;
+    }
+    #status.prayer-live-status {
+      color: var(--faith-verse-fg, var(--header-border-color, #fde68a));
+      font-weight: 800;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.2px;
+    }
+    body.light-skin #status.prayer-live-status,
+    body.light-bg #status.prayer-live-status {
+      color: #78350f;
+    }
+    .blackout-hint-text {
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      opacity: 0.28;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+    .blackout-hint-text.fade-out { opacity: 0; }
 
     /* ---------------- [1~10] 기존 일반 스킨 ---------------- */
     body[data-skin="winamp"] .header-unified-box {
@@ -4409,7 +4512,7 @@
               <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="M7.5 14.5 11 6.5c.4-.9 1.6-.9 2 0l3.5 8"/><path d="M12 7v11"/><path d="M6.5 19.5c1.8-1.2 3.8-1.5 5.5-1.5s3.7.3 5.5 1.5"/></svg>
             </div>
           </div>
-          <div class="prayer-status-badge" id="prayerStatusText"> 기도/찬양 타이머 대기 중</div>
+          <div class="prayer-status-badge" id="prayerStatusText">🙏 기도/찬양 타이머 대기 중</div>
         </div>
 
         <div class="faith-sec-card">
@@ -4727,6 +4830,17 @@
     const TAB_CACHE_PREFIX = 'tube_tab_cache_v7_';
     const FILTER_LABELS = { recent: '최근순', korean: '한글순', size: '크기순', views: '조회순', hq: '화질순' };
     const memoryTabCache = new Map();
+
+    function setMapWithCap(map, key, val, maxCap = 40) {
+      if (!map || !key) return;
+      if (map.has(key)) {
+        map.delete(key);
+      } else if (map.size >= maxCap) {
+        const oldestKey = map.keys().next().value;
+        if (oldestKey !== undefined) map.delete(oldestKey);
+      }
+      map.set(key, val);
+    }
 
     // 기기 자동 감지 & 모바일/태블릿 UI 프로필 분리 상태
     let viewModePref = 'auto';
@@ -5056,7 +5170,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.items)) {
-            memoryTabCache.set(memKey, parsed);
+            setMapWithCap(memoryTabCache, memKey, parsed, 20);
             return parsed;
           }
         }
@@ -5067,7 +5181,7 @@
     function setCachedTab(docId, updatedAt, items) {
       const memKey = `${getUid()}_${docId}`;
       const entry = { updatedAt: updatedAt || Date.now(), items: stripThumbField(items) };
-      memoryTabCache.set(memKey, entry);
+      setMapWithCap(memoryTabCache, memKey, entry, 20);
       try {
         localStorage.setItem(getTabCacheStorageKey(docId), JSON.stringify(entry));
       } catch (e) {
@@ -7211,12 +7325,27 @@
 
     async function raceGeminiCandidates(candidates, promptText, cleanKey, cleanPid, opts) {
       if (!candidates || candidates.length === 0) return { ok: false, text: '', error: '', hadAuthErr: false };
+      const extSig = opts && opts.signal;
+      if (extSig && extSig.aborted) return { ok: false, text: '', error: '취소됨', hadAuthErr: false };
       const raceAbort = new AbortController();
       return await new Promise((resolve) => {
         let settled = false;
         let pending = candidates.length;
         let lastErr = '';
         let hadAuthErr = false;
+        const onExtAbort = () => {
+          if (settled) return;
+          settled = true;
+          try { raceAbort.abort(); } catch (e) {}
+          resolve({ ok: false, text: '', error: '취소됨', hadAuthErr: false });
+        };
+        if (extSig) extSig.addEventListener('abort', onExtAbort, { once: true });
+        const done = (val) => {
+          if (settled) return;
+          settled = true;
+          if (extSig) extSig.removeEventListener('abort', onExtAbort);
+          resolve(val);
+        };
 
         candidates.forEach(cand => {
           const url = buildGeminiEndpointUrl(cand.type, cand.model, cleanKey, cleanPid);
@@ -7228,19 +7357,18 @@
           }).then(r => {
             if (settled) return;
             if (r.ok && r.text) {
-              settled = true;
               try { raceAbort.abort(); } catch (e) {}
-              resolve({ ok: true, text: r.text, error: '', hadAuthErr: false, route: { type: cand.type, model: cand.model, noThink: !!r.noThink } });
+              done({ ok: true, text: r.text, error: '', hadAuthErr: false, route: { type: cand.type, model: cand.model, noThink: !!r.noThink } });
               return;
             }
             if (r.status === 401 || r.status === 403) hadAuthErr = true;
             if (r.error && !r.aborted) lastErr = cand.type + '/' + cand.model + ' → ' + r.error;
             if (--pending === 0 && !settled) {
-              resolve({ ok: false, text: '', error: lastErr, hadAuthErr });
+              done({ ok: false, text: '', error: lastErr, hadAuthErr });
             }
           }).catch(() => {
             if (--pending === 0 && !settled) {
-              resolve({ ok: false, text: '', error: lastErr || '네트워크 오류', hadAuthErr });
+              done({ ok: false, text: '', error: lastErr || '네트워크 오류', hadAuthErr });
             }
           });
         });
@@ -7375,11 +7503,7 @@
 
     function cacheVideoMetaSafe(videoId, meta) {
       if (!videoId || !meta) return;
-      if (videoMetaMemoryCache.size >= 60 && !videoMetaMemoryCache.has(videoId)) {
-        const oldestKey = videoMetaMemoryCache.keys().next().value;
-        if (oldestKey) videoMetaMemoryCache.delete(oldestKey);
-      }
-      videoMetaMemoryCache.set(videoId, meta);
+      setMapWithCap(videoMetaMemoryCache, videoId, meta, 60);
     }
 
     async function fetchYoutubeVideoDetails(videoId) {
@@ -7433,13 +7557,13 @@
       try {
         const res = await raceFirstNonEmpty(richTasks);
         if (res && res[0]) {
-          videoMetaMemoryCache.set(videoId, res[0]);
+          cacheVideoMetaSafe(videoId, res[0]);
           return res[0];
         }
       } catch (e) {}
 
       if (fallbackMeta) {
-        videoMetaMemoryCache.set(videoId, fallbackMeta);
+        cacheVideoMetaSafe(videoId, fallbackMeta);
         return fallbackMeta;
       }
       return null;
@@ -7519,7 +7643,7 @@
         '3. [설교 / 강의 / 정보 / 일반 영상인 경우]: 핵심 내용 요약, 주요 포인트 정리, 관련 배경지식 및 해설.';
     }
 
-    async function fetchRichInfoFromGeminiApi(rawTitle, ytMeta, apiKey, projectIdOverride, isTestMode = false, lrclibLyrics = '', customUserQuery = '') {
+    async function fetchRichInfoFromGeminiApi(rawTitle, ytMeta, apiKey, projectIdOverride, isTestMode = false, lrclibLyrics = '', customUserQuery = '', signal = null) {
       const cleanedQuery = cleanLyricsSearchQuery(rawTitle);
       const promptText = isTestMode
         ? '애국가 1절 첫 한 줄만 답해줘.'
@@ -7527,7 +7651,8 @@
       return await runFastGeminiPrompt(promptText, apiKey, projectIdOverride, {
         maxOutputTokens: isTestMode ? 128 : 2400,
         temperature: 0.25,
-        timeoutMs: isTestMode ? 8000 : 10000
+        timeoutMs: isTestMode ? 8000 : 10000,
+        signal: signal
       });
     }
 
@@ -7668,6 +7793,16 @@
       openGeminiLyricsSearch(true, customQ);
     }
 
+    let activeLyricsAiAbort = null;
+    let lastAuthKeyCheckAt = 0;
+
+    function abortPendingLyricsAi() {
+      if (activeLyricsAiAbort) {
+        try { activeLyricsAiAbort.abort(); } catch (e) {}
+        activeLyricsAiAbort = null;
+      }
+    }
+
     async function openGeminiLyricsSearch(forceRefresh = false, customUserQuery = '') {
       if (!currentVideoId) return;
       const bodyEl = document.getElementById('lyBody');
@@ -7685,10 +7820,14 @@
       const cacheKey = activeCustomQ ? (vid + '::AI::' + activeCustomQ) : (vid + '::MORE');
 
       if (!forceRefresh && lyricsMemoryCache.has(cacheKey)) {
+        abortPendingLyricsAi();
         renderRelatedInfoToDOM(lyricsMemoryCache.get(cacheKey), true);
         return;
       }
 
+      abortPendingLyricsAi();
+      const aiAbort = new AbortController();
+      activeLyricsAiAbort = aiAbort;
       const mySeq = ++lyricsFetchSeq;
 
       if (!activeCustomQ) {
@@ -7704,17 +7843,19 @@
         if (mySeq !== lyricsFetchSeq) return;
 
         const immediateInfoObj = buildRelatedInfoSections(rawTitle, ytMeta, lrcObj, '', '', '');
-        lyricsMemoryCache.set(cacheKey, immediateInfoObj);
+        setMapWithCap(lyricsMemoryCache, cacheKey, immediateInfoObj, 40);
         if (btnEl) btnEl.textContent = '✦ 관련정보';
         renderRelatedInfoToDOM(immediateInfoObj, true);
 
         const hasDesc = !!(ytMeta && ytMeta.description && ytMeta.description.trim().length >= 40);
         const hasLrc = !!(lrcObj && lrcObj.lyrics && lrcObj.lyrics.length >= 40);
         if ((hasDesc || hasLrc) && !forceRefresh) {
+          if (activeLyricsAiAbort === aiAbort) activeLyricsAiAbort = null;
           return;
         }
 
-        if (!getEffectiveGeminiApiKey() && fbReady && db) {
+        if (!getEffectiveGeminiApiKey() && fbReady && db && (Date.now() - lastAuthKeyCheckAt > 60000)) {
+          lastAuthKeyCheckAt = Date.now();
           try { await loadAuthConfigFromCloud(); } catch (e) {}
         }
         if (mySeq !== lyricsFetchSeq) return;
@@ -7728,15 +7869,19 @@
             getEffectiveGeminiProjectId(),
             false,
             lrcObj && lrcObj.lyrics ? lrcObj.lyrics : '',
-            ''
+            '',
+            aiAbort.signal
           );
+          if (activeLyricsAiAbort === aiAbort) activeLyricsAiAbort = null;
           if (mySeq !== lyricsFetchSeq) return;
           if (btnEl) btnEl.textContent = '✦ 관련정보';
           if (gemRes && gemRes.text) {
             const enrichedObj = buildRelatedInfoSections(rawTitle, ytMeta, lrcObj, gemRes.text, '', '');
-            lyricsMemoryCache.set(cacheKey, enrichedObj);
+            setMapWithCap(lyricsMemoryCache, cacheKey, enrichedObj, 40);
             renderRelatedInfoToDOM(enrichedObj, true);
           }
+        } else if (activeLyricsAiAbort === aiAbort) {
+          activeLyricsAiAbort = null;
         }
         return;
       }
@@ -7746,7 +7891,8 @@
         bodyEl.innerHTML = '<div class="ly-status-msg">🤖 "' + activeCustomQ.replace(/</g, '&lt;') + '"<br>AI가 영상 맥락과 관련정보를 심층 검색하고 있습니다...</div>';
       }
 
-      if (!getEffectiveGeminiApiKey() && fbReady && db) {
+      if (!getEffectiveGeminiApiKey() && fbReady && db && (Date.now() - lastAuthKeyCheckAt > 60000)) {
+        lastAuthKeyCheckAt = Date.now();
         try { await loadAuthConfigFromCloud(); } catch (e) {}
       }
       if (mySeq !== lyricsFetchSeq) return;
@@ -7760,16 +7906,18 @@
 
       if (!apiKey) {
         [ytMeta, lrcObj] = await Promise.all([fetchYoutubeVideoDetails(vid), fetchLyricsFallbackInWindow(activeCustomQ)]);
+        if (activeLyricsAiAbort === aiAbort) activeLyricsAiAbort = null;
         if (mySeq !== lyricsFetchSeq) return;
         aiStatusNote = '설정(⚙) > 로그인 탭 > [제미나이 관련정보 API 키]에 Google Gemini API 키(AQ.... 또는 AIza...)를 입력하고 [저장]해 주세요.';
       } else {
-        // 메타가 미캐시 상태여도 최대 900ms만 대기 후 제미나이를 즉시 병렬 발사하여 응답 지연 제거
+        // 메타가 미캐시 상태여도 최대 450ms만 대기 후 제미나이를 즉시 병렬 발사하여 응답 지연 제거
         const metaPromise = ytMeta ? Promise.resolve(ytMeta) : fetchYoutubeVideoDetails(vid);
         if (!ytMeta) {
-          ytMeta = await Promise.race([metaPromise, new Promise(r => setTimeout(() => r(null), 900))]);
+          ytMeta = await Promise.race([metaPromise, new Promise(r => setTimeout(() => r(null), 450))]);
         }
         if (mySeq !== lyricsFetchSeq) return;
-        const gemRes = await fetchRichInfoFromGeminiApi(rawTitle, ytMeta, apiKey, projectId, false, '', activeCustomQ);
+        const gemRes = await fetchRichInfoFromGeminiApi(rawTitle, ytMeta, apiKey, projectId, false, '', activeCustomQ, aiAbort.signal);
+        if (activeLyricsAiAbort === aiAbort) activeLyricsAiAbort = null;
         if (mySeq !== lyricsFetchSeq) return;
         if (!ytMeta) ytMeta = videoMetaMemoryCache.get(vid) || null;
         if (gemRes && gemRes.text) {
@@ -7781,7 +7929,7 @@
 
       if (btnEl) btnEl.textContent = '✦ 관련정보';
       const finalInfoObj = buildRelatedInfoSections(rawTitle, ytMeta, lrcObj, geminiText, activeCustomQ, aiStatusNote);
-      lyricsMemoryCache.set(cacheKey, finalInfoObj);
+      setMapWithCap(lyricsMemoryCache, cacheKey, finalInfoObj, 40);
       renderRelatedInfoToDOM(finalInfoObj, true);
     }
 
@@ -7934,6 +8082,7 @@
     }
 
     function closeLyricsPanel(resetFlag = true) {
+      abortPendingLyricsAi();
       const dr = document.getElementById('player-lyrics-drawer');
       const tab = document.getElementById('lyricsToggleTab');
       if (dr) dr.classList.remove('open');
@@ -8166,8 +8315,15 @@
       }
     }
 
-    async function savePinsToCloud() {
-      saveLocalPinsOnly();
+    let pinsCloudSaveTimer = null;
+    let pinsCloudSavePending = false;
+
+    async function flushPinsToCloudNow() {
+      if (pinsCloudSaveTimer) {
+        clearTimeout(pinsCloudSaveTimer);
+        pinsCloudSaveTimer = null;
+      }
+      pinsCloudSavePending = false;
       if (!fbReady || !db || !currentUser) return;
       try {
         const pinList = Array.from(pinnedVideoIds).slice(0, MAX_TAB_ITEMS).map(id => ({ id }));
@@ -8179,6 +8335,18 @@
       } catch (err) {
         console.warn('[별표 클라우드 저장 실패]', err);
       }
+    }
+
+    function savePinsToCloud(immediate = false) {
+      saveLocalPinsOnly();
+      if (!fbReady || !db || !currentUser) return Promise.resolve();
+      if (immediate) return flushPinsToCloudNow();
+      pinsCloudSavePending = true;
+      if (pinsCloudSaveTimer) clearTimeout(pinsCloudSaveTimer);
+      pinsCloudSaveTimer = setTimeout(() => {
+        flushPinsToCloudNow();
+      }, 700);
+      return Promise.resolve();
     }
 
     function togglePinVideo(videoId) {
@@ -8924,12 +9092,30 @@
         if (dockHint) dockHint.textContent = '2번 터치';
         if (statusEl) statusEl.textContent = '🙏 기도 진행 중 · 남은 시간 ' + fmt;
         if (stopBtn) stopBtn.disabled = false;
+        if (statusMsg) {
+          if (!isTabletMode) {
+            if (!statusMsg.innerText || statusMsg.classList.contains('prayer-live-status')) {
+              statusMsg.innerText = '🙏 기도 중 ' + fmt + ' (터치: 설정)';
+              statusMsg.classList.add('prayer-live-status');
+              statusMsg.onclick = () => requestOpenSettings('prayer');
+            }
+          } else if (statusMsg.classList.contains('prayer-live-status')) {
+            statusMsg.innerText = '';
+            statusMsg.classList.remove('prayer-live-status');
+            statusMsg.onclick = null;
+          }
+        }
       } else {
         if (dock) dock.classList.remove('praying');
         if (dockLbl) dockLbl.textContent = '기도시간';
         if (dockHint) dockHint.textContent = '2번 터치';
         if (statusEl) statusEl.textContent = '🙏 기도/찬양 타이머 대기 중';
         if (stopBtn) stopBtn.disabled = true;
+        if (statusMsg && statusMsg.classList.contains('prayer-live-status')) {
+          statusMsg.innerText = '';
+          statusMsg.classList.remove('prayer-live-status');
+          statusMsg.onclick = null;
+        }
       }
     }
 
@@ -9247,6 +9433,14 @@
     let prefetchPromise = null;
     let activeCandidateIdx = 0;
     let pendingBgSeekSec = 0;
+    let activePrefetchAbort = null;
+
+    function abortPendingBgPrefetch() {
+      if (activePrefetchAbort) {
+        try { activePrefetchAbort.abort(); } catch (e) {}
+        activePrefetchAbort = null;
+      }
+    }
 
 
     function parseAudioUrlsFromGenericData(data, baseOrigin, videoId) {
@@ -9286,23 +9480,36 @@
     }
 
 
-    function raceFirstNonEmpty(promiseFns) {
+    function raceFirstNonEmpty(promiseFns, parentSignal = null) {
       return new Promise((resolve) => {
+        if (parentSignal && parentSignal.aborted) { resolve([]); return; }
         let settled = false;
         let pending = promiseFns.length;
         if (pending === 0) { resolve([]); return; }
         const raceAbort = new AbortController();
+        const onParentAbort = () => {
+          if (settled) return;
+          settled = true;
+          try { raceAbort.abort(); } catch (e) {}
+          resolve([]);
+        };
+        if (parentSignal) parentSignal.addEventListener('abort', onParentAbort, { once: true });
+        const finish = (val) => {
+          if (settled) return;
+          settled = true;
+          if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
+          resolve(val);
+        };
         promiseFns.forEach(fn => {
           Promise.resolve().then(() => fn(raceAbort.signal)).then(arr => {
             if (!settled && Array.isArray(arr) && arr.length > 0) {
-              settled = true;
               try { raceAbort.abort(); } catch (e) {}
-              resolve(arr);
+              finish(arr);
             } else if (--pending === 0 && !settled) {
-              resolve([]);
+              finish([]);
             }
           }).catch(() => {
-            if (--pending === 0 && !settled) resolve([]);
+            if (--pending === 0 && !settled) finish([]);
           });
         });
       });
@@ -9334,6 +9541,7 @@
       isInlinePlaying = false;
       inlineVideoId = '';
       if (resetTrackState) {
+        abortPendingBgPrefetch();
         stopBgAudioClean();
         isYtVideoPlaying = false;
         lastKnownPlaySec = 0;
@@ -9538,11 +9746,21 @@
 
     function showTempBgStatus(msg, ms = 3200) {
       if (!statusMsg) return;
+      statusMsg.classList.remove('prayer-live-status');
+      statusMsg.onclick = null;
       statusMsg.innerText = msg;
-      setTimeout(() => { if (statusMsg.innerText === msg) statusMsg.innerText = ''; }, ms);
+      setTimeout(() => {
+        if (statusMsg.innerText === msg) {
+          statusMsg.innerText = '';
+          if (prayerTimerState.active) updatePrayerTimerDisplays();
+        }
+      }, ms);
     }
 
     async function prefetchBgAudio(videoId) {
+      abortPendingBgPrefetch();
+      const myAbort = new AbortController();
+      activePrefetchAbort = myAbort;
       prefetchedAudioCandidates = [];
       prefetchedVideoId = '';
       activeCandidateIdx = 0;
@@ -9567,8 +9785,9 @@
             return parseAudioUrlsFromGenericData(data, inv, videoId);
           })
         ];
-        const raced = await raceFirstNonEmpty(tasks);
-        if (currentVideoId !== videoId) return [];
+        const raced = await raceFirstNonEmpty(tasks, myAbort.signal);
+        if (activePrefetchAbort === myAbort) activePrefetchAbort = null;
+        if (myAbort.signal.aborted || currentVideoId !== videoId) return [];
         candidates = raced;
       }
 
@@ -10451,11 +10670,12 @@
     }
 
     function logoutUser() {
-      if (profileCloudSaveTimer) {
-        clearTimeout(profileCloudSaveTimer);
-        profileCloudSaveTimer = null;
-      }
+      if (profileCloudSaveTimer) { clearTimeout(profileCloudSaveTimer); profileCloudSaveTimer = null; }
       profileCloudSavePending = false;
+      if (tabsIndexSaveTimer) { clearTimeout(tabsIndexSaveTimer); tabsIndexSaveTimer = null; }
+      tabsIndexSavePending = false;
+      if (pinsCloudSaveTimer) { clearTimeout(pinsCloudSaveTimer); pinsCloudSaveTimer = null; }
+      pinsCloudSavePending = false;
       stopPrayerTimer(false);
       closePlayerModal();
       closeManageModal();
@@ -10517,7 +10737,10 @@
     }
 
     window.addEventListener('pagehide', () => {
-      if (profileCloudSavePending && currentUser) flushUserProfileDocToCloudNow();
+      if (!currentUser) return;
+      if (profileCloudSavePending) flushUserProfileDocToCloudNow();
+      if (tabsIndexSavePending) flushTabsIndexToCloudNow();
+      if (pinsCloudSavePending) flushPinsToCloudNow();
     });
 
     async function flushUserProfileDocToCloudNow() {
@@ -10778,11 +11001,19 @@
         saveLocalMetaBackup(cachedTabsMeta);
         renderSavedTabsBar();
         if (manageOverlay.style.display === 'flex') renderManageList();
-        syncTabsIndexToCloud();
+        syncTabsIndexToCloud(false);
       }
     }
 
-    async function syncTabsIndexToCloud() {
+    let tabsIndexSaveTimer = null;
+    let tabsIndexSavePending = false;
+
+    async function flushTabsIndexToCloudNow() {
+      if (tabsIndexSaveTimer) {
+        clearTimeout(tabsIndexSaveTimer);
+        tabsIndexSaveTimer = null;
+      }
+      tabsIndexSavePending = false;
       if (!tabsMetaLoaded && cachedTabsMeta.length === 0) return false;
       saveLocalMetaBackup(cachedTabsMeta);
       if (!fbReady || !db || !currentUser) return false;
@@ -10806,6 +11037,19 @@
         recordDbError(err);
         return false;
       }
+    }
+
+    function syncTabsIndexToCloud(immediate = true) {
+      if (!tabsMetaLoaded && cachedTabsMeta.length === 0) return Promise.resolve(false);
+      saveLocalMetaBackup(cachedTabsMeta);
+      if (!fbReady || !db || !currentUser) return Promise.resolve(false);
+      if (immediate) return flushTabsIndexToCloudNow();
+      tabsIndexSavePending = true;
+      if (tabsIndexSaveTimer) clearTimeout(tabsIndexSaveTimer);
+      tabsIndexSaveTimer = setTimeout(() => {
+        flushTabsIndexToCloudNow();
+      }, 1200);
+      return Promise.resolve(true);
     }
 
     function upsertLocalMeta(docId, keyword, count, updatedAt) {
@@ -11967,6 +12211,8 @@
         return;
       }
       clearYtAutoplayTimers();
+      abortPendingBgPrefetch();
+      abortPendingLyricsAi();
       savedMobileTopBeforeLyrics = null;
       mobileUserDraggedWhileLyricsOpen = false;
       closeLyricsPanel(false);
@@ -12365,6 +12611,14 @@
       }
     }
 
+    let blackoutHintFadeTimer = null;
+    let blackoutHintClearTimer = null;
+
+    function clearBlackoutHintTimers() {
+      if (blackoutHintFadeTimer) { clearTimeout(blackoutHintFadeTimer); blackoutHintFadeTimer = null; }
+      if (blackoutHintClearTimer) { clearTimeout(blackoutHintClearTimer); blackoutHintClearTimer = null; }
+    }
+
     function enterBlackoutMode() {
       const ov = document.getElementById('battery-blackout-overlay');
       if (!ov) return;
@@ -12375,7 +12629,18 @@
       if (isInlinePlaying) document.body.classList.add('inline-keep-alive');
       setSafariThemeColor('#000000', true);
       lockBackgroundScroll();
+      clearBlackoutHintTimers();
+      ov.innerHTML = '<div class="blackout-hint-text" id="blackoutHintEl">' +
+        (prayerTimerState.active ? '🙏 기도 중 · 두 번 터치하여 화면 켜기' : '두 번 터치하여 화면 켜기') +
+        '</div>';
       ov.classList.add('active');
+      blackoutHintFadeTimer = setTimeout(() => {
+        const h = document.getElementById('blackoutHintEl');
+        if (h) h.classList.add('fade-out');
+      }, 1500);
+      blackoutHintClearTimer = setTimeout(() => {
+        if (ov && ov.classList.contains('active')) ov.innerHTML = '';
+      }, 2050);
       requestBlackoutWakeLock();
       startBlackoutWatchdog();
       try {
@@ -12391,6 +12656,8 @@
     function exitBlackoutMode() {
       const ov = document.getElementById('battery-blackout-overlay');
       if (!ov || !ov.classList.contains('active')) return;
+      clearBlackoutHintTimers();
+      ov.innerHTML = '';
       stopBlackoutWatchdog();
       releaseBlackoutWakeLock();
       blackoutWantPlaying = false;
