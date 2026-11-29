@@ -1095,7 +1095,7 @@
       padding-top: 8px;
     }
 
-    /* 설정 > 색상변경: 디테일 14모듈 미니 레이아웃 */
+    /* 설정 > 색상변경: 디테일 18모듈 미니 레이아웃 */
     .mini-theme-layout {
       background: var(--app-bg);
       border: 1px solid rgba(255, 255, 255, 0.3);
@@ -1527,7 +1527,8 @@
     }
     .feed-scroll-sentinel {
       width: 100%;
-      height: 28px;
+      height: 34px;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1877,83 +1878,6 @@
     .resizer.br { bottom: 0; right: 0; cursor: nwse-resize; }
     .resizer.br::after { bottom: 0; right: 0; border-bottom: 2px solid var(--header-border-color); border-right: 2px solid var(--header-border-color); border-bottom-right-radius: 2px; }
 
-    /* 최초 로딩 · 일시정지 · 종료 시 mytube_logo.png 원터치 재생 마스크 */
-    .yt-pause-mask {
-      position: absolute;
-      inset: 0;
-      z-index: 12;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(10, 10, 14, 0.84);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      cursor: pointer;
-      overflow: hidden;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 0.22s ease, visibility 0.22s ease;
-    }
-    .yt-pause-mask.active {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-    }
-    .yt-pause-bg-thumb {
-      position: absolute;
-      inset: -12px;
-      width: calc(100% + 24px);
-      height: calc(100% + 24px);
-      object-fit: cover;
-      filter: blur(10px) brightness(0.45);
-      transform: scale(1.06);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-    .yt-pause-mask.has-thumb .yt-pause-bg-thumb { opacity: 1; }
-    .yt-pause-logo-img {
-      position: relative;
-      z-index: 2;
-      width: clamp(29px, 13%, 74px);
-      height: auto;
-      max-width: 29%;
-      max-height: 31%;
-      opacity: 0.7;
-      object-fit: contain;
-      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.8));
-      transition: transform 0.14s ease, opacity 0.14s ease;
-      pointer-events: none;
-      user-select: none;
-      -webkit-user-drag: none;
-    }
-    .yt-pause-mask:active .yt-pause-logo-img { transform: scale(0.93); }
-    @keyframes ytLogoLoadPulse {
-      0%, 100% { transform: scale(1); opacity: 0.7; }
-      50% { transform: scale(1.05); opacity: 0.5; }
-    }
-    .yt-pause-mask.loading-state .yt-pause-logo-img {
-      animation: ytLogoLoadPulse 1.35s ease-in-out infinite;
-    }
-    .yt-pause-play-fallback {
-      position: relative;
-      z-index: 2;
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: rgba(255, 0, 0, 0.88);
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      color: #fff;
-      font-size: 18px;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding-left: 3px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
-    }
-    .yt-pause-mask.logo-fallback .yt-pause-logo-img { display: none; }
-    .yt-pause-mask.logo-fallback .yt-pause-play-fallback { display: flex; }
 
     /* 4. 하부 초소형 우측 닫기 탭 */
     .modal-bottom-tabs {
@@ -2327,8 +2251,6 @@
     body.tablet-mode .bookmark-tab { font-size: 12px; padding: 3px 14px 4px 14px; border-radius: 0 0 10px 10px; }
     body.tablet-mode .bookmark-tab.tab-close { padding: 3px 16px 4px 16px; }
     body.tablet-mode .bottom-drag-spacer { height: 24px; }
-    body.tablet-mode .yt-pause-logo-img { width: clamp(39px, 12%, 88px); }
-    body.tablet-mode .yt-pause-play-fallback { width: 64px; height: 64px; font-size: 26px; }
     body.tablet-mode .bg-overlay-badge { font-size: 13px; padding: 4px 12px; }
     body.tablet-mode .bg-overlay-title { font-size: 16px; }
     body.tablet-mode .bg-play-btn { width: 48px; height: 48px; font-size: 20px; }
@@ -2359,7 +2281,7 @@
     body.tablet-mode #slide-bookmark.sb-size-3 .sb-win-svg { width: 24px; height: 24px; }
     body.tablet-mode #slide-bookmark.sb-size-3 .sb-btn-play { font-size: 22px; }
 
-    /* 태블릿 설정 모달 & MP3 모달 */
+    /* 태블릿 설정 모달 */
     body.tablet-mode .manage-modal-box {
       width: min(92vw, 560px);
       height: min(calc(100dvh - 24px), 840px);
@@ -2870,44 +2792,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .faith-cfg-toggle-btn {
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid rgba(245, 197, 66, 0.65);
-      background: rgba(245, 197, 66, 0.16);
-      color: #fde68a;
-      font-size: 10px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .faith-cfg-toggle-btn.open {
-      background: #f5c542;
-      color: #111111;
-    }
-    .faith-cfg-drawer {
-      display: none;
-      flex-direction: column;
-      gap: 5px;
-      padding: 7px 7px 10px 7px;
-      margin-top: 2px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.34);
-      border: 1px solid rgba(245, 197, 66, 0.35);
-      max-height: min(42dvh, 245px);
-      overflow-y: auto;
-      overflow-x: hidden;
-      overscroll-behavior: contain;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-y;
-    }
-    .faith-cfg-drawer::-webkit-scrollbar { width: 5px; }
-    .faith-cfg-drawer::-webkit-scrollbar-thumb {
-      background: rgba(245, 197, 66, 0.45);
-      border-radius: 4px;
-    }
-    .faith-cfg-drawer.open { display: flex; }
     .fc-row {
       display: flex;
       align-items: center;
@@ -2961,7 +2845,6 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .fc-act-btn.sub { background: #32323c; color: #e4e4e7; }
     .fc-verses-list {
       display: flex;
       flex-direction: column;
@@ -3118,8 +3001,6 @@
     body.tablet-mode .theme-pane-top { padding: 9px 12px; gap: 8px; margin-bottom: 9px; }
     body.tablet-mode .theme-pane-status { font-size: 13px; }
     body.tablet-mode .theme-device-badge { font-size: 11.5px; padding: 3px 9px; }
-    body.tablet-mode .faith-cfg-toggle-btn { font-size: 12px; padding: 4px 10px; }
-    body.tablet-mode .faith-cfg-drawer { max-height: min(46dvh, 330px); padding: 10px 10px 12px 10px; gap: 8px; }
     body.tablet-mode .fc-lbl, body.tablet-mode .fc-btn { font-size: 12px; padding: 3px 8px; }
     body.tablet-mode .fc-lbl { padding: 0; }
     body.tablet-mode .fc-input { height: 34px; font-size: 13px; padding: 0 10px; }
@@ -3147,15 +3028,6 @@
     body.light-skin .manage-search-count,
     body.light-skin .fc-lbl {
       color: #27272a;
-    }
-    body.light-skin .faith-cfg-drawer {
-      background: rgba(0, 0, 0, 0.06);
-      border-color: rgba(140, 98, 25, 0.35);
-    }
-    body.light-skin .faith-cfg-toggle-btn {
-      background: #78350f;
-      color: #fef3c7;
-      border-color: #78350f;
     }
     body.light-skin .fc-input {
       background: #ffffff;
@@ -3408,8 +3280,9 @@
     .ly-header {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 5px;
-      padding: 5px 7px;
+      padding: 6px 8px;
       background: rgba(255, 255, 255, 0.06);
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
       flex-shrink: 0;
@@ -3626,10 +3499,6 @@
     body.tablet-mode .tab-group-right.overlap-tabs .bookmark-tab:first-child { margin-left: 0; }
     body.tablet-mode .tab-group-right.overlap-tabs .bookmark-tab.tab-close { padding: 3.5px 16px 4.5px 18px; }
 
-    #player-lyrics-drawer .ly-header {
-      justify-content: space-between;
-      padding: 6px 8px;
-    }
     .ly-gemini-main-btn {
       height: 26px;
       padding: 0 10px;
@@ -4073,7 +3942,7 @@
       <div class="header-top-row">
         <div class="header-left-slot">
           <form class="search-box" action="javascript:void(0)" onsubmit="event.preventDefault(); startSearch(); return false;">
-            <input type="search" id="query" enterkeyhint="search" placeholder="은혜의 시작" autocomplete="off" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault(); startSearch();}">
+            <input type="search" id="query" enterkeyhint="search" placeholder="찬양,말씀,기도의 시작" autocomplete="off" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault(); startSearch();}">
             <button type="submit" class="search-btn" id="searchStateBtn" title="myTube 검색"><span id="searchStateIcon" class="yt-btn-icon"></span></button>
           </form>
         </div>
@@ -4168,12 +4037,6 @@
 
       <div class="scale-stage" id="scaleStage">
         <div id="yt-iframe-holder"></div>
-      </div>
-
-      <div class="yt-pause-mask" id="ytPauseMask" onclick="resumeYtFromMask()">
-        <img class="yt-pause-bg-thumb" id="ytPauseBgThumb" alt="" decoding="async">
-        <img class="yt-pause-logo-img" id="ytPauseLogoImg" src="./mytube_logo.png" alt="myTube" onerror="this.parentElement.classList.add('logo-fallback')">
-        <div class="yt-pause-play-fallback">▶</div>
       </div>
 
       <div class="bg-audio-overlay" id="bgAudioOverlay">
@@ -4274,7 +4137,7 @@
         <div class="theme-cards-grid" id="themeCardsGrid"></div>
       </div>
 
-      <!-- 탭 1-2: 디테일 14모듈 미니 레이아웃 + 256 색상표 -->
+      <!-- 탭 1-2: 디테일 18모듈 미니 레이아웃 + 256 색상표 -->
       <div class="settings-pane" id="settings-pane-color">
         <div class="mini-theme-layout mini-mod-hit mod-selected" id="miniThemeLayout" data-mod="appBg" onclick="selectThemeModule('appBg', event)">
           <div class="ml-outer-dash mini-mod-hit" id="miniOuterDash" data-mod="headerBorder" onclick="toggleHeaderBoxOrBorderModule(event)" title="외곽테두리 / 모듈배경 (터치 전환)">
@@ -4625,7 +4488,6 @@
     const CHUNK_SIZE = 50;
     const MAX_TAB_ITEMS = 300;
     const FB_COLLECTION = 'tube_search_tabs';
-    const MYTUBE_LOGO_URL = './mytube_logo.png';
     const FALLBACK_THUMB = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='68' viewBox='0 0 120 68'%3E%3Crect width='120' height='68' fill='%23222'/%3E%3Ctext x='50%25' y='52%25' fill='%23666' font-size='10' text-anchor='middle' dominant-baseline='middle'%3ENo Image%3C/text%3E%3C/svg%3E";
 
     const DEFAULT_FIREBASE_CONFIG = {
@@ -5355,39 +5217,6 @@
       updateSearchBtnState();
     }
 
-    function showYtPauseMask(isInitialLoading = false) {
-      const mask = document.getElementById('ytPauseMask');
-      if (!mask) return;
-      const logoImg = document.getElementById('ytPauseLogoImg');
-      if (logoImg && logoImg.getAttribute('src') !== MYTUBE_LOGO_URL) {
-        mask.classList.remove('logo-fallback');
-        logoImg.src = MYTUBE_LOGO_URL;
-      }
-      const bgThumb = document.getElementById('ytPauseBgThumb');
-      if (bgThumb) {
-        if (currentVideoId) {
-          bgThumb.src = getFastThumbUrl(currentVideoId);
-          mask.classList.add('has-thumb');
-        } else {
-          bgThumb.removeAttribute('src');
-          mask.classList.remove('has-thumb');
-        }
-      }
-      mask.classList.toggle('loading-state', !!isInitialLoading);
-      mask.classList.add('active');
-    }
-    function hideYtPauseMask() {
-      const mask = document.getElementById('ytPauseMask');
-      if (!mask) return;
-      mask.classList.remove('active', 'loading-state');
-    }
-    function resumeYtFromMask() {
-      hideYtPauseMask();
-      sendYtCommand('playVideo');
-      isYtVideoPlaying = true;
-      updateSearchBtnState();
-      updateSlideBookmarkPlayUI();
-    }
 
     function getListModeSvg() {
       return '<svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor">' +
@@ -5529,7 +5358,7 @@
       triggerLayoutHaptic(document.getElementById('gridModeBtn'));
     }
 
-    // 14개 모듈 단위 256 색상표 + 미니 레이아웃
+    // 18개 모듈 단위 256 색상표 + 미니 레이아웃
     function generate256HexColors() {
       const colors = [
         '#0d0d0d', '#18181b', '#1e293b', '#172554',
@@ -6225,13 +6054,11 @@
         root.style.setProperty('--faith-box-bg', fs.boxBg);
         root.style.setProperty('--faith-box-border', fs.boxBorder);
         root.style.setProperty('--faith-bar-bg', fs.barBg);
-        root.style.setProperty('--faith-badge-bg', fs.badgeBg);
-        root.style.setProperty('--faith-badge-fg', fs.badgeFg);
         root.style.setProperty('--faith-verse-fg', fs.verseFg);
         root.style.setProperty('--faith-inp-bd', fs.inpBd);
         root.style.setProperty('--faith-btn-bg', fs.btnBg);
       } else {
-        ['--faith-box-bg','--faith-box-border','--faith-bar-bg','--faith-badge-bg','--faith-badge-fg','--faith-verse-fg','--faith-inp-bd','--faith-btn-bg']
+        ['--faith-box-bg','--faith-box-border','--faith-bar-bg','--faith-verse-fg','--faith-inp-bd','--faith-btn-bg']
           .forEach(v => root.style.removeProperty(v));
       }
 
@@ -6435,68 +6262,8 @@
     }
 
     async function runBibleGeminiQueryOnce(prompt, apiKey, projectId) {
-      const cleanKey = sanitizeGeminiKeyString(apiKey);
-      const cleanPid = String(projectId || '').trim();
-      const isAqKey = cleanKey.startsWith('AQ.');
-      const coreModels = [
-        'gemini-2.5-flash',
-        'gemini-2.5-pro',
-        'gemini-2.5-flash-lite',
-        'gemini-2.0-flash',
-        'gemini-2.0-flash-lite',
-        'gemini-flash-latest',
-        'gemini-1.5-flash',
-        'gemini-1.5-pro'
-      ];
-      const discovered = await discoverAiStudioModels(cleanKey);
-      const modelQueue = [];
-      if (lastWorkingGeminiModel && isPureTextGeminiModel(lastWorkingGeminiModel)) {
-        modelQueue.push(lastWorkingGeminiModel);
-      }
-      [...coreModels, ...discovered].forEach(m => {
-        if (m && isPureTextGeminiModel(m) && !modelQueue.includes(m)) modelQueue.push(m);
-      });
-
-      let lastErr = '';
-      let hadAuthErr = false;
-
-      for (const m of modelQueue) {
-        const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + encodeURIComponent(cleanKey);
-        const r = await callSingleGeminiEndpoint(url, prompt, cleanKey);
-        if (r.ok && r.text) {
-          lastWorkingGeminiModel = m;
-          return { text: r.text, error: '', hadAuthErr: false };
-        }
-        if (r.status === 401 || r.status === 403) hadAuthErr = true;
-        if (r.error) lastErr = 'GeminiAPI/' + m + ' → ' + r.error;
-
-        if (isAqKey) {
-          const vxUrl = 'https://aiplatform.googleapis.com/v1/publishers/google/models/' + m + ':generateContent?key=' + encodeURIComponent(cleanKey);
-          const rx = await callSingleGeminiEndpoint(vxUrl, prompt, cleanKey);
-          if (rx.ok && rx.text) {
-            lastWorkingGeminiModel = m;
-            return { text: rx.text, error: '', hadAuthErr: false };
-          }
-          if (rx.status === 401 || rx.status === 403) hadAuthErr = true;
-          if (rx.error) lastErr = 'VertexExpress/' + m + ' → ' + rx.error;
-        }
-        if (!isAqKey && /API_KEY_INVALID|API key not valid/i.test(r.error || '')) {
-          hadAuthErr = true;
-          break;
-        }
-      }
-
-      if (isAqKey && cleanPid) {
-        const encPid = encodeURIComponent(cleanPid);
-        for (const m of ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash-001']) {
-          const url = 'https://aiplatform.googleapis.com/v1/projects/' + encPid + '/locations/global/publishers/google/models/' + m + ':generateContent?key=' + encodeURIComponent(cleanKey);
-          const r = await callSingleGeminiEndpoint(url, prompt, cleanKey);
-          if (r.ok && r.text) return { text: r.text, error: '', hadAuthErr: false };
-          if (r.status === 401 || r.status === 403) hadAuthErr = true;
-          if (r.error) lastErr = 'Vertex/' + m + ' → ' + r.error;
-        }
-      }
-      return { text: '', error: lastErr || '네트워크 오류', hadAuthErr };
+      const res = await runFastGeminiPrompt(prompt, apiKey, projectId, { maxOutputTokens: 1200, temperature: 0.25 });
+      return { text: res.text || '', error: res.error || '', hadAuthErr: !!res.hadAuthErr };
     }
 
     function parseBibleSearchLines(rawText) {
@@ -6649,15 +6416,7 @@
         ? '\n이미 출력한 구절(절대 중복 금지): ' + bibleSearchState.seenRefs.slice(-40).join(', ')
         : '';
 
-      const prompt = '사용자가 검색한 성경 주제 또는 장절: "' + q + '"\n' +
-        '한국어 성경(개역개정 기준)에서 검색어와 가장 잘 맞는 성경 구절 정확히 10개를 찾아 한 줄에 하나씩 총 10줄로 출력해줘.' +
-        excludeStr + '\n' +
-        '출력 형식 (번호와 인사말 없이 오직 아래 형식 10줄만 출력):\n' +
-        '요한복음 3:16 · 하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 그를 믿는 자마다 멸망하지 않고 영생을 얻게 하려 하심이라\n' +
-        '규칙:\n' +
-        '1. 정확히 10줄, 각 줄은 "성경책 장:절 · 말씀 본문" 형식이며 150자 이내.\n' +
-        '2. 특정 장절(예: 시편 23편, 요한복음 3장)을 입력했다면 해당 장의 절들을 순서대로 포함하고, 부족하면 가장 밀접한 관련 구절로 총 10구절을 채울 것.\n' +
-        '3. 마크다운(**), 따옴표, 번호(1.), 머리말/맺음말 없이 순수 말씀 10줄만 출력할 것.';
+      const prompt = '개역개정 성경에서 "' + q + '" 관련 구절 10개를 각 줄 "책 장:절 · 본문" 형식(140자 이내, 번호/마크다운/인사말 금지)으로만 10줄 출력:' + excludeStr;
 
       let res = await runBibleGeminiQueryOnce(prompt, apiKey, projectId);
 
@@ -7052,6 +6811,7 @@
       sharedGeminiProjectId = pid;
       localGeminiProjectId = pid;
       lastWorkingGeminiModel = '';
+      clearCachedGeminiRoute();
       if (inp) inp.value = val;
       try {
         if (val) localStorage.setItem(GEMINI_API_LOCAL_KEY, _packGemKey(val));
@@ -7100,107 +6860,244 @@
       }
     }
 
-    function isPureTextGeminiModel(name) {
-      const n = String(name || '').toLowerCase();
-      if (!n.startsWith('gemini-')) return false;
-      if (!n.includes('flash') && !n.includes('pro')) return false;
-      if (/image|imagen|audio|tts|veo|video|live|exp|preview|thinking|embedding|robotics|computer-use|learnlm|aqa|gemma|medlm|palm|vision/.test(n)) {
-        return false;
-      }
-      return true;
+    const GEMINI_FAST_ROUTE_KEY = 'mytube_gemini_fast_route_v275';
+    let cachedFastGeminiRoute = null;
+
+    function getGeminiKeyHint(cleanKey) {
+      return cleanKey ? (cleanKey.slice(0, 6) + '_' + cleanKey.slice(-4) + '_' + cleanKey.length) : '';
     }
 
-    async function discoverAiStudioModels(apiKey) {
-      const cleanKey = sanitizeGeminiKeyString(apiKey);
-      if (!cleanKey) return [];
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 5000);
-      try {
-        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(cleanKey), {
-          method: 'GET',
-          headers: { 'x-goog-api-key': cleanKey },
-          signal: ctrl.signal
-        });
-        if (!res.ok) return [];
-        const d = await res.json();
-        if (!d || !Array.isArray(d.models)) return [];
-        const usable = d.models
-          .filter(m => m && m.name && Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-          .map(m => String(m.name).replace(/^models\//, ''))
-          .filter(isPureTextGeminiModel);
-        usable.sort((a, b) => {
-          const score = (n) => (
-            /^gemini-2\.5-flash$/.test(n) ? 23 :
-            /^gemini-2\.5-pro$/.test(n) ? 22 :
-            /^gemini-2\.5-flash-lite$/.test(n) ? 21 :
-            /^gemini-2\.0-flash$/.test(n) ? 20 :
-            /^gemini-2\.0-flash-lite$/.test(n) ? 19 :
-            /^gemini-1\.5-flash$/.test(n) ? 18 : 10
-          );
-          return score(b) - score(a);
-        });
-        return usable.slice(0, 6);
-      } catch (e) {
-        return [];
-      } finally {
-        clearTimeout(timer);
-      }
+    function clearCachedGeminiRoute() {
+      cachedFastGeminiRoute = null;
+      try { localStorage.removeItem(GEMINI_FAST_ROUTE_KEY); } catch (e) {}
     }
 
-    // [핵심 복원] 이전 패치에서 AQ. 키가 성공했던 원본 callSingleGeminiEndpoint 규격 100% 복원
-    // (role: 'user' 필수 포함 + x-goog-api-key 헤더 + safetySettings BLOCK_NONE)
-    async function callSingleGeminiEndpoint(ep, promptText, apiKey = '') {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 20000);
+    function getCachedGeminiRoute(cleanKey) {
+      const hint = getGeminiKeyHint(cleanKey);
+      if (!hint) return null;
+      if (cachedFastGeminiRoute && cachedFastGeminiRoute.keyHint === hint) return cachedFastGeminiRoute;
       try {
-        const headers = { 'Content-Type': 'application/json' };
-        if (apiKey && ep.includes('generativelanguage.googleapis.com')) {
-          headers['x-goog-api-key'] = apiKey;
+        const raw = localStorage.getItem(GEMINI_FAST_ROUTE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && p.keyHint === hint && p.type && p.model) {
+            cachedFastGeminiRoute = p;
+            return p;
+          }
         }
-        const res = await fetch(ep, {
-          method: 'POST',
-          headers: headers,
-          signal: ctrl.signal,
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: promptText }] }],
-            safetySettings: [
-              { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
-              { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
-              { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
-              { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' }
-            ],
-            generationConfig: { temperature: 0.3, maxOutputTokens: 8192 }
-          })
-        });
-        if (!res.ok) {
-          let detail = 'HTTP ' + res.status;
-          try {
-            const ej = await res.json();
-            if (ej && ej.error && ej.error.message) {
-              detail += ' · ' + String(ej.error.message).slice(0, 180);
+      } catch (e) {}
+      return null;
+    }
+
+    function saveCachedGeminiRoute(cleanKey, route) {
+      const hint = getGeminiKeyHint(cleanKey);
+      if (!hint || !route || !route.type || !route.model) return;
+      const entry = { keyHint: hint, type: route.type, model: route.model, noThink: !!route.noThink };
+      cachedFastGeminiRoute = entry;
+      lastWorkingGeminiModel = route.model;
+      try { localStorage.setItem(GEMINI_FAST_ROUTE_KEY, JSON.stringify(entry)); } catch (e) {}
+    }
+
+    function buildGeminiEndpointUrl(type, model, cleanKey, cleanPid) {
+      const encKey = encodeURIComponent(cleanKey);
+      if (type === 'vertexExpress') {
+        return 'https://aiplatform.googleapis.com/v1/publishers/google/models/' + model + ':generateContent?key=' + encKey;
+      }
+      if (type === 'vertexProject' && cleanPid) {
+        return 'https://aiplatform.googleapis.com/v1/projects/' + encodeURIComponent(cleanPid) + '/locations/global/publishers/google/models/' + model + ':generateContent?key=' + encKey;
+      }
+      return 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encKey;
+    }
+
+    async function callSingleGeminiEndpoint(ep, promptText, apiKey = '', opts = {}) {
+      const timeoutMs = Number(opts.timeoutMs || 9500);
+      const maxOutputTokens = Number(opts.maxOutputTokens || 2400);
+      const temperature = opts.temperature !== undefined ? Number(opts.temperature) : 0.25;
+      const modelName = String(opts.model || '');
+      const tryDisableThinking = !opts.noThink && /^gemini-2\.5-flash($|-)/.test(modelName);
+
+      const executeFetch = async (withThinkingZero) => {
+        const ctrl = new AbortController();
+        const extSig = opts.signal;
+        const onExtAbort = () => ctrl.abort();
+        if (extSig) {
+          if (extSig.aborted) return { ok: false, status: 0, text: '', error: '취소됨', aborted: true };
+          extSig.addEventListener('abort', onExtAbort, { once: true });
+        }
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (apiKey && ep.includes('generativelanguage.googleapis.com')) {
+            headers['x-goog-api-key'] = apiKey;
+          }
+          const genCfg = { temperature: temperature, maxOutputTokens: maxOutputTokens };
+          if (withThinkingZero) {
+            genCfg.thinkingConfig = { thinkingBudget: 0 };
+          }
+          const res = await fetch(ep, {
+            method: 'POST',
+            headers: headers,
+            signal: ctrl.signal,
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: promptText }] }],
+              safetySettings: [
+                { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+                { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+                { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+                { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' }
+              ],
+              generationConfig: genCfg
+            })
+          });
+          if (!res.ok) {
+            let detail = 'HTTP ' + res.status;
+            try {
+              const ej = await res.json();
+              if (ej && ej.error && ej.error.message) {
+                detail += ' · ' + String(ej.error.message).slice(0, 180);
+              }
+            } catch (e) {}
+            return { ok: false, status: res.status, text: '', error: detail };
+          }
+          const data = await res.json();
+          const txt = data && data.candidates && data.candidates[0] &&
+            data.candidates[0].content && Array.isArray(data.candidates[0].content.parts)
+            ? data.candidates[0].content.parts.map(p => p.text || '').join('').trim()
+            : '';
+          if (txt) return { ok: true, status: 200, text: txt, error: '', noThink: !withThinkingZero };
+          return { ok: false, status: 200, text: '', error: '응답 본문 없음' };
+        } catch (e) {
+          const isExt = !!(extSig && extSig.aborted);
+          return {
+            ok: false,
+            status: 0,
+            text: '',
+            aborted: isExt,
+            error: isExt ? '취소됨' : ((e && e.name === 'AbortError') ? '응답 시간초과' : '네트워크 지연')
+          };
+        } finally {
+          clearTimeout(timer);
+          if (extSig) extSig.removeEventListener('abort', onExtAbort);
+        }
+      };
+
+      const first = await executeFetch(tryDisableThinking);
+      if (!first.ok && tryDisableThinking && first.status === 400 && /thinking/i.test(first.error || '')) {
+        return await executeFetch(false);
+      }
+      return first;
+    }
+
+    async function raceGeminiCandidates(candidates, promptText, cleanKey, cleanPid, opts) {
+      if (!candidates || candidates.length === 0) return { ok: false, text: '', error: '', hadAuthErr: false };
+      const raceAbort = new AbortController();
+      return await new Promise((resolve) => {
+        let settled = false;
+        let pending = candidates.length;
+        let lastErr = '';
+        let hadAuthErr = false;
+
+        candidates.forEach(cand => {
+          const url = buildGeminiEndpointUrl(cand.type, cand.model, cleanKey, cleanPid);
+          callSingleGeminiEndpoint(url, promptText, cleanKey, {
+            ...opts,
+            model: cand.model,
+            noThink: !!cand.noThink,
+            signal: raceAbort.signal
+          }).then(r => {
+            if (settled) return;
+            if (r.ok && r.text) {
+              settled = true;
+              try { raceAbort.abort(); } catch (e) {}
+              resolve({ ok: true, text: r.text, error: '', hadAuthErr: false, route: { type: cand.type, model: cand.model, noThink: !!r.noThink } });
+              return;
             }
-          } catch (e) {}
-          return { ok: false, status: res.status, text: '', error: detail };
+            if (r.status === 401 || r.status === 403) hadAuthErr = true;
+            if (r.error && !r.aborted) lastErr = cand.type + '/' + cand.model + ' → ' + r.error;
+            if (--pending === 0 && !settled) {
+              resolve({ ok: false, text: '', error: lastErr, hadAuthErr });
+            }
+          }).catch(() => {
+            if (--pending === 0 && !settled) {
+              resolve({ ok: false, text: '', error: lastErr || '네트워크 오류', hadAuthErr });
+            }
+          });
+        });
+      });
+    }
+
+    async function runFastGeminiPrompt(promptText, apiKey, projectId, opts = {}) {
+      const cleanKey = sanitizeGeminiKeyString(apiKey);
+      const cleanPid = String(projectId !== undefined ? projectId : getEffectiveGeminiProjectId()).trim();
+      if (!cleanKey) return { text: '', error: 'API 키 없음', usedPath: '', hadAuthErr: true };
+
+      const isAqKey = cleanKey.startsWith('AQ.');
+
+      // 1단계: 이전에 성공한 초고속 엔드포인트 캐시 직행 (단 1회 호출 · 1~2초대)
+      const cached = getCachedGeminiRoute(cleanKey);
+      if (cached && (cached.type !== 'vertexProject' || cleanPid)) {
+        const fastUrl = buildGeminiEndpointUrl(cached.type, cached.model, cleanKey, cleanPid);
+        const fastRes = await callSingleGeminiEndpoint(fastUrl, promptText, cleanKey, {
+          ...opts,
+          model: cached.model,
+          noThink: cached.noThink
+        });
+        if (fastRes.ok && fastRes.text) {
+          return { text: fastRes.text, error: '', usedPath: cached.type + '/' + cached.model, hadAuthErr: false };
         }
-        const data = await res.json();
-        const txt = data && data.candidates && data.candidates[0] &&
-          data.candidates[0].content && Array.isArray(data.candidates[0].content.parts)
-          ? data.candidates[0].content.parts.map(p => p.text || '').join('').trim()
-          : '';
-        if (txt) {
-          return { ok: true, status: 200, text: txt, error: '' };
+        if (!isAqKey && /API_KEY_INVALID|API key not valid/i.test(fastRes.error || '')) {
+          clearCachedGeminiRoute();
+          return { text: '', error: fastRes.error, usedPath: '', hadAuthErr: true };
         }
-        return { ok: false, status: 200, text: '', error: '응답 본문 없음' };
-      } catch (e) {
-        return {
-          ok: false,
-          status: 0,
-          text: '',
-          error: (e && e.name === 'AbortError') ? '응답 시간초과' : '네트워크 지연'
-        };
-      } finally {
-        clearTimeout(timer);
+        clearCachedGeminiRoute();
       }
+
+      // 2단계: 고속 모델 병렬 레이스 (최초 1회만 동시 경주 후 승자 캐싱)
+      const wave1 = isAqKey
+        ? [
+            { type: 'aiStudio', model: 'gemini-2.5-flash-lite' },
+            { type: 'aiStudio', model: 'gemini-2.5-flash' },
+            { type: 'vertexExpress', model: 'gemini-2.5-flash-lite' },
+            { type: 'vertexExpress', model: 'gemini-2.5-flash' }
+          ]
+        : [
+            { type: 'aiStudio', model: 'gemini-2.5-flash-lite' },
+            { type: 'aiStudio', model: 'gemini-2.5-flash' },
+            { type: 'aiStudio', model: 'gemini-2.0-flash' }
+          ];
+
+      const r1 = await raceGeminiCandidates(wave1, promptText, cleanKey, cleanPid, opts);
+      if (r1.ok && r1.text) {
+        saveCachedGeminiRoute(cleanKey, r1.route);
+        return { text: r1.text, error: '', usedPath: r1.route.type + '/' + r1.route.model, hadAuthErr: false };
+      }
+
+      // 3단계: 폴백 고속 레이스 (2.0-flash-lite / 1.5-flash / Vertex Project)
+      const wave2 = [];
+      if (isAqKey) {
+        wave2.push({ type: 'vertexExpress', model: 'gemini-2.0-flash' });
+        wave2.push({ type: 'aiStudio', model: 'gemini-2.0-flash' });
+        if (cleanPid) {
+          wave2.push({ type: 'vertexProject', model: 'gemini-2.5-flash-lite' });
+          wave2.push({ type: 'vertexProject', model: 'gemini-2.5-flash' });
+        }
+      } else {
+        wave2.push({ type: 'aiStudio', model: 'gemini-2.0-flash-lite' });
+        wave2.push({ type: 'aiStudio', model: 'gemini-1.5-flash' });
+      }
+
+      const r2 = await raceGeminiCandidates(wave2, promptText, cleanKey, cleanPid, opts);
+      if (r2.ok && r2.text) {
+        saveCachedGeminiRoute(cleanKey, r2.route);
+        return { text: r2.text, error: '', usedPath: r2.route.type + '/' + r2.route.model, hadAuthErr: false };
+      }
+
+      return {
+        text: '',
+        error: r2.error || r1.error || '응답 없음',
+        usedPath: '',
+        hadAuthErr: !!(r1.hadAuthErr || r2.hadAuthErr)
+      };
     }
 
     function decodeHtmlEntities(str) {
@@ -7274,14 +7171,14 @@
 
       const richTasks = [
         ...STREAM_PIPED_SERVERS.map(srv => async () => {
-          const d = await fetchJsonWithTimeout(srv + '/streams/' + videoId, 6500);
+          const d = await fetchJsonWithTimeout(srv + '/streams/' + videoId, 3200);
           const m = parsePipedMeta(d);
           if (!m) return [];
           if (!fallbackMeta) fallbackMeta = m;
           return (m.description.length > 0 || m.chapters.length > 0) ? [m] : [];
         }),
         ...STREAM_INVIDIOUS_SERVERS.map(inv => async () => {
-          const d = await fetchJsonWithTimeout(inv + '/api/v1/videos/' + videoId + '?fields=title,description,descriptionHtml,author,subCountText,viewCount,likeCount,lengthSeconds,publishedText,genre,keywords', 6500);
+          const d = await fetchJsonWithTimeout(inv + '/api/v1/videos/' + videoId + '?fields=title,description,descriptionHtml,author,subCountText,viewCount,likeCount,lengthSeconds,publishedText,genre,keywords', 3200);
           const m = parseInvMeta(d);
           if (!m) return [];
           if (!fallbackMeta) fallbackMeta = m;
@@ -7378,90 +7275,22 @@
         '3. [설교 / 강의 / 정보 / 일반 영상인 경우]: 핵심 내용 요약, 주요 포인트 정리, 관련 배경지식 및 해설.';
     }
 
-    // [핵심] AQ. 키 및 AIza 키 멀티 엔드포인트 자동 연결 (gemini-2.5-flash 1순위 + Vertex Express 지원)
     async function fetchRichInfoFromGeminiApi(rawTitle, ytMeta, apiKey, projectIdOverride, isTestMode = false, lrclibLyrics = '', customUserQuery = '') {
-      const cleanKey = sanitizeGeminiKeyString(apiKey);
-      const cleanPid = String(projectIdOverride !== undefined ? projectIdOverride : getEffectiveGeminiProjectId()).trim();
-      const isAqKey = cleanKey.startsWith('AQ.');
       const cleanedQuery = cleanLyricsSearchQuery(rawTitle);
       const promptText = isTestMode
         ? '애국가 1절 첫 한 줄만 답해줘.'
         : buildSmartRichInfoPrompt(rawTitle, cleanedQuery, ytMeta, lrclibLyrics, customUserQuery);
-
-      // 성공했던 원본 모델 순서 (gemini-2.5-flash 최우선!)
-      const coreModels = [
-        'gemini-2.5-flash',
-        'gemini-2.5-pro',
-        'gemini-2.5-flash-lite',
-        'gemini-2.0-flash',
-        'gemini-2.0-flash-lite',
-        'gemini-flash-latest',
-        'gemini-1.5-flash',
-        'gemini-1.5-pro'
-      ];
-      const discovered = await discoverAiStudioModels(cleanKey);
-
-      const modelQueue = [];
-      if (lastWorkingGeminiModel && isPureTextGeminiModel(lastWorkingGeminiModel)) {
-        modelQueue.push(lastWorkingGeminiModel);
-      }
-      [...coreModels, ...discovered].forEach(m => {
-        if (m && isPureTextGeminiModel(m) && !modelQueue.includes(m)) {
-          modelQueue.push(m);
-        }
+      return await runFastGeminiPrompt(promptText, apiKey, projectIdOverride, {
+        maxOutputTokens: isTestMode ? 128 : 2400,
+        temperature: 0.25,
+        timeoutMs: isTestMode ? 8000 : 10000
       });
-
-      let geminiApiLastErr = '';
-
-      // 1단계: AQ. 키이고 프로젝트 ID가 없는 경우 Vertex Express 엔드포인트와 AI Studio 엔드포인트를 모두 시도
-      for (const m of modelQueue) {
-        const tag = 'GeminiAPI/' + m;
-        const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + encodeURIComponent(cleanKey);
-        const r = await callSingleGeminiEndpoint(url, promptText, cleanKey);
-        if (r.ok && r.text) {
-          lastWorkingGeminiModel = m;
-          return { text: r.text, error: '', usedPath: tag };
-        }
-        if (r.error) geminiApiLastErr = tag + ' → ' + r.error;
-
-        // AQ. 키가 generativelanguage.googleapis.com에서 400/403을 받을 경우 즉시 Vertex Express(aiplatform) 엔드포인트로도 시도!
-        if (isAqKey) {
-          const vxExpressTag = 'VertexExpress/' + m;
-          const vxExpressUrl = 'https://aiplatform.googleapis.com/v1/publishers/google/models/' + m + ':generateContent?key=' + encodeURIComponent(cleanKey);
-          const rx = await callSingleGeminiEndpoint(vxExpressUrl, promptText, cleanKey);
-          if (rx.ok && rx.text) {
-            lastWorkingGeminiModel = m;
-            return { text: rx.text, error: '', usedPath: vxExpressTag };
-          }
-          if (rx.error) geminiApiLastErr = vxExpressTag + ' → ' + rx.error;
-        }
-
-        // AIza 키가 명확히 유효하지 않은 경우에만 조기 종료 (AQ. 키는 모든 후보 엔드포인트를 끝까지 탐색)
-        if (!isAqKey && /API_KEY_INVALID|API key not valid|service account.*deleted/i.test(r.error || '')) {
-          break;
-        }
-      }
-
-      // 2단계: AQ. 키 + 프로젝트 ID가 입력된 경우 Vertex Project Global 엔드포인트 시도
-      if (isAqKey && cleanPid) {
-        const encPid = encodeURIComponent(cleanPid);
-        const vxModels = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash-001'];
-        for (const m of vxModels) {
-          const tag = 'Vertex-global/' + m;
-          const url = 'https://aiplatform.googleapis.com/v1/projects/' + encPid + '/locations/global/publishers/google/models/' + m + ':generateContent?key=' + encodeURIComponent(cleanKey);
-          const r = await callSingleGeminiEndpoint(url, promptText, cleanKey);
-          if (r.ok && r.text) return { text: r.text, error: '', usedPath: tag };
-          if (r.error) geminiApiLastErr = tag + ' → ' + r.error;
-        }
-      }
-
-      return { text: '', error: geminiApiLastErr || '응답 없음', usedPath: '' };
     }
 
     async function fetchLyricsFallbackInWindow(queryStr) {
       if (!queryStr) return null;
       try {
-        const data = await fetchJsonWithTimeout('https://lrclib.net/api/search?q=' + encodeURIComponent(queryStr), 4200);
+        const data = await fetchJsonWithTimeout('https://lrclib.net/api/search?q=' + encodeURIComponent(queryStr), 2200);
         if (Array.isArray(data) && data.length > 0) {
           const best = data.find(d => d && d.plainLyrics) || data.find(d => d && d.syncedLyrics);
           if (best) {
@@ -7678,30 +7507,27 @@
       }
       if (mySeq !== lyricsFetchSeq) return;
 
-      const [ytMeta, lrcObj] = await Promise.all([
-        fetchYoutubeVideoDetails(vid),
-        fetchLyricsFallbackInWindow(activeCustomQ)
-      ]);
-      if (mySeq !== lyricsFetchSeq) return;
-
       const apiKey = getEffectiveGeminiApiKey();
       const projectId = getEffectiveGeminiProjectId();
+      let ytMeta = videoMetaMemoryCache.get(vid) || null;
+      let lrcObj = null;
       let geminiText = '';
       let aiStatusNote = '';
 
       if (!apiKey) {
+        [ytMeta, lrcObj] = await Promise.all([fetchYoutubeVideoDetails(vid), fetchLyricsFallbackInWindow(activeCustomQ)]);
+        if (mySeq !== lyricsFetchSeq) return;
         aiStatusNote = '설정(⚙) > 로그인 탭 > [제미나이 관련정보 API 키]에 Google Gemini API 키(AQ.... 또는 AIza...)를 입력하고 [저장]해 주세요.';
       } else {
-        const gemRes = await fetchRichInfoFromGeminiApi(
-          rawTitle,
-          ytMeta,
-          apiKey,
-          projectId,
-          false,
-          lrcObj && lrcObj.lyrics ? lrcObj.lyrics : '',
-          activeCustomQ
-        );
+        // 메타가 미캐시 상태여도 최대 900ms만 대기 후 제미나이를 즉시 병렬 발사하여 응답 지연 제거
+        const metaPromise = ytMeta ? Promise.resolve(ytMeta) : fetchYoutubeVideoDetails(vid);
+        if (!ytMeta) {
+          ytMeta = await Promise.race([metaPromise, new Promise(r => setTimeout(() => r(null), 900))]);
+        }
         if (mySeq !== lyricsFetchSeq) return;
+        const gemRes = await fetchRichInfoFromGeminiApi(rawTitle, ytMeta, apiKey, projectId, false, '', activeCustomQ);
+        if (mySeq !== lyricsFetchSeq) return;
+        if (!ytMeta) ytMeta = videoMetaMemoryCache.get(vid) || null;
         if (gemRes && gemRes.text) {
           geminiText = gemRes.text;
         } else {
@@ -8123,28 +7949,105 @@
     }
 
     // 3. 50개 단위 고속 검색 수집
+    let feedMoreListenersBound = false;
+
+    function hasMoreFeedAvailable() {
+      if (!currentUser || currentFeedItems.length === 0 || currentFeedItems.length >= MAX_TAB_ITEMS) return false;
+      if (currentFeedIsCache) {
+        if (currentFeedItems.length < Math.min(dbFeedPool.length, MAX_TAB_ITEMS)) return true;
+        if (activeTabKeyword && !(activeSearchSession && activeSearchSession.query === activeTabKeyword && activeSearchSession.exhausted)) return true;
+        return false;
+      }
+      return !!(activeSearchSession && !activeSearchSession.exhausted && activeSearchSession.nextpage);
+    }
+
     function updateScrollSentinelUI() {
       const el = document.getElementById('feedScrollSentinel');
       if (!el) return;
+      const cur = currentFeedItems.length;
       if (isLoadingMore) {
-        el.textContent = '추가 불러오는 중...';
+        el.textContent = '추가 불러오는 중... (' + cur + ' / ' + MAX_TAB_ITEMS + ')';
         return;
       }
-      const hasMoreDb = currentFeedIsCache && currentFeedItems.length < Math.min(dbFeedPool.length, MAX_TAB_ITEMS);
-      const hasMoreLive = !currentFeedIsCache && activeSearchSession && !activeSearchSession.exhausted && currentFeedItems.length < MAX_TAB_ITEMS;
-      el.textContent = (hasMoreDb || hasMoreLive) ? '▼ 스크롤하여 50개 더 보기' : '';
+      if (hasMoreFeedAvailable()) {
+        el.textContent = '▼ 스크롤 · 드래그하여 50개 더 보기 (' + cur + ' / ' + MAX_TAB_ITEMS + ')';
+      } else if (cur >= MAX_TAB_ITEMS) {
+        el.textContent = '✓ 최대 ' + MAX_TAB_ITEMS + '개 모두 불러옴';
+      } else {
+        el.textContent = '';
+      }
+    }
+
+    function checkAndTriggerLoadMore() {
+      if (isSearching || isLoadingMore || !hasMoreFeedAvailable()) return;
+      const docH = document.documentElement.scrollHeight || document.body.scrollHeight || 0;
+      if ((window.innerHeight + window.scrollY) >= (docH - 380)) {
+        loadMoreChunk50();
+      }
     }
 
     function initFeedScrollObserver() {
       const sentinel = document.getElementById('feedScrollSentinel');
-      if (!sentinel || typeof IntersectionObserver === 'undefined') return;
-      if (feedScrollObserver) feedScrollObserver.disconnect();
-      feedScrollObserver = new IntersectionObserver((entries) => {
-        if (entries.some(e => e.isIntersecting)) {
-          loadMoreChunk50();
+      if (sentinel) {
+        sentinel.onclick = () => { if (hasMoreFeedAvailable()) loadMoreChunk50(); };
+        if (typeof IntersectionObserver !== 'undefined') {
+          if (feedScrollObserver) feedScrollObserver.disconnect();
+          feedScrollObserver = new IntersectionObserver((entries) => {
+            if (entries.some(e => e.isIntersecting)) {
+              loadMoreChunk50();
+            }
+          }, { rootMargin: '320px' });
+          feedScrollObserver.observe(sentinel);
         }
-      }, { rootMargin: '260px' });
-      feedScrollObserver.observe(sentinel);
+      }
+      if (!feedMoreListenersBound) {
+        feedMoreListenersBound = true;
+        let scrollCheckTimer = null;
+        window.addEventListener('scroll', () => {
+          if (scrollCheckTimer) return;
+          scrollCheckTimer = setTimeout(() => {
+            scrollCheckTimer = null;
+            checkAndTriggerLoadMore();
+          }, 160);
+        }, { passive: true });
+
+        // 바닥에서 위로 추가 드래그 시에도 즉시 50개 추가 로드 트리거
+        let btmDragStartY = 0;
+        let btmDragActive = false;
+        document.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1 || !hasMoreFeedAvailable()) { btmDragActive = false; return; }
+          const docH = document.documentElement.scrollHeight || document.body.scrollHeight || 0;
+          if ((window.innerHeight + window.scrollY) >= (docH - 120)) {
+            btmDragStartY = e.touches[0].clientY;
+            btmDragActive = true;
+          } else {
+            btmDragActive = false;
+          }
+        }, { passive: true });
+        document.addEventListener('touchmove', (e) => {
+          if (!btmDragActive || e.touches.length !== 1) return;
+          if ((btmDragStartY - e.touches[0].clientY) >= 28) {
+            btmDragActive = false;
+            loadMoreChunk50();
+          }
+        }, { passive: true });
+        document.addEventListener('touchend', () => { btmDragActive = false; }, { passive: true });
+      }
+    }
+
+    async function fetchNextSearchPageSafe(server, query, nextPage) {
+      const nextPath = withKoreanSearchParams('/nextpage/search?nextpage=' + encodeURIComponent(nextPage) + '&q=' + encodeURIComponent(query) + '&filter=videos');
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const nextRes = await fetch(server + nextPath, { headers: { 'Accept-Language': 'ko-KR,ko;q=0.95' } });
+          if (!nextRes.ok) throw new Error('HTTP ' + nextRes.status);
+          return await nextRes.json();
+        } catch (e) {
+          if (attempt === 1) return null;
+          await new Promise(r => setTimeout(r, 300));
+        }
+      }
+      return null;
     }
 
     async function startSearch() {
@@ -8157,7 +8060,7 @@
       if (!q) {
         if (!fbVerified) {
           const ok = await verifyFirebaseConnection();
-          if (!ok && lastDbErrorMsg) statusMsg.innerText = `DB: ${lastDbErrorMsg}`;
+          if (!ok && lastDbErrorMsg) statusMsg.innerText = 'DB: ' + lastDbErrorMsg;
         }
         return;
       }
@@ -8183,25 +8086,20 @@
 
       try {
         const seenIds = new Set();
-        let { data, server } = await smartFetch(`/search?q=${encodeURIComponent(q)}&filter=videos`);
+        let { data, server } = await smartFetch('/search?q=' + encodeURIComponent(q) + '&filter=videos');
         appendChunkItems(data.items, CHUNK_SIZE, seenIds, false, false);
 
         let nextPage = data.nextpage;
-        while (nextPage && currentFeedItems.length < CHUNK_SIZE) {
-          try {
-            const nextPath = withKoreanSearchParams(`/nextpage/search?nextpage=${encodeURIComponent(nextPage)}&q=${encodeURIComponent(q)}&filter=videos`);
-            const nextRes = await fetch(`${server}${nextPath}`, { headers: { 'Accept-Language': 'ko-KR,ko;q=0.95' } });
-            const nextData = await nextRes.json();
-            if (!nextData.items || nextData.items.length === 0) {
-              nextPage = null;
-              break;
-            }
-            appendChunkItems(nextData.items, CHUNK_SIZE, seenIds, false, true);
-            nextPage = nextData.nextpage;
-          } catch (e) {
+        let pageGuard = 0;
+        while (nextPage && currentFeedItems.length < CHUNK_SIZE && pageGuard < 14) {
+          pageGuard++;
+          const nextData = await fetchNextSearchPageSafe(server, q, nextPage);
+          if (!nextData || !nextData.items || nextData.items.length === 0) {
             nextPage = null;
             break;
           }
+          appendChunkItems(nextData.items, CHUNK_SIZE, seenIds, false, true);
+          nextPage = nextData.nextpage;
         }
 
         activeSearchSession = {
@@ -8235,21 +8133,83 @@
         return;
       }
 
-      if (currentFeedIsCache) {
-        if (currentFeedItems.length >= dbFeedPool.length) {
-          updateScrollSentinelUI();
-          return;
-        }
+      const targetTotal = Math.min(currentFeedItems.length + CHUNK_SIZE, MAX_TAB_ITEMS);
+
+      // 1) 저장된 DB 풀에 아직 안 보여준 항목이 있으면 먼저 50개까지 즉시 노출
+      if (currentFeedIsCache && currentFeedItems.length < Math.min(dbFeedPool.length, MAX_TAB_ITEMS)) {
         isLoadingMore = true;
         updateScrollSentinelUI();
-        const nextSlice = dbFeedPool.slice(currentFeedItems.length, Math.min(currentFeedItems.length + CHUNK_SIZE, MAX_TAB_ITEMS));
+        const nextSlice = dbFeedPool.slice(currentFeedItems.length, targetTotal);
         const seenIds = new Set(currentFeedItems.map(it => it.id));
-        appendChunkItems(nextSlice, Math.min(currentFeedItems.length + CHUNK_SIZE, MAX_TAB_ITEMS), seenIds, true, false);
+        appendChunkItems(nextSlice, targetTotal, seenIds, true, false);
         isLoadingMore = false;
         updateScrollSentinelUI();
         return;
       }
 
+      // 2) DB 풀을 다 보여줬지만 300개 미만인 경우 → 현재 키워드로 라이브 확장 검색 자동 이어받기
+      if (currentFeedIsCache) {
+        const q = String(activeTabKeyword || '').trim();
+        if (!q || (activeSearchSession && activeSearchSession.query === q && activeSearchSession.exhausted)) {
+          updateScrollSentinelUI();
+          return;
+        }
+        isLoadingMore = true;
+        setWorkingState(true);
+        updateScrollSentinelUI();
+        try {
+          const seenIds = new Set(currentFeedItems.map(it => it.id));
+          const newlyCollected = [];
+          let server = '';
+          let nextPage = null;
+          if (activeSearchSession && activeSearchSession.query === q && activeSearchSession.nextpage) {
+            server = activeSearchSession.server;
+            nextPage = activeSearchSession.nextpage;
+          } else {
+            const first = await smartFetch('/search?q=' + encodeURIComponent(q) + '&filter=videos');
+            server = first.server;
+            nextPage = first.data.nextpage || null;
+            const beforeLen = currentFeedItems.length;
+            appendChunkItems(first.data.items, targetTotal, seenIds, false, true);
+            for (let i = beforeLen; i < currentFeedItems.length; i++) newlyCollected.push(currentFeedItems[i]);
+          }
+          let pageGuard = 0;
+          while (nextPage && currentFeedItems.length < targetTotal && pageGuard < 14) {
+            pageGuard++;
+            const nextData = await fetchNextSearchPageSafe(server, q, nextPage);
+            if (!nextData || !nextData.items || nextData.items.length === 0) {
+              nextPage = null;
+              break;
+            }
+            const beforeLen = currentFeedItems.length;
+            appendChunkItems(nextData.items, targetTotal, seenIds, false, true);
+            for (let i = beforeLen; i < currentFeedItems.length; i++) newlyCollected.push(currentFeedItems[i]);
+            nextPage = nextData.nextpage;
+          }
+          activeSearchSession = {
+            query: q,
+            server: server,
+            nextpage: nextPage || null,
+            exhausted: !nextPage || currentFeedItems.length >= MAX_TAB_ITEMS
+          };
+          currentFeedIsCache = true;
+          if (newlyCollected.length > 0) {
+            const cleanAdded = stripThumbField(newlyCollected);
+            dbFeedPool = mergeAndCapItems(dbFeedPool, cleanAdded);
+            renderSortedFeed(isInlinePlaying);
+            await saveSearchTab(q, dbFeedPool);
+          }
+        } catch (err) {
+          console.warn('[DB 확장 로드 실패]', err);
+        } finally {
+          isLoadingMore = false;
+          setWorkingState(false);
+          updateScrollSentinelUI();
+        }
+        return;
+      }
+
+      // 3) 라이브 검색 결과에서 50개씩 추가 로드 (최대 300개)
       if (!activeSearchSession || activeSearchSession.exhausted || !activeSearchSession.nextpage) {
         updateScrollSentinelUI();
         return;
@@ -8260,26 +8220,20 @@
       updateScrollSentinelUI();
 
       try {
-        const targetTotal = Math.min(currentFeedItems.length + CHUNK_SIZE, MAX_TAB_ITEMS);
         const seenIds = new Set(currentFeedItems.map(it => it.id));
         let nextPage = activeSearchSession.nextpage;
         const { server, query } = activeSearchSession;
+        let pageGuard = 0;
 
-        while (nextPage && currentFeedItems.length < targetTotal) {
-          try {
-            const nextPath = withKoreanSearchParams(`/nextpage/search?nextpage=${encodeURIComponent(nextPage)}&q=${encodeURIComponent(query)}&filter=videos`);
-            const nextRes = await fetch(`${server}${nextPath}`, { headers: { 'Accept-Language': 'ko-KR,ko;q=0.95' } });
-            const nextData = await nextRes.json();
-            if (!nextData.items || nextData.items.length === 0) {
-              nextPage = null;
-              break;
-            }
-            appendChunkItems(nextData.items, targetTotal, seenIds, false, true);
-            nextPage = nextData.nextpage;
-          } catch (e) {
+        while (nextPage && currentFeedItems.length < targetTotal && pageGuard < 14) {
+          pageGuard++;
+          const nextData = await fetchNextSearchPageSafe(server, query, nextPage);
+          if (!nextData || !nextData.items || nextData.items.length === 0) {
             nextPage = null;
             break;
           }
+          appendChunkItems(nextData.items, targetTotal, seenIds, false, true);
+          nextPage = nextData.nextpage;
         }
 
         activeSearchSession.nextpage = nextPage || null;
@@ -8365,21 +8319,21 @@
     let lastFeedScrollTime = 0;
 
     function attachDampedCardTap(cardEl, onActivate) {
-      let downTime = 0;
       let startX = 0;
       let startY = 0;
       let moved = false;
       let activePtrId = null;
+      let suppressClickUntil = 0;
 
       cardEl.addEventListener('pointerdown', (e) => {
         if (e.target && e.target.closest && e.target.closest('.star-pin-btn, .card-action-btn')) return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         if (Date.now() - lastFeedScrollTime < 120) {
           activePtrId = null;
+          suppressClickUntil = Date.now() + 300;
           return;
         }
         activePtrId = e.pointerId;
-        downTime = Date.now();
         startX = e.clientX;
         startY = e.clientY;
         moved = false;
@@ -8390,24 +8344,29 @@
         if (Math.hypot(e.clientX - startX, e.clientY - startY) > 12) {
           moved = true;
           activePtrId = null;
+          suppressClickUntil = Date.now() + 320;
         }
       }, { passive: true });
 
       cardEl.addEventListener('pointercancel', () => {
         activePtrId = null;
         moved = true;
+        suppressClickUntil = Date.now() + 320;
       }, { passive: true });
 
       cardEl.addEventListener('pointerup', (e) => {
-        if (activePtrId !== e.pointerId) return;
-        activePtrId = null;
-        if (moved) return;
-        if (Date.now() - lastFeedScrollTime < 120) return;
-        const holdMs = Date.now() - downTime;
-        const minHold = e.pointerType === 'mouse' ? 0 : 20;
-        if (holdMs >= minHold && holdMs <= 650) {
-          onActivate();
+        if (activePtrId === e.pointerId) activePtrId = null;
+      }, { passive: true });
+
+      // 모바일/태블릿 브라우저가 100% User Gesture(자동재생 허용)로 인정하는 click 이벤트에서 동기 실행
+      cardEl.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('.star-pin-btn, .card-action-btn')) return;
+        const now = Date.now();
+        if (moved || now < suppressClickUntil || now - lastFeedScrollTime < 120) {
+          moved = false;
+          return;
         }
+        onActivate();
       });
     }
 
@@ -9566,22 +9525,36 @@
       updateBgModeUI();
     }
 
-    let ytFrameReady = false;
+    let ytAutoplayTimers = [];
+    function clearYtAutoplayTimers() {
+      ytAutoplayTimers.forEach(t => clearTimeout(t));
+      ytAutoplayTimers = [];
+    }
+    function scheduleYtAutoplayKick(expectedVideoId) {
+      clearYtAutoplayTimers();
+      [280, 900].forEach(delay => {
+        const tid = setTimeout(() => {
+          if (currentVideoId !== expectedVideoId || isYtVideoPlaying || isBgAudioPlaying || userPausedBg || isInlinePlaying) return;
+          sendYtCommand('playVideo');
+        }, delay);
+        ytAutoplayTimers.push(tid);
+      });
+    }
+
     function mountYoutubeEmbed(videoId, startSec = 0) {
       apply16by9Scale(modal.offsetWidth || lastPlayerWidth || getDefaultFullPlayerMetrics().fitWidth);
+      clearYtAutoplayTimers();
 
       // 연속 영상 클릭 시 유튜브 iframe 내부에 광고 세션(Ad Pod)이 누적되는 것을 막기 위해 매번 쿠키 격리된 클린 youtube-nocookie 세션으로 마운트
       const resumeAt = Math.max(0, Math.floor(Number(startSec || 0)));
-      ytFrameReady = false;
       const originParam = (location.protocol === 'http:' || location.protocol === 'https:') ? ('&origin=' + encodeURIComponent(location.origin) + '&widget_referrer=' + encodeURIComponent(location.origin)) : '';
       const startParam = resumeAt > 0 ? ('&start=' + resumeAt) : '';
       const hqParam = isTabletMode ? '&vq=hd1080' : '';
-      ytHolder.innerHTML = '<iframe id="ytPlayerFrame" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1&controls=1&fs=1&enablejsapi=1&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&hl=ko' + hqParam + startParam + originParam + '" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';
+      ytHolder.innerHTML = '<iframe id="ytPlayerFrame" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1&controls=1&fs=1&enablejsapi=1&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&hl=ko' + hqParam + startParam + originParam + '" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';
 
       const frame = document.getElementById('ytPlayerFrame');
       if (frame) {
         frame.addEventListener('load', () => {
-          ytFrameReady = true;
           try {
             frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*');
             frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onError'] }), '*');
@@ -9592,6 +9565,7 @@
             }
             frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
           } catch (e) {}
+          scheduleYtAutoplayKick(videoId);
         });
       }
     }
@@ -9622,6 +9596,21 @@
     }
 
     function openPlayerModal(videoId, title) {
+      // 이미 열린 같은 영상을 피드에서 재터치한 경우: iframe 리셋 없이 즉시 재생(1회 자동재생 차단 시 2회째 즉시 재생 폴백)
+      if (!isInlinePlaying && currentVideoId === videoId && modal.style.display !== 'none' && document.getElementById('ytPlayerFrame')) {
+        unlockIosAudioOnce();
+        if (isDockedToBookmark) restorePlayerFromBookmark();
+        if (isBgAudioPlaying) {
+          if (bgAudio.paused) { userPausedBg = false; bgAudio.play().catch(() => {}); }
+        } else {
+          userPausedBg = false;
+          sendYtCommand('unMute');
+          sendYtCommand('playVideo');
+          scheduleYtAutoplayKick(videoId);
+        }
+        updatePlayingCardHighlight(true);
+        return;
+      }
       if (isInlinePlaying) stopInlinePlayer(false);
       unlockIosAudioOnce();
       stopBgAudioClean();
@@ -9652,7 +9641,6 @@
       closeTabHistoryDrawer();
       closeFilterPanel();
       document.body.classList.add('player-open');
-      showYtPauseMask(true);
       updateSearchBtnState();
       revealSlideBookmark(SB_IDLE_HIDE_MS);
       updateBgModeUI();
@@ -11773,13 +11761,12 @@
         stopInlinePlayer(true);
         return;
       }
-      ytFrameReady = false;
+      clearYtAutoplayTimers();
       savedMobileTopBeforeLyrics = null;
       mobileUserDraggedWhileLyricsOpen = false;
       closeLyricsPanel(false);
       stopBgAudioClean();
       isYtVideoPlaying = false;
-      hideYtPauseMask();
       isDockedToBookmark = false;
       lastKnownPlaySec = 0;
       currentVideoId = '';
@@ -11820,7 +11807,7 @@
           if (typeof msg.info.playerState === 'number') {
             if (msg.info.playerState === 1) {
               isYtVideoPlaying = true;
-              hideYtPauseMask();
+              clearYtAutoplayTimers();
               if (isTabletMode) sendYtCommand('setPlaybackQuality', ['hd1080']);
               updateSearchBtnState();
               updateSlideBookmarkPlayUI();
@@ -11832,9 +11819,6 @@
                     sendYtCommand('playVideo');
                   }
                 }, 750);
-              }
-              if (!isBgAudioPlaying && !isDockedToBookmark && !isInlinePlaying && currentVideoId) {
-                showYtPauseMask();
               }
               updateSearchBtnState();
               updateSlideBookmarkPlayUI();
@@ -11859,7 +11843,6 @@
     bgAudio.addEventListener('playing', () => {
       if (bgAudio.src === SILENT_WAV_URI) return;
       isBgAudioPlaying = true;
-      hideYtPauseMask();
       sendYtCommand('pauseVideo');
       setupMediaSession(currentVideoTitle, currentVideoId);
       if ('mediaSession' in navigator) {
@@ -12237,14 +12220,12 @@
         } else {
           sendYtCommand('pauseVideo');
           isYtVideoPlaying = false;
-          if (!isDockedToBookmark && !isInlinePlaying) showYtPauseMask(false);
         }
       } else {
         userPausedBg = false;
         if (isBgAudioPlaying) {
           bgAudio.play().catch(() => {});
         } else {
-          hideYtPauseMask();
           sendYtCommand('playVideo');
           isYtVideoPlaying = true;
         }
