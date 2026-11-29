@@ -1650,6 +1650,45 @@
     .video-meta-size { display: none; }
     .video-grid.cols-1 .video-meta-size { display: inline; }
 
+    /* 피드 카드 조회수 뒤 주소복사(🔗) · 공유(↗) 소형 이모지 버튼 */
+    .video-meta-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+      margin: 0 2px;
+    }
+    .card-action-btn {
+      width: 17px;
+      height: 17px;
+      border: none;
+      border-radius: 4px;
+      background: rgba(128, 128, 128, 0.16);
+      color: var(--card-title-fg);
+      font-size: 9.5px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      opacity: 0.76;
+      transition: opacity 0.12s, transform 0.1s, background 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card-action-btn:active { opacity: 1; transform: scale(0.9); background: rgba(128, 128, 128, 0.34); }
+    .card-action-btn.copied {
+      background: #4ade80;
+      color: #052e16;
+      opacity: 1;
+      font-weight: 800;
+    }
+    .video-grid.cols-1 .card-action-btn,
+    .video-grid.grid-full .card-action-btn { width: 21px; height: 21px; font-size: 11px; }
+    body.tablet-mode .card-action-btn { width: 22px; height: 22px; font-size: 11.5px; border-radius: 5px; }
+    body.tablet-mode .video-grid.cols-1 .card-action-btn,
+    body.tablet-mode .video-grid.grid-full .card-action-btn { width: 26px; height: 26px; font-size: 13px; }
+
     /* 대형 1열 창 */
     .video-grid.grid-full {
       grid-template-columns: 1fr;
@@ -3727,6 +3766,247 @@
       font-size: 13.5px;
       border-radius: 9px;
     }
+
+    /* ---------------- [v26] 태블릿 좌측 기도손 도크 & 공용 [기도시간] 타이머 탭 ---------------- */
+    .tablet-prayer-dock {
+      display: none;
+    }
+    @media (min-width: 1040px) {
+      body.tablet-mode .top-header {
+        position: sticky;
+      }
+      body.tablet-mode .tablet-prayer-dock {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        position: absolute;
+        top: calc(env(safe-area-inset-top, 0px) + 6px);
+        left: calc(env(safe-area-inset-left, 0px) + 14px);
+        width: calc((100% - 780px) / 2 - 28px);
+        min-width: 110px;
+        max-width: 240px;
+        height: 158px;
+        z-index: 6;
+        border-radius: 14px;
+        background: transparent;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        transition: transform 0.16s ease, opacity 0.2s ease;
+      }
+      body.tablet-mode .tablet-prayer-dock:active {
+        transform: scale(0.96);
+      }
+    }
+    .prayer-hand-wrap {
+      position: relative;
+      width: 94px;
+      height: 94px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 68%, transparent 100%);
+      border: 1.5px solid var(--header-border-color);
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      transition: box-shadow 0.25s ease, transform 0.2s ease;
+    }
+    body.light-skin .prayer-hand-wrap {
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.07) 0%, rgba(0, 0, 0, 0.01) 70%, transparent 100%);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    }
+    .tablet-prayer-dock.praying .prayer-hand-wrap {
+      animation: prayerGlowPulse 2.2s ease-in-out infinite;
+    }
+    @keyframes prayerGlowPulse {
+      0%, 100% { box-shadow: 0 0 0 1.5px var(--header-border-color), 0 0 10px rgba(245, 197, 66, 0.28); }
+      50% { box-shadow: 0 0 0 3px var(--header-border-color), 0 0 22px var(--header-border-color); }
+    }
+    .prayer-hand-img {
+      width: 82%;
+      height: 82%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+    }
+    .prayer-hand-fallback {
+      display: none;
+      width: 52px;
+      height: 52px;
+      color: var(--faith-verse-fg, var(--header-border-color, #fde68a));
+      align-items: center;
+      justify-content: center;
+    }
+    .prayer-hand-wrap.img-fallback .prayer-hand-img { display: none; }
+    .prayer-hand-wrap.img-fallback .prayer-hand-fallback { display: flex; }
+    .prayer-dock-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--faith-verse-fg, var(--header-border-color, #ffffff));
+      letter-spacing: 0.3px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.92;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+    body.light-skin .prayer-dock-label {
+      color: var(--faith-verse-fg, var(--tab-text-color, #27272a));
+      text-shadow: none;
+    }
+    .prayer-dock-hint {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--faith-verse-fg, var(--search-fg));
+      opacity: 0.56;
+      white-space: nowrap;
+    }
+    body.light-skin .prayer-dock-hint {
+      color: var(--tab-text-color, #52525b);
+      opacity: 0.7;
+    }
+
+    /* 설정 > [기도시간] 탭 전용 UI */
+    #settings-pane-prayer {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      gap: 7px;
+      padding-right: 3px;
+    }
+    .prayer-pane-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 6px 6px 6px;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      flex-shrink: 0;
+    }
+    body.light-skin .prayer-pane-hero {
+      background: rgba(0, 0, 0, 0.05);
+      border-color: rgba(0, 0, 0, 0.13);
+    }
+    .prayer-pane-hero .prayer-hand-wrap {
+      width: 68px;
+      height: 68px;
+    }
+    body.tablet-mode .prayer-pane-hero .prayer-hand-wrap {
+      width: 82px;
+      height: 82px;
+    }
+    .prayer-status-badge {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fde68a;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+    body.light-skin .prayer-status-badge { color: #78350f; }
+    .prayer-time-inputs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 2px 0;
+    }
+    .prayer-num-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .prayer-num-input {
+      width: 58px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1.5px solid var(--header-border-color);
+      background: rgba(0, 0, 0, 0.36);
+      color: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+    body.light-skin .prayer-num-input {
+      background: #ffffff;
+      color: #18181b;
+    }
+    .prayer-preset-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .prayer-link-row {
+      display: flex;
+      gap: 4px;
+      width: 100%;
+    }
+    .prayer-action-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .prayer-start-btn {
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      background: #f5c542;
+      color: #111111;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .prayer-stop-btn {
+      height: 36px;
+      border: 1px solid #662222;
+      border-radius: 8px;
+      background: #3a1515;
+      color: #ff8888;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .prayer-stop-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .prayer-notice-msg {
+      display: none;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: rgba(74, 222, 128, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #86efac;
+    }
+    .prayer-notice-msg.err {
+      background: rgba(248, 113, 113, 0.16);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fca5a5;
+    }
+    body.light-skin .prayer-notice-msg { color: #166534; }
+    body.light-skin .prayer-notice-msg.err { color: #991b1b; }
+    body.tablet-mode .prayer-status-badge { font-size: 14px; }
+    body.tablet-mode .prayer-num-input { width: 70px; height: 38px; font-size: 16px; }
+    body.tablet-mode .prayer-start-btn,
+    body.tablet-mode .prayer-stop-btn { height: 42px; font-size: 14px; }
+    /* 모바일에서 5개 설정 탭이 한 줄에 여유 있게 들어가도록 간격 보정 */
+    .settings-tabs-nav { gap: 4px; }
+    .settings-tab-btn { padding: 5px 8px; font-size: 11px; }
   </style>
 </head>
 <body>
@@ -3755,8 +4035,18 @@
     <input type="password" id="settingsAuthCodeInput" class="settings-auth-single-input" maxlength="4" inputmode="numeric" placeholder="CODE" autocomplete="off" oninput="onSettingsAuthCodeTyping()" onkeydown="if(event.key==='Enter'){submitSettingsAuthCode()}">
   </div>
 
-  <!-- 1. 최상단 고정 헤더 (태블릿에서는 정중앙 대형 모듈) -->
+  <!-- 1. 최상단 고정 헤더 (태블릿에서는 정중앙 대형 모듈 + 좌측 기도손 도크) -->
   <div class="top-header">
+    <div class="tablet-prayer-dock" id="tabletPrayerDock" title="기도손을 2번 터치하여 기도/찬양 타이머 설정">
+      <div class="prayer-hand-wrap" id="tabletPrayerImgWrap">
+        <img class="prayer-hand-img" src="./prayerhand.png" alt="기도손" onerror="this.parentElement.classList.add('img-fallback')">
+        <div class="prayer-hand-fallback" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="M7.5 14.5 11 6.5c.4-.9 1.6-.9 2 0l3.5 8"/><path d="M12 7v11"/><path d="M6.5 19.5c1.8-1.2 3.8-1.5 5.5-1.5s3.7.3 5.5 1.5"/></svg>
+        </div>
+      </div>
+      <div class="prayer-dock-label" id="tabletPrayerLabel">기도시간</div>
+      <div class="prayer-dock-hint" id="tabletPrayerHint">2번 터치하여 설정</div>
+    </div>
     <div class="header-unified-box">
       <svg class="header-dash-svg" preserveAspectRatio="none"><rect id="headerDashRect" x="1.2" y="1.2" width="calc(100% - 2.4px)" height="calc(100% - 2.4px)" rx="9" ry="9" fill="none" stroke="var(--header-border-color)" stroke-width="2.2" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/></svg>
       <div class="faith-verse-bar" id="faithVerseBar">
@@ -3769,7 +4059,7 @@
       <div class="header-top-row">
         <div class="header-left-slot">
           <form class="search-box" action="javascript:void(0)" onsubmit="event.preventDefault(); startSearch(); return false;">
-            <input type="search" id="query" enterkeyhint="search" placeholder="곡명 · 가수" autocomplete="off" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault(); startSearch();}">
+            <input type="search" id="query" enterkeyhint="search" placeholder="은혜의 시작" autocomplete="off" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault(); startSearch();}">
             <button type="submit" class="search-btn" id="searchStateBtn" title="myTube 검색"><span id="searchStateIcon" class="yt-btn-icon"></span></button>
           </form>
         </div>
@@ -3939,8 +4229,9 @@
       <div class="settings-tabs-header">
         <div class="settings-tabs-nav">
           <button type="button" class="settings-tab-btn" data-stab="search" onclick="switchSettingsTab('search')">검색</button>
-          <button type="button" class="settings-tab-btn active" data-stab="theme" onclick="switchSettingsTab('theme')">테마변경</button>
-          <button type="button" class="settings-tab-btn" data-stab="color" onclick="switchSettingsTab('color')">색상변경</button>
+          <button type="button" class="settings-tab-btn active" data-stab="theme" onclick="switchSettingsTab('theme')">테마</button>
+          <button type="button" class="settings-tab-btn" data-stab="color" onclick="switchSettingsTab('color')">색상</button>
+          <button type="button" class="settings-tab-btn" data-stab="prayer" onclick="switchSettingsTab('prayer')">기도시간</button>
           <button type="button" class="settings-tab-btn" data-stab="auth" onclick="switchSettingsTab('auth')">로그인</button>
         </div>
         <button type="button" class="settings-x-btn" onclick="closeManageModal()" title="닫기">✕</button>
@@ -4071,6 +4362,58 @@
           </div>
         </div>
         <div class="palette-256-grid" id="palette256Grid"></div>
+      </div>
+
+      <!-- 탭 1-3: 기도/찬양 타이머 (모바일·태블릿 공용) -->
+      <div class="settings-pane" id="settings-pane-prayer">
+        <div class="prayer-pane-hero">
+          <div class="prayer-hand-wrap">
+            <img class="prayer-hand-img" src="./prayerhand.png" alt="기도손" onerror="this.parentElement.classList.add('img-fallback')">
+            <div class="prayer-hand-fallback" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="M7.5 14.5 11 6.5c.4-.9 1.6-.9 2 0l3.5 8"/><path d="M12 7v11"/><path d="M6.5 19.5c1.8-1.2 3.8-1.5 5.5-1.5s3.7.3 5.5 1.5"/></svg>
+            </div>
+          </div>
+          <div class="prayer-status-badge" id="prayerStatusText">🙏 기도/찬양 타이머 대기 중</div>
+        </div>
+
+        <div class="faith-sec-card">
+          <span class="fc-lbl">⏱ 기도 시간 설정 (시간 / 분)</span>
+          <div class="prayer-time-inputs">
+            <label class="prayer-num-box">
+              <input type="number" id="prayerHoursInput" class="prayer-num-input" min="0" max="12" inputmode="numeric" value="0">
+              <span>시간</span>
+            </label>
+            <label class="prayer-num-box">
+              <input type="number" id="prayerMinutesInput" class="prayer-num-input" min="0" max="59" inputmode="numeric" value="30">
+              <span>분</span>
+            </label>
+          </div>
+          <div class="prayer-preset-row">
+            <button type="button" class="fc-btn" onclick="setPrayerQuickDuration(0, 10)">10분</button>
+            <button type="button" class="fc-btn" onclick="setPrayerQuickDuration(0, 20)">20분</button>
+            <button type="button" class="fc-btn" onclick="setPrayerQuickDuration(0, 30)">30분</button>
+            <button type="button" class="fc-btn" onclick="setPrayerQuickDuration(1, 0)">1시간</button>
+            <button type="button" class="fc-btn" onclick="setPrayerQuickDuration(2, 0)">2시간</button>
+          </div>
+        </div>
+
+        <div class="faith-sec-card">
+          <span class="fc-lbl">🎵 기도 음악 링크 (시작 시 재생 + 검은 화면 절전 시작)</span>
+          <div class="prayer-link-row">
+            <input type="url" id="prayerMusicUrlInput" class="fc-input" placeholder="피드 🔗 복사 후 붙여넣기 (https://youtu.be/...)" autocomplete="off">
+            <button type="button" class="fc-act-btn sub" onclick="pasteToPrayerInput('prayerMusicUrlInput')">붙여</button>
+          </div>
+          <span class="fc-lbl" style="margin-top:3px;">🔔 마무리 영상 링크 (기도 시간 완료 시 자동 재생)</span>
+          <div class="prayer-link-row">
+            <input type="url" id="prayerFinishUrlInput" class="fc-input" placeholder="마무리 찬양/영상 링크 (선택 · 비우면 종료)" autocomplete="off">
+            <button type="button" class="fc-act-btn sub" onclick="pasteToPrayerInput('prayerFinishUrlInput')">붙여</button>
+          </div>
+          <div class="prayer-action-row">
+            <button type="button" class="prayer-start-btn" onclick="startPrayerTimer()">🙏 확인 · 기도 시작</button>
+            <button type="button" class="prayer-stop-btn" id="prayerStopBtn" onclick="stopPrayerTimer(true)" disabled>■ 기도 중지</button>
+          </div>
+          <div class="prayer-notice-msg" id="prayerNoticeMsg"></div>
+        </div>
       </div>
 
       <!-- 탭 2: 로그인 / DB 진단 / 관리자 구역 -->
@@ -4347,6 +4690,7 @@
     const SKIN_STORAGE_KEY = 'mytube_skin_v1';
     const THEME_BACKUP_STORAGE_KEY = 'mytube_theme_custom_backup_v1';
     const FAITH_CFG_STORAGE_KEY = 'mytube_faith_cfg_v1';
+    const PRAYER_CFG_STORAGE_KEY = 'mytube_prayer_cfg_v1';
     const UI_OPTS_STORAGE_KEY = 'mytube_ui_opts_v17';
     const FILTERS_STORAGE_PREFIX = 'mytube_filters_v18_';
     const BM_POS_STORAGE_PREFIX = 'mytube_bm_pos_v18_';
@@ -4618,6 +4962,8 @@
     let customThemeBackup = null;
     let faithConfig = { showMode: 'faith', speed: 'normal', fontSize: 'normal', textColor: '', verses: [] };
     let bibleSearchState = { query: '', pages: [], pageIdx: 0, seenRefs: [], loading: false };
+    let prayerConfig = { hours: 0, minutes: 30, musicUrl: '', finishUrl: '' };
+    let prayerTimerState = { active: false, endAt: 0, intervalId: null };
     let savedMobileTopBeforeLyrics = null;
     let mobileUserDraggedWhileLyricsOpen = false;
     let blackoutWakeLock = null;
@@ -8012,7 +8358,7 @@
       let activePtrId = null;
 
       cardEl.addEventListener('pointerdown', (e) => {
-        if (e.target && e.target.closest && e.target.closest('.star-pin-btn')) return;
+        if (e.target && e.target.closest && e.target.closest('.star-pin-btn, .card-action-btn')) return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         if (Date.now() - lastFeedScrollTime < 120) {
           activePtrId = null;
@@ -8171,6 +8517,292 @@
       }
     }
 
+    async function copyTextToClipboardSafe(text) {
+      const str = String(text || '').trim();
+      if (!str) return false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(str);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = str;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, str.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return !!ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function copyVideoShareUrl(videoId, btnEl) {
+      if (!videoId) return;
+      const url = 'https://youtu.be/' + videoId;
+      const ok = await copyTextToClipboardSafe(url);
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = ok ? '✓' : '!';
+        if (ok) btnEl.classList.add('copied');
+        setTimeout(() => {
+          btnEl.textContent = prev;
+          btnEl.classList.remove('copied');
+        }, 1400);
+      }
+      if (ok) showTempBgStatus('🔗 주소 복사됨: ' + url, 2200);
+    }
+
+    async function shareVideoUrl(videoId, title, btnEl) {
+      if (!videoId) return;
+      const url = 'https://youtu.be/' + videoId;
+      const cleanTitle = simplifyTitle(title || 'myTube 영상');
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: cleanTitle, text: cleanTitle, url: url });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      await copyVideoShareUrl(videoId, btnEl);
+    }
+
+    function extractYoutubeIdFromAnyUrl(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+      const m1 = s.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/);
+      if (m1 && m1[1]) return m1[1];
+      const m2 = s.match(/[?&]v=([A-Za-z0-9_-]{11})/);
+      if (m2 && m2[1]) return m2[1];
+      return '';
+    }
+
+    function formatPrayerCountdown(ms) {
+      const totalSec = Math.max(0, Math.ceil(Number(ms || 0) / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function showPrayerNotice(msg, isErr = false) {
+      const el = document.getElementById('prayerNoticeMsg');
+      if (!el) return;
+      if (!msg) { el.style.display = 'none'; return; }
+      el.textContent = msg;
+      el.classList.toggle('err', !!isErr);
+      el.style.display = 'block';
+    }
+
+    function getDefaultPrayerConfig() {
+      return { hours: 0, minutes: 30, musicUrl: '', finishUrl: '' };
+    }
+
+    function persistPrayerConfig(saveToCloud = true) {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem(PRAYER_CFG_STORAGE_KEY + '_' + getUid(), JSON.stringify(prayerConfig));
+      } catch (e) {}
+      if (saveToCloud) saveUserProfileDocToCloud();
+    }
+
+    function initSavedPrayerConfig() {
+      prayerConfig = getDefaultPrayerConfig();
+      if (currentUser) {
+        try {
+          const raw = localStorage.getItem(PRAYER_CFG_STORAGE_KEY + '_' + getUid());
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+              prayerConfig.hours = Math.max(0, Math.min(12, parseInt(p.hours, 10) || 0));
+              prayerConfig.minutes = Math.max(0, Math.min(59, parseInt(p.minutes, 10) || 0));
+              prayerConfig.musicUrl = String(p.musicUrl || '').trim();
+              prayerConfig.finishUrl = String(p.finishUrl || '').trim();
+            }
+          }
+        } catch (e) {}
+      }
+      renderPrayerSettingsPane();
+      updatePrayerTimerDisplays();
+    }
+
+    function setPrayerQuickDuration(h, m) {
+      const hInp = document.getElementById('prayerHoursInput');
+      const mInp = document.getElementById('prayerMinutesInput');
+      if (hInp) hInp.value = String(h);
+      if (mInp) mInp.value = String(m);
+    }
+
+    async function pasteToPrayerInput(inputId) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const txt = (await navigator.clipboard.readText() || '').trim();
+          if (txt) {
+            inp.value = txt;
+            showPrayerNotice('✓ 클립보드 주소가 붙여넣어졌습니다.', false);
+            return;
+          }
+        }
+      } catch (e) {}
+      inp.focus();
+      showPrayerNotice('입력란을 길게 눌러 붙여넣기 해 주세요.', false);
+    }
+
+    function renderPrayerSettingsPane() {
+      const hInp = document.getElementById('prayerHoursInput');
+      const mInp = document.getElementById('prayerMinutesInput');
+      const musInp = document.getElementById('prayerMusicUrlInput');
+      const finInp = document.getElementById('prayerFinishUrlInput');
+      if (hInp) hInp.value = String(prayerConfig.hours || 0);
+      if (mInp) mInp.value = String(prayerConfig.minutes || 0);
+      if (musInp) musInp.value = prayerConfig.musicUrl || '';
+      if (finInp) finInp.value = prayerConfig.finishUrl || '';
+      updatePrayerTimerDisplays();
+    }
+
+    function updatePrayerTimerDisplays() {
+      const dock = document.getElementById('tabletPrayerDock');
+      const dockLbl = document.getElementById('tabletPrayerLabel');
+      const dockHint = document.getElementById('tabletPrayerHint');
+      const statusEl = document.getElementById('prayerStatusText');
+      const stopBtn = document.getElementById('prayerStopBtn');
+
+      if (prayerTimerState.active) {
+        const remainMs = Math.max(0, prayerTimerState.endAt - Date.now());
+        const fmt = formatPrayerCountdown(remainMs);
+        if (dock) dock.classList.add('praying');
+        if (dockLbl) dockLbl.textContent = '🙏 ' + fmt;
+        if (dockHint) dockHint.textContent = '2번 터치하여 관리';
+        if (statusEl) statusEl.textContent = '🙏 기도 진행 중 · 남은 시간 ' + fmt;
+        if (stopBtn) stopBtn.disabled = false;
+      } else {
+        if (dock) dock.classList.remove('praying');
+        if (dockLbl) dockLbl.textContent = '기도시간';
+        if (dockHint) dockHint.textContent = '2번 터치하여 설정';
+        if (statusEl) statusEl.textContent = '🙏 기도/찬양 타이머 대기 중';
+        if (stopBtn) stopBtn.disabled = true;
+      }
+    }
+
+    function startPrayerTimer() {
+      const hInp = document.getElementById('prayerHoursInput');
+      const mInp = document.getElementById('prayerMinutesInput');
+      const musInp = document.getElementById('prayerMusicUrlInput');
+      const finInp = document.getElementById('prayerFinishUrlInput');
+
+      const hours = Math.max(0, Math.min(12, parseInt(hInp ? hInp.value : '0', 10) || 0));
+      const minutes = Math.max(0, Math.min(59, parseInt(mInp ? mInp.value : '0', 10) || 0));
+      const totalMinutes = hours * 60 + minutes;
+      const musicUrl = String(musInp ? musInp.value : '').trim();
+      const finishUrl = String(finInp ? finInp.value : '').trim();
+
+      if (totalMinutes <= 0) {
+        showPrayerNotice('기도 시간을 1분 이상 설정해 주세요.', true);
+        return;
+      }
+
+      const musicVid = extractYoutubeIdFromAnyUrl(musicUrl);
+      if (musicUrl && !musicVid) {
+        showPrayerNotice('기도 음악 링크 형식이 올바르지 않습니다. 피드 🔗 복사 주소를 넣어 주세요.', true);
+        return;
+      }
+      const finishVid = extractYoutubeIdFromAnyUrl(finishUrl);
+      if (finishUrl && !finishVid) {
+        showPrayerNotice('마무리 영상 링크 형식이 올바르지 않습니다.', true);
+        return;
+      }
+
+      prayerConfig = { hours, minutes, musicUrl, finishUrl };
+      persistPrayerConfig(true);
+      showPrayerNotice('');
+
+      if (prayerTimerState.intervalId) {
+        clearInterval(prayerTimerState.intervalId);
+        prayerTimerState.intervalId = null;
+      }
+
+      const endAt = Date.now() + totalMinutes * 60 * 1000;
+      prayerTimerState = {
+        active: true,
+        endAt: endAt,
+        intervalId: setInterval(() => {
+          if (!prayerTimerState.active) return;
+          if (Date.now() >= prayerTimerState.endAt) {
+            completePrayerTimer();
+          } else {
+            updatePrayerTimerDisplays();
+          }
+        }, 1000)
+      };
+
+      closeManageModal();
+      updatePrayerTimerDisplays();
+
+      // 1) 지정한 기도 음악이 있으면 즉시 재생 (없으면 현재 재생 중인 곡 유지)
+      if (musicVid) {
+        openPlayerModal(musicVid, '🙏 기도 찬양 음악');
+      }
+      // 2) 헤드폰(순수 검정 절전) 모드 자동 시작
+      setTimeout(() => {
+        if (!prayerTimerState.active) return;
+        blackoutWantPlaying = true;
+        enterBlackoutMode();
+        if (currentVideoId && !isBgAudioPlaying) {
+          sendYtCommand('playVideo');
+        }
+      }, 450);
+    }
+
+    function stopPrayerTimer(showMsg = false) {
+      if (prayerTimerState.intervalId) {
+        clearInterval(prayerTimerState.intervalId);
+        prayerTimerState.intervalId = null;
+      }
+      prayerTimerState.active = false;
+      prayerTimerState.endAt = 0;
+      updatePrayerTimerDisplays();
+      if (showMsg) showPrayerNotice('기도 타이머가 중지되었습니다.', false);
+    }
+
+    function completePrayerTimer() {
+      stopPrayerTimer(false);
+      exitBlackoutMode();
+      const finishVid = extractYoutubeIdFromAnyUrl(prayerConfig.finishUrl || '');
+      if (finishVid) {
+        openPlayerModal(finishVid, '🔔 기도 마무리 영상');
+        showTempBgStatus('🙏 지정 기도 시간이 완료되어 마무리 영상을 재생합니다.', 4200);
+      } else {
+        closePlayerModal();
+        showTempBgStatus('🙏 지정 기도 시간이 은혜롭게 완료되었습니다.', 4200);
+      }
+    }
+
+    function initTabletPrayerDoubleTap() {
+      const dock = document.getElementById('tabletPrayerDock');
+      if (!dock) return;
+      let lastTap = 0;
+      dock.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const now = Date.now();
+        if (now - lastTap <= 420) {
+          lastTap = 0;
+          requestOpenSettings('prayer');
+        } else {
+          lastTap = now;
+        }
+      });
+    }
+
     function createFeedCardElement(item) {
       const isPinned = pinnedVideoIds.has(item.id);
       const isPlaying = !!(currentVideoId && currentVideoId === item.id);
@@ -8228,6 +8860,33 @@
         metaLeft.appendChild(sizeSpan);
       }
       metaEl.appendChild(metaLeft);
+
+      const actWrap = document.createElement('span');
+      actWrap.className = 'video-meta-actions';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'card-action-btn';
+      copyBtn.textContent = '🔗';
+      copyBtn.title = '영상 주소 복사';
+      copyBtn.onclick = (e) => {
+        e.stopPropagation();
+        copyVideoShareUrl(item.id, copyBtn);
+      };
+
+      const shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'card-action-btn';
+      shareBtn.textContent = '↗';
+      shareBtn.title = '영상 공유';
+      shareBtn.onclick = (e) => {
+        e.stopPropagation();
+        shareVideoUrl(item.id, item._clean || item.t, shareBtn);
+      };
+
+      actWrap.appendChild(copyBtn);
+      actWrap.appendChild(shareBtn);
+      metaEl.appendChild(actWrap);
 
       const durText = formatDuration(item.d);
       if (durText) {
@@ -9618,6 +10277,7 @@
       initFeedLayoutMode();
       initSavedFilters();
       initSavedBookmarkPos();
+      initSavedPrayerConfig();
       initSavedCustomStreamApi();
       loadLocalPinsImmediate();
       lastViewedFeed = loadLocalLastViewedFeed();
@@ -9641,6 +10301,7 @@
     }
 
     function logoutUser() {
+      stopPrayerTimer(false);
       closePlayerModal();
       closeManageModal();
       closeFaithModal();
@@ -9728,6 +10389,7 @@
       }
 
       packedItems.push({ id: '__faith_cfg__', data: faithConfig });
+      packedItems.push({ id: '__prayer_cfg__', data: prayerConfig });
 
       packedItems.push({ id: '__filters__', order: activeFilterOrder });
       if (lastViewedFeed && lastViewedFeed.docId) {
@@ -9766,6 +10428,7 @@
           const mobBackup = list.find(it => it && it.id === '__theme_backup__' && it.data);
           const tabBackup = list.find(it => it && it.id === '__theme_backup_tablet__' && it.data);
           const faithCfgEntry = list.find(it => it && it.id === '__faith_cfg__' && it.data);
+          const prayerCfgEntry = list.find(it => it && it.id === '__prayer_cfg__' && it.data);
           const mobUiOpts = list.find(it => it && it.id === '__ui_opts__' && it.data);
           const tabUiOpts = list.find(it => it && it.id === '__ui_opts_tablet__' && it.data);
           const mobLayout = list.find(it => it && it.id === '__layout__');
@@ -9808,6 +10471,16 @@
             }
             if (Array.isArray(fc.verses)) faithConfig.verses = fc.verses.map(v => String(v || '').trim()).filter(Boolean).slice(0, MAX_FAITH_VERSES);
             persistFaithConfig(false);
+          }
+
+          if (prayerCfgEntry && prayerCfgEntry.data) {
+            const pc = prayerCfgEntry.data;
+            prayerConfig.hours = Math.max(0, Math.min(12, parseInt(pc.hours, 10) || 0));
+            prayerConfig.minutes = Math.max(0, Math.min(59, parseInt(pc.minutes, 10) || 0));
+            prayerConfig.musicUrl = String(pc.musicUrl || '').trim();
+            prayerConfig.finishUrl = String(pc.finishUrl || '').trim();
+            persistPrayerConfig(false);
+            renderPrayerSettingsPane();
           }
 
           const activeUiOptsEntry = isTabletMode ? (tabUiOpts || mobUiOpts) : mobUiOpts;
@@ -10523,6 +11196,8 @@
         renderThemeCardsGrid();
       } else if (tabName === 'color') {
         build256Palette();
+      } else if (tabName === 'prayer') {
+        renderPrayerSettingsPane();
       } else if (tabName === 'auth') {
         renderAuthSettingsPane();
         updateDbDiagUI();
@@ -10939,7 +11614,7 @@
         return !!el.closest(
           '#floating-player-modal, #slide-bookmark, #manage-modal-overlay, #faith-modal-overlay, ' +
           '#settings-auth-overlay, #auth-gate-overlay, #battery-blackout-overlay, ' +
-          '#tabHistoryDrawer, #filterSlidePanel, #savedTabsList, input, textarea, select'
+          '#tabHistoryDrawer, #filterSlidePanel, #savedTabsList, #tabletPrayerDock, input, textarea, select'
         );
       }
 
@@ -11033,6 +11708,7 @@
       updateDynamicWebManifest();
       initTabletSmartScroll();
       initLongPullToRefresh();
+      initTabletPrayerDoubleTap();
       initDeviceMode();
       document.body.classList.add('auth-locked');
       initSavedBgColor();
@@ -11825,7 +12501,7 @@
         return !!el.closest(
           '#floating-player-modal, #slide-bookmark, ' +
           '#manage-modal-overlay, #faith-modal-overlay, #settings-auth-overlay, #auth-gate-overlay, ' +
-          '#battery-blackout-overlay, #tabHistoryDrawer, #filterSlidePanel, #savedTabsList, input, textarea'
+          '#battery-blackout-overlay, #tabHistoryDrawer, #filterSlidePanel, #savedTabsList, #tabletPrayerDock, input, textarea'
         );
       }
 
