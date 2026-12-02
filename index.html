@@ -204,43 +204,6 @@
     }
     .auth-gate-btn:active { opacity: 0.85; transform: scale(0.97); }
 
-    /* 설정 진입 2차 단일 점선 코드창 */
-    #settings-auth-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 15000;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .settings-auth-single-input {
-      width: 156px;
-      height: 36px;
-      padding: 0 10px;
-      border-radius: 8px;
-      border: 2px dashed var(--header-border-color);
-      background: rgba(16, 16, 20, 0.86);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 3px;
-      text-align: center;
-      outline: none;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
-    }
-    .settings-auth-single-input::placeholder {
-      color: rgba(249, 168, 212, 0.45);
-      letter-spacing: 2px;
-      font-weight: 700;
-    }
-    .settings-auth-single-input:focus::placeholder {
-      color: transparent;
-    }
-
     /* 1. 최상단 고정 헤더 (검색~조건~설정~검색어~목록·창 통합 두꺼운 점선 박스 + 사이 가로 실선) */
     .top-header {
       position: sticky;
@@ -1488,8 +1451,7 @@
     body.blackout-active .feed-scroll-sentinel,
     body.blackout-active #slide-bookmark,
     body.blackout-active #manage-modal-overlay,
-    body.blackout-active #faith-modal-overlay,
-    body.blackout-active #settings-auth-overlay { visibility: hidden !important; }
+    body.blackout-active #faith-modal-overlay { visibility: hidden !important; }
     #battery-blackout-overlay {
       position: fixed;
       top: -120px;
@@ -1548,14 +1510,84 @@
     }
     .feed-scroll-sentinel {
       width: 100%;
-      height: 34px;
-      cursor: pointer;
+      min-height: 46px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 10.5px;
+      padding: 10px 6px 14px 6px;
+      font-size: 11px;
       color: #888;
     }
+    .load-more-50-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--header-border-color);
+      background: var(--settings-btn-bg);
+      color: var(--settings-btn-fg);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .load-more-50-btn:active { transform: scale(0.96); opacity: 0.85; }
+    .load-more-50-btn:disabled { opacity: 0.55; cursor: wait; }
+    body.tablet-mode .load-more-50-btn { padding: 11px 24px; font-size: 14.5px; }
+    .blocked-words-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 110px;
+      overflow-y: auto;
+      padding-top: 4px;
+    }
+    .blocked-word-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    body.light-skin .blocked-word-chip { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+    .blocked-word-del {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .ly-deep-analyze-btn {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.15);
+      color: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .ly-deep-analyze-btn:active { transform: scale(0.98); background: rgba(56, 189, 248, 0.28); }
+    .ly-deep-analyze-btn:disabled { opacity: 0.55; cursor: wait; }
+    body.tablet-mode .ly-deep-analyze-btn { margin-top: 10px; padding: 10px 14px; font-size: 13.5px; border-radius: 9px; }
     .manage-close-btn {
       width: 100%;
       padding: 8px;
@@ -2086,15 +2118,13 @@
     }
     body.tablet-mode .auth-name-block { gap: 10px; }
     body.tablet-mode .auth-name-input,
-    body.tablet-mode #auth-gate-overlay .auth-gate-input,
-    body.tablet-mode .settings-auth-single-input {
+    body.tablet-mode #auth-gate-overlay .auth-gate-input {
       height: 48px;
       padding: 0 14px;
       border-radius: 12px;
       border-width: 2.5px;
       font-size: 18px;
     }
-    body.tablet-mode .settings-auth-single-input { width: 240px; }
     body.tablet-mode .auth-remember-row { font-size: 15px; gap: 8px; }
     body.tablet-mode .auth-remember-row input { width: 18px; height: 18px; }
     body.tablet-mode .auth-saved-name-bar {
@@ -2259,7 +2289,7 @@
       height: 28px;
       font-size: 15px;
     }
-    body.tablet-mode .feed-scroll-sentinel { height: 42px; font-size: 14px; }
+    body.tablet-mode .feed-scroll-sentinel { min-height: 52px; font-size: 14px; }
 
     /* 태블릿 플레이어 부유창 */
     body.tablet-mode .modal-main-window { border-radius: 8px; border-width: 1.5px; }
@@ -4166,11 +4196,6 @@
     </div>
   </div>
 
-  <!-- 0-2. 설정 진입 2차 단일 점선 코드창 -->
-  <div id="settings-auth-overlay" onclick="if(event.target===this){closeSettingsAuthModal()}">
-    <input type="password" id="settingsAuthCodeInput" class="settings-auth-single-input" maxlength="4" inputmode="numeric" placeholder="CODE" autocomplete="off" oninput="onSettingsAuthCodeTyping()" onkeydown="if(event.key==='Enter'){submitSettingsAuthCode()}">
-  </div>
-
   <!-- 1. 최상단 고정 헤더 (태블릿에서는 정중앙 대형 모듈 + 좌측 기도손 도크) -->
   <div class="top-header">
     <div class="tablet-prayer-dock" id="tabletPrayerDock" title="기도손을 2번 터치하여 기도/찬양 타이머 설정">
@@ -4625,6 +4650,15 @@
                 </label>
               </div>
             </div>
+            <div class="settings-sec-title" style="margin-top:4px;">제한 검색어(19금) 관리 (관리자 전용 · DB 공용)</div>
+            <div class="stream-api-box" id="blockedWordsCfgBox" style="margin-bottom:6px;">
+              <div class="auth-form-row" style="margin-bottom:4px;">
+                <input type="text" id="blockedWordsInput" class="auth-form-input" placeholder="차단어 입력 (쉼표로 여러 개 가능)" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault(); addBlockedSearchWords();}">
+                <button type="button" class="auth-form-btn" onclick="addBlockedSearchWords()">추가</button>
+                <button type="button" class="mini-btn danger" onclick="clearAllBlockedSearchWords()">전체삭제</button>
+              </div>
+              <div class="blocked-words-chips" id="blockedWordsChipList"></div>
+            </div>
             <div class="admin-save-notice" id="adminSaveNotice"></div>
           </div>
         </div>
@@ -4759,11 +4793,160 @@
     const GEMINI_API_LOCAL_KEY = 'mytube_gemini_api_v25';
     const GEMINI_PROJECT_LOCAL_KEY = 'mytube_gemini_project_v254';
     const BLUR_CFG_LOCAL_KEY = 'mytube_blur_cfg_v255';
+    const BLOCKED_WORDS_LOCAL_KEY = 'mytube_blocked_words_v28';
     let sharedGeminiApiKey = '';
     let localGeminiApiKey = '';
     let sharedGeminiProjectId = '';
     let localGeminiProjectId = '';
     let securityBlurConfig = { mobile: false, tablet: false, pc: false };
+    let blockedSearchWords = [];
+    let blockedSearchWordsNorm = [];
+
+    function normalizeForBlockCheck(str) {
+      return String(str || '')
+        .normalize('NFC')
+        .toLowerCase()
+        .replace(/[\s\p{P}\p{S}_]+/gu, '')
+        .trim();
+    }
+
+    function _packBlockedWords(arr) {
+      try { return 'BW1_' + btoa(unescape(encodeURIComponent(JSON.stringify(arr || [])))); } catch (e) { return ''; }
+    }
+
+    function _unpackBlockedWords(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return [];
+      try {
+        if (s.startsWith('BW1_')) {
+          const parsed = JSON.parse(decodeURIComponent(escape(atob(s.slice(4)))));
+          return Array.isArray(parsed) ? parsed : [];
+        }
+        const parsed = JSON.parse(s);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function setBlockedSearchWordsState(rawList, saveLocal = true) {
+      const seen = new Set();
+      const cleaned = [];
+      (Array.isArray(rawList) ? rawList : []).forEach(w => {
+        const t = String(w || '').normalize('NFC').trim().slice(0, 40);
+        const norm = normalizeForBlockCheck(t);
+        if (!t || !norm || seen.has(norm)) return;
+        seen.add(norm);
+        cleaned.push(t);
+      });
+      blockedSearchWords = cleaned;
+      blockedSearchWordsNorm = cleaned.map(w => normalizeForBlockCheck(w)).filter(Boolean);
+      if (saveLocal) {
+        try {
+          const packed = _packBlockedWords(blockedSearchWords);
+          if (packed) localStorage.setItem(BLOCKED_WORDS_LOCAL_KEY, packed);
+        } catch (e) {}
+      }
+    }
+
+    function initSavedBlockedWords() {
+      try {
+        const raw = localStorage.getItem(BLOCKED_WORDS_LOCAL_KEY);
+        if (raw) setBlockedSearchWordsState(_unpackBlockedWords(raw), false);
+      } catch (e) {}
+    }
+
+    function isBlockedSearchQuery(rawQuery) {
+      if (!blockedSearchWordsNorm.length) return false;
+      const rawLower = String(rawQuery || '').normalize('NFC').toLowerCase().trim();
+      const normQ = normalizeForBlockCheck(rawQuery);
+      if (!rawLower && !normQ) return false;
+      for (let i = 0; i < blockedSearchWords.length; i++) {
+        const wRaw = blockedSearchWords[i].toLowerCase();
+        const wNorm = blockedSearchWordsNorm[i];
+        if ((wRaw && rawLower.includes(wRaw)) || (wNorm && normQ.includes(wNorm))) return true;
+      }
+      return false;
+    }
+
+    function renderBlockedWordsUI() {
+      const listEl = document.getElementById('blockedWordsChipList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      if (!blockedSearchWords.length) {
+        listEl.innerHTML = '<span style="font-size:10.5px;opacity:0.65;padding:2px 2px;">등록된 제한 검색어가 없습니다 (DB 저장 시 전 사용자 즉시 적용)</span>';
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      blockedSearchWords.forEach((word, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'blocked-word-chip';
+        const txt = document.createElement('span');
+        txt.textContent = word;
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'blocked-word-del';
+        del.textContent = '×';
+        del.title = '삭제';
+        del.onclick = () => removeBlockedSearchWord(idx);
+        chip.appendChild(txt);
+        chip.appendChild(del);
+        frag.appendChild(chip);
+      });
+      listEl.appendChild(frag);
+    }
+
+    async function addBlockedSearchWords() {
+      if (!hasSettingsAdminAccess()) return;
+      const inp = document.getElementById('blockedWordsInput');
+      if (!inp) return;
+      inp.blur();
+      const raw = inp.value.trim();
+      if (!raw) return;
+      const tokens = raw.split(/[,，\n]+/).map(s => s.trim()).filter(Boolean);
+      if (!tokens.length) return;
+      const prevLen = blockedSearchWords.length;
+      setBlockedSearchWordsState([...blockedSearchWords, ...tokens], true);
+      inp.value = '';
+      renderBlockedWordsUI();
+      const addedCnt = blockedSearchWords.length - prevLen;
+      authData.updatedAt = Date.now();
+      setPendingAuthSync(true);
+      const res = await saveAuthConfigToCloud();
+      showAdminSaveNotice(
+        '✓ 제한 검색어 ' + (addedCnt > 0 ? addedCnt + '개 추가' : '갱신') + ' (총 ' + blockedSearchWords.length + '개' + (res.ok ? ' · DB 공용 저장됨)' : ' · 로컬 저장/DB 대기)'),
+        false,
+        4000
+      );
+    }
+
+    async function removeBlockedSearchWord(idx) {
+      if (!hasSettingsAdminAccess()) return;
+      const next = blockedSearchWords.filter((_, i) => i !== idx);
+      setBlockedSearchWordsState(next, true);
+      renderBlockedWordsUI();
+      authData.updatedAt = Date.now();
+      setPendingAuthSync(true);
+      const res = await saveAuthConfigToCloud();
+      showAdminSaveNotice(
+        '✓ 제한 검색어 삭제 완료 (총 ' + blockedSearchWords.length + '개' + (res.ok ? ' · DB 반영됨)' : ' · DB 대기)'),
+        false,
+        3500
+      );
+    }
+
+    async function clearAllBlockedSearchWords() {
+      if (!hasSettingsAdminAccess() || !blockedSearchWords.length) return;
+      if (!confirm('등록된 제한 검색어 ' + blockedSearchWords.length + '개를 모두 삭제할까요?')) return;
+      setBlockedSearchWordsState([], true);
+      renderBlockedWordsUI();
+      authData.updatedAt = Date.now();
+      setPendingAuthSync(true);
+      const res = await saveAuthConfigToCloud();
+      showAdminSaveNotice(
+        '✓ 제한 검색어 전체 삭제 완료' + (res.ok ? ' (DB 공용 반영됨)' : ' (DB 대기)'),
+        false,
+        3500
+      );
+    }
 
     function saveRememberedCred(name, code) {
       const n = _normName(name);
@@ -5928,10 +6111,9 @@
       return {
         id: cfg.id, num: cfg.num, name: cfg.name, cat: cfg.cat, catLabel: cfg.catLabel,
         desc: cfg.desc, isFaith: true, light: !!cfg.light,
-        defaultBadge: cfg.badge, defaultVerse: cfg.verse,
         faithStyle: {
           boxBg: cfg.boxBg, boxBorder: cfg.boxBorder,
-          barBg: cfg.barBg, badgeBg: cfg.badgeBg, badgeFg: cfg.badgeFg,
+          barBg: cfg.barBg,
           verseFg: cfg.verseFg, inpBd: cfg.inpBd, btnBg: cfg.btnBg
         },
         preview: {
@@ -5947,7 +6129,7 @@
       // --- 1~10: 일반 (레트로 · 모던 · 감성) ---
       {
         id: 'winamp', num: 1, name: '클래식 MP3', cat: 'retro', catLabel: '레트로', light: false,
-        desc: '메탈릭 바디 + 형광 연두 LCD', defaultBadge: 'MYTUBE',
+        desc: '메탈릭 바디 + 형광 연두 LCD',
         tabletL: 'MYTUBE PLAYER v2.95',
         tabletR: '<span class="skin-eq-bars"><span></span><span></span><span></span><span></span></span> 128kbps',
         preview: { bg: '#2b2e38', border: '#72798f', inp: '#000000', btn: '#222630', tabBg: '#1b1f29', tabSel: '#00a832' },
@@ -5961,7 +6143,7 @@
       },
       {
         id: 'win95', num: 2, name: '윈도우 95', cat: 'retro', catLabel: '레트로', light: true,
-        desc: '정겨운 회색 3D 입체 테두리', defaultBadge: 'WIN95',
+        desc: '정겨운 회색 3D 입체 테두리',
         tabletL: '📁 MYTUBE_SEARCH.EXE', tabletR: '[_] [□] [X]',
         preview: { bg: '#c0c0c0', border: '#000080', inp: '#ffffff', btn: '#000080', tabBg: '#dfdfdf', tabSel: '#000080' },
         colors: {
@@ -5974,7 +6156,7 @@
       },
       {
         id: 'glass', num: 3, name: '모던 글래스', cat: 'modern', catLabel: '모던', light: false,
-        desc: '반투명 유리 질감 + 캡슐 디자인', defaultBadge: 'GLASS',
+        desc: '반투명 유리 질감 + 캡슐 디자인',
         tabletL: '✨ MyTube Glass', tabletR: 'HD Streaming Ready',
         preview: { bg: 'linear-gradient(135deg,#667eea,#764ba2)', border: '#ddd6fe', inp: 'rgba(255,255,255,0.3)', btn: '#7c3aed', tabBg: 'rgba(255,255,255,0.22)', tabSel: '#ffffff' },
         colors: {
@@ -5987,7 +6169,7 @@
       },
       {
         id: 'cyber', num: 4, name: '사이버펑크 네온', cat: 'modern', catLabel: '모던', light: false,
-        desc: '미래형 컷팅 + 시안/핑크 네온', defaultBadge: 'CYBER',
+        desc: '미래형 컷팅 + 시안/핑크 네온',
         tabletL: '// NET_SEARCH_2077', tabletR: 'STATUS: ONLINE',
         preview: { bg: '#0d0620', border: '#00f3ff', inp: '#180d36', btn: '#ff007f', tabBg: '#180d36', tabSel: '#00f3ff' },
         colors: {
@@ -6000,7 +6182,7 @@
       },
       {
         id: 'neu', num: 5, name: '소프트 뉴모피즘', cat: 'modern', catLabel: '모던', light: true,
-        desc: '부드러운 엠보싱 화이트 그레이', defaultBadge: 'SOFT',
+        desc: '부드러운 엠보싱 화이트 그레이',
         tabletL: 'MyTube Soft UI', tabletR: 'Tactile Mode',
         preview: { bg: '#e6ebf2', border: '#cbd5e1', inp: '#dde3ec', btn: '#2563eb', tabBg: '#dfe5ef', tabSel: '#3b82f6' },
         colors: {
@@ -6013,7 +6195,7 @@
       },
       {
         id: 'wood', num: 6, name: '빈티지 원목 라디오', cat: 'cozy', catLabel: '감성', light: false,
-        desc: '따뜻한 월넛 우드 + 황동 포인트', defaultBadge: '라디오',
+        desc: '따뜻한 월넛 우드 + 황동 포인트',
         tabletL: '📻 MYTUBE ANALOG HI-FI', tabletR: 'FM 104.5 MHz',
         preview: { bg: '#5a371c', border: '#d4af37', inp: '#fcf4df', btn: '#8c2d19', tabBg: '#3a210f', tabSel: '#d4af37' },
         colors: {
@@ -6026,7 +6208,7 @@
       },
       {
         id: 'brutal', num: 7, name: '팝아트 브루탈', cat: 'modern', catLabel: '모던', light: true,
-        desc: '굵은 외곽선 + 쨍한 노랑 원색', defaultBadge: 'POP',
+        desc: '굵은 외곽선 + 쨍한 노랑 원색',
         tabletL: '⚡ MYTUBE POP!', tabletR: 'BOLD EDITION',
         preview: { bg: '#ffd93d', border: '#111111', inp: '#ffffff', btn: '#111111', tabBg: '#ffe885', tabSel: '#ff6b6b' },
         colors: {
@@ -6039,7 +6221,7 @@
       },
       {
         id: 'dark', num: 8, name: '미니멀 다크 프로', cat: 'modern', catLabel: '모던', light: false,
-        desc: '시크한 딥블랙 + 오로라 포커스', defaultBadge: 'PRO',
+        desc: '시크한 딥블랙 + 오로라 포커스',
         tabletL: 'MyTube Pro', tabletR: 'Focus Mode',
         preview: { bg: '#141418', border: '#818cf8', inp: '#1e1e24', btn: '#6366f1', tabBg: '#1e1e24', tabSel: '#6366f1' },
         colors: {
@@ -6052,7 +6234,7 @@
       },
       {
         id: 'paper', num: 9, name: '따뜻한 노트 페이퍼', cat: 'cozy', catLabel: '감성', light: true,
-        desc: '눈이 편안한 줄노트 종이 감성', defaultBadge: '노트',
+        desc: '눈이 편안한 줄노트 종이 감성',
         tabletL: '✎ 오늘의 영상 기록장', tabletR: 'MyTube Note',
         preview: { bg: '#fdfbf7', border: '#8c7356', inp: '#ffffff', btn: '#6b533b', tabBg: '#f5efe2', tabSel: '#7a6348' },
         colors: {
@@ -6065,7 +6247,7 @@
       },
       {
         id: 'gameboy', num: 10, name: '8비트 게임보이', cat: 'retro', catLabel: '레트로', light: false,
-        desc: '휴대용 게임기 본체 + 올리브 액정', defaultBadge: '8-BIT',
+        desc: '휴대용 게임기 본체 + 올리브 액정',
         tabletL: '★ MYTUBE-BOY', tabletR: 'BATT ● 8-BIT',
         preview: { bg: '#d2d1c8', border: '#4f545c', inp: '#9bbc0f', btn: '#8b1d41', tabBg: '#9bbc0f', tabSel: '#0f380f' },
         colors: {
@@ -6080,164 +6262,144 @@
       // --- 11~20: 교회 절기별 테마 10종 ---
       makeFaithSkin({
         id: 'advent', num: 11, name: '대림절', cat: 'season', catLabel: '절기', light: false,
-        desc: '기다림의 보라 + 촛불 골드', badge: '대림절',
-        verse: '이사야 9:6 · 이는 한 아기가 우리에게 났고 한 아들을 우리에게 주신 바 되었는데 그의 이름은 기묘자라 모사라 전능하신 하나님이라',
+        desc: '기다림의 보라 + 촛불 골드',
         boxBg: 'linear-gradient(135deg,#351854,#210e36)', boxBorder: '2px solid #d4af37',
-        barBg: 'rgba(0,0,0,0.38)', badgeBg: '#d4af37', badgeFg: '#1a0d29', verseFg: '#fde68a', inpBd: '#7c4dff', btnBg: '#b45309',
+        barBg: 'rgba(0,0,0,0.38)', verseFg: '#fde68a', inpBd: '#7c4dff', btnBg: '#b45309',
         colors: { appBg:'#1a0d29', headerBoxBg:'#2b1345', headerBorder:'#d4af37', headerDivider:'#d4af37', searchBg:'#150824', tabsAreaBg:'#24103b', tabTextColor:'#e9d5ff', tabSelectedBg:'#d4af37', starPinColor:'#fde68a', layoutIconCol:'#d8b4fe', settingsBtnBg:'#3f2063', settingsModalBg:'#210e36', cardTitleBg:'#26123d', filterBtnBg:'#3f2063', filterPanelBg:'#210e36', historyPanelBg:'#210e36', bookmarkBg:'#7c3aed', bookmarkBorder:'#d4af37' }
       }),
       makeFaithSkin({
         id: 'christmas', num: 12, name: '성탄절', cat: 'season', catLabel: '절기', light: false,
-        desc: '전나무 딥그린 + 성탄 레드 + 별빛', badge: '성탄절',
-        verse: '누가복음 2:14 · 지극히 높은 곳에서는 하나님께 영광이요 땅에서는 하나님이 기뻐하신 사람들 중에 평화로다',
+        desc: '전나무 딥그린 + 성탄 레드 + 별빛',
         boxBg: 'linear-gradient(135deg,#123d2c,#0c291e)', boxBorder: '2px solid #ffd86b',
-        barBg: 'rgba(139,30,45,0.68)', badgeBg: '#ffd86b', badgeFg: '#5c0e18', verseFg: '#fff8dc', inpBd: '#ffd86b', btnBg: '#b91c1c',
+        barBg: 'rgba(139,30,45,0.68)', verseFg: '#fff8dc', inpBd: '#ffd86b', btnBg: '#b91c1c',
         colors: { appBg:'#0a2219', headerBoxBg:'#123d2c', headerBorder:'#ffd86b', headerDivider:'#ffd86b', searchBg:'#091f16', tabsAreaBg:'#103325', tabTextColor:'#d1fae5', tabSelectedBg:'#b91c1c', starPinColor:'#ffd86b', layoutIconCol:'#a7f3d0', settingsBtnBg:'#7f1d1d', settingsModalBg:'#0e2e22', cardTitleBg:'#103325', filterBtnBg:'#7f1d1d', filterPanelBg:'#0e2e22', historyPanelBg:'#0e2e22', bookmarkBg:'#b91c1c', bookmarkBorder:'#ffd86b' }
       }),
       makeFaithSkin({
         id: 'newyear', num: 13, name: '신년감사', cat: 'season', catLabel: '절기', light: false,
-        desc: '새벽 하늘 네이비 + 첫 해돋이 금빛', badge: '신년감사',
-        verse: '예레미야 29:11 · 너희를 향한 나의 생각을 내가 아나니 평안이요 재앙이 아니니라 너희에게 미래와 희망을 주는 것이니라',
+        desc: '새벽 하늘 네이비 + 첫 해돋이 금빛',
         boxBg: 'linear-gradient(180deg,#1b3966,#132747)', boxBorder: '2px solid #ffcf70',
-        barBg: 'rgba(255,207,112,0.18)', badgeBg: '#ffcf70', badgeFg: '#132747', verseFg: '#ffefc2', inpBd: '#60a5fa', btnBg: '#d97706',
+        barBg: 'rgba(255,207,112,0.18)', verseFg: '#ffefc2', inpBd: '#60a5fa', btnBg: '#d97706',
         colors: { appBg:'#0d1c33', headerBoxBg:'#173157', headerBorder:'#ffcf70', headerDivider:'#ffcf70', searchBg:'#0f203b', tabsAreaBg:'#102340', tabTextColor:'#bae6fd', tabSelectedBg:'#d97706', starPinColor:'#ffcf70', layoutIconCol:'#93c5fd', settingsBtnBg:'#21447a', settingsModalBg:'#112442', cardTitleBg:'#13294a', filterBtnBg:'#21447a', filterPanelBg:'#112442', historyPanelBg:'#112442', bookmarkBg:'#2563eb', bookmarkBorder:'#ffcf70' }
       }),
       makeFaithSkin({
         id: 'lent', num: 14, name: '사순절', cat: 'season', catLabel: '절기', light: false,
-        desc: '겸손과 묵상의 재빛 보라 톤', badge: '사순절',
-        verse: '시편 51:10 · 하나님이여 내 속에 정한 마음을 창조하시고 내 안에 정직한 영을 새롭게 하소서',
+        desc: '겸손과 묵상의 재빛 보라 톤',
         boxBg: 'linear-gradient(180deg,#362d40,#26202e)', boxBorder: '1.5px solid #a89bb5',
-        barBg: 'rgba(0,0,0,0.3)', badgeBg: '#a89bb5', badgeFg: '#1e1924', verseFg: '#e8e0ef', inpBd: '#6e617d', btnBg: '#5b4b6b',
+        barBg: 'rgba(0,0,0,0.3)', verseFg: '#e8e0ef', inpBd: '#6e617d', btnBg: '#5b4b6b',
         colors: { appBg:'#1e1924', headerBoxBg:'#302838', headerBorder:'#a89bb5', headerDivider:'#7a6d8a', searchBg:'#1d1824', tabsAreaBg:'#241e2b', tabTextColor:'#d6cbe0', tabSelectedBg:'#7c6990', starPinColor:'#d6cbe0', layoutIconCol:'#b9adc7', settingsBtnBg:'#41364d', settingsModalBg:'#251f2d', cardTitleBg:'#282230', filterBtnBg:'#41364d', filterPanelBg:'#251f2d', historyPanelBg:'#251f2d', bookmarkBg:'#6d5b80', bookmarkBorder:'#d6cbe0' }
       }),
       makeFaithSkin({
         id: 'passion', num: 15, name: '고난주간', cat: 'season', catLabel: '절기', light: false,
-        desc: '엄숙한 크림슨 + 십자가 엔틱 골드', badge: '고난주간',
-        verse: '이사야 53:5 · 그가 찔림은 우리의 허물 때문이요 그가 상함은 우리의 죄악 때문이라 그가 채찍에 맞으므로 우리는 나음을 받았도다',
+        desc: '엄숙한 크림슨 + 십자가 엔틱 골드',
         boxBg: 'linear-gradient(180deg,#3d1118,#240a0e)', boxBorder: '2px solid #c9974c',
-        barBg: 'rgba(0,0,0,0.44)', badgeBg: '#c9974c', badgeFg: '#240a0e', verseFg: '#f5deb3', inpBd: '#8c3340', btnBg: '#7f1d1d',
+        barBg: 'rgba(0,0,0,0.44)', verseFg: '#f5deb3', inpBd: '#8c3340', btnBg: '#7f1d1d',
         colors: { appBg:'#1a090c', headerBoxBg:'#330e14', headerBorder:'#c9974c', headerDivider:'#c9974c', searchBg:'#1c070b', tabsAreaBg:'#260b10', tabTextColor:'#f3d1d6', tabSelectedBg:'#b8843b', starPinColor:'#f5deb3', layoutIconCol:'#d9a8b0', settingsBtnBg:'#4d1821', settingsModalBg:'#240a0e', cardTitleBg:'#290c11', filterBtnBg:'#4d1821', filterPanelBg:'#240a0e', historyPanelBg:'#240a0e', bookmarkBg:'#7f1d1d', bookmarkBorder:'#c9974c' }
       }),
       makeFaithSkin({
         id: 'easter', num: 16, name: '부활절', cat: 'season', catLabel: '절기', light: true,
-        desc: '순백 백합 아이보리 + 찬란한 금빛', badge: '부활절',
-        verse: '요한복음 11:25 · 예수께서 이르시되 나는 부활이요 생명이니 나를 믿는 자는 죽어도 살겠고',
+        desc: '순백 백합 아이보리 + 찬란한 금빛',
         boxBg: 'linear-gradient(180deg,#ffffff,#faf5e8)', boxBorder: '2px solid #d4a02c',
-        barBg: '#fdf6e3', badgeBg: '#d4a02c', badgeFg: '#ffffff', verseFg: '#6b4e12', inpBd: '#e2c67e', btnBg: '#b8860b',
+        barBg: '#fdf6e3', verseFg: '#6b4e12', inpBd: '#e2c67e', btnBg: '#b8860b',
         colors: { appBg:'#f3eee2', headerBoxBg:'#faf5e8', headerBorder:'#d4a02c', headerDivider:'#d4a02c', searchBg:'#ffffff', tabsAreaBg:'#f7f0de', tabTextColor:'#5c430e', tabSelectedBg:'#d4a02c', starPinColor:'#d97706', layoutIconCol:'#8c681c', settingsBtnBg:'#f6ebd0', settingsModalBg:'#faf6eb', cardTitleBg:'#ffffff', filterBtnBg:'#f6ebd0', filterPanelBg:'#faf6eb', historyPanelBg:'#faf6eb', bookmarkBg:'#d4a02c', bookmarkBorder:'#ffffff' }
       }),
       makeFaithSkin({
         id: 'pentecost', num: 17, name: '성령강림절', cat: 'season', catLabel: '절기', light: false,
-        desc: '따뜻한 불꽃 앰버 + 타오르는 금빛', badge: '오순절',
-        verse: '사도행전 1:8 · 오직 성령이 너희에게 임하시면 너희가 권능을 받고 예루살렘과 온 유대와 사마리아와 땅 끝까지 이르러 내 증인이 되리라',
+        desc: '따뜻한 불꽃 앰버 + 타오르는 금빛',
         boxBg: 'linear-gradient(135deg,#4f1a0d,#2e0e07)', boxBorder: '2px solid #fb923c',
-        barBg: 'rgba(249,115,22,0.22)', badgeBg: '#f97316', badgeFg: '#ffffff', verseFg: '#ffedd5', inpBd: '#ea580c', btnBg: '#c2410c',
+        barBg: 'rgba(249,115,22,0.22)', verseFg: '#ffedd5', inpBd: '#ea580c', btnBg: '#c2410c',
         colors: { appBg:'#240d07', headerBoxBg:'#42150a', headerBorder:'#fb923c', headerDivider:'#fb923c', searchBg:'#1f0b05', tabsAreaBg:'#361209', tabTextColor:'#fed7aa', tabSelectedBg:'#ea580c', starPinColor:'#fb923c', layoutIconCol:'#fdba74', settingsBtnBg:'#5e2112', settingsModalBg:'#2e0f07', cardTitleBg:'#331108', filterBtnBg:'#5e2112', filterPanelBg:'#2e0f07', historyPanelBg:'#2e0f07', bookmarkBg:'#ea580c', bookmarkBorder:'#fed7aa' }
       }),
       makeFaithSkin({
         id: 'firstfruits', num: 18, name: '맥추감사절', cat: 'season', catLabel: '절기', light: true,
-        desc: '싱그러운 보리밭 연두 + 햇밀 골드', badge: '맥추감사',
-        verse: '시편 107:1 · 여호와께 감사하라 그는 선하시며 그 인자하심이 영원함이로다',
+        desc: '싱그러운 보리밭 연두 + 햇밀 골드',
         boxBg: 'linear-gradient(180deg,#f7fcf5,#e8f5e2)', boxBorder: '2px solid #4d8b31',
-        barBg: '#dff0d8', badgeBg: '#4d8b31', badgeFg: '#ffffff', verseFg: '#234716', inpBd: '#95c47f', btnBg: '#3d7524',
+        barBg: '#dff0d8', verseFg: '#234716', inpBd: '#95c47f', btnBg: '#3d7524',
         colors: { appBg:'#e4f0df', headerBoxBg:'#eff8eb', headerBorder:'#4d8b31', headerDivider:'#82b56b', searchBg:'#ffffff', tabsAreaBg:'#e2f2dc', tabTextColor:'#234716', tabSelectedBg:'#c28d24', starPinColor:'#ca8a04', layoutIconCol:'#366323', settingsBtnBg:'#d7ebd0', settingsModalBg:'#f3faf0', cardTitleBg:'#ffffff', filterBtnBg:'#d7ebd0', filterPanelBg:'#f3faf0', historyPanelBg:'#f3faf0', bookmarkBg:'#4d8b31', bookmarkBorder:'#ffffff' }
       }),
       makeFaithSkin({
         id: 'thanksgiving', num: 19, name: '추수감사절', cat: 'season', catLabel: '절기', light: false,
-        desc: '풍성한 가을 단풍 + 황금 들판', badge: '추수감사',
-        verse: '데살로니가전서 5:18 · 범사에 감사하라 이것이 그리스도 예수 안에서 너희를 향하신 하나님의 뜻이니라',
+        desc: '풍성한 가을 단풍 + 황금 들판',
         boxBg: 'linear-gradient(135deg,#522c14,#331a0b)', boxBorder: '2px solid #e5a93c',
-        barBg: 'rgba(229,169,60,0.2)', badgeBg: '#e5a93c', badgeFg: '#26150c', verseFg: '#fef3c7', inpBd: '#d99529', btnBg: '#9a3412',
+        barBg: 'rgba(229,169,60,0.2)', verseFg: '#fef3c7', inpBd: '#d99529', btnBg: '#9a3412',
         colors: { appBg:'#26150c', headerBoxBg:'#452410', headerBorder:'#e5a93c', headerDivider:'#e5a93c', searchBg:'#fff8eb', tabsAreaBg:'#3d200e', tabTextColor:'#fde68a', tabSelectedBg:'#d97706', starPinColor:'#fbbf24', layoutIconCol:'#f3d082', settingsBtnBg:'#5e3418', settingsModalBg:'#2e190d', cardTitleBg:'#361e10', filterBtnBg:'#5e3418', filterPanelBg:'#2e190d', historyPanelBg:'#2e190d', bookmarkBg:'#d97706', bookmarkBorder:'#fde68a' }
       }),
       makeFaithSkin({
         id: 'watchnight', num: 20, name: '송구영신', cat: 'season', catLabel: '절기', light: false,
-        desc: '고요한 밤하늘 남색 + 은빛 별·촛불', badge: '송구영신',
-        verse: '시편 121:8 · 여호와께서 너의 출입을 지금부터 영원까지 지키시리로다',
+        desc: '고요한 밤하늘 남색 + 은빛 별·촛불',
         boxBg: 'linear-gradient(180deg,#121f3d,#0a1226)', boxBorder: '1.5px solid #93c5fd',
-        barBg: 'rgba(147,197,253,0.14)', badgeBg: '#1e3a8a', badgeFg: '#dbeafe', verseFg: '#e0f2fe', inpBd: '#3b82f6', btnBg: '#1d4ed8',
+        barBg: 'rgba(147,197,253,0.14)', verseFg: '#e0f2fe', inpBd: '#3b82f6', btnBg: '#1d4ed8',
         colors: { appBg:'#080e1c', headerBoxBg:'#0e1830', headerBorder:'#93c5fd', headerDivider:'#60a5fa', searchBg:'#091021', tabsAreaBg:'#0d1730', tabTextColor:'#bfdbfe', tabSelectedBg:'#f59e0b', starPinColor:'#fde68a', layoutIconCol:'#93c5fd', settingsBtnBg:'#17284d', settingsModalBg:'#0c152b', cardTitleBg:'#0f1a33', filterBtnBg:'#17284d', filterPanelBg:'#0c152b', historyPanelBg:'#0c152b', bookmarkBg:'#1d4ed8', bookmarkBorder:'#bfdbfe' }
       }),
 
       // --- 21~30: 신앙 · 성경 모티프 테마 10종 ---
       makeFaithSkin({
         id: 'bible', num: 21, name: '가죽 성경책', cat: 'faith', catLabel: '신앙', light: false,
-        desc: '버건디 가죽 스티치 + 금박 테두리', badge: '성경말씀',
-        verse: '시편 119:105 · 주의 말씀은 내 발에 등이요 내 길에 빛이니이다',
+        desc: '버건디 가죽 스티치 + 금박 테두리',
         boxBg: 'linear-gradient(180deg,#4a201d,#301311)', boxBorder: '2px dashed #e6c26e',
-        barBg: 'rgba(0,0,0,0.34)', badgeBg: '#e6c26e', badgeFg: '#301311', verseFg: '#fff5d6', inpBd: '#c9a24b', btnBg: '#7c2d12',
+        barBg: 'rgba(0,0,0,0.34)', verseFg: '#fff5d6', inpBd: '#c9a24b', btnBg: '#7c2d12',
         colors: { appBg:'#21100f', headerBoxBg:'#3d1a17', headerBorder:'#e6c26e', headerDivider:'#e6c26e', searchBg:'#fdf9ef', tabsAreaBg:'#381715', tabTextColor:'#f5deb3', tabSelectedBg:'#c9a24b', starPinColor:'#f5deb3', layoutIconCol:'#e6c26e', settingsBtnBg:'#592723', settingsModalBg:'#2b1311', cardTitleBg:'#331715', filterBtnBg:'#592723', filterPanelBg:'#2b1311', historyPanelBg:'#2b1311', bookmarkBg:'#991b1b', bookmarkBorder:'#e6c26e' }
       }),
       makeFaithSkin({
         id: 'stained', num: 22, name: '스테인드글라스', cat: 'faith', catLabel: '신앙', light: false,
-        desc: '대성당 보석빛(코발트·루비·골드)', badge: '빛의성전',
-        verse: '요한복음 8:12 · 나는 세상의 빛이니 나를 따르는 자는 어둠에 다니지 아니하고 생명의 빛을 얻으리라',
+        desc: '대성당 보석빛(코발트·루비·골드)',
         boxBg: 'linear-gradient(125deg,#1e3a8a 0%,#6b21a8 38%,#9f1239 72%,#b45309 100%)', boxBorder: '2.5px solid #fbbf24',
-        barBg: 'rgba(10,12,24,0.58)', badgeBg: '#fbbf24', badgeFg: '#111111', verseFg: '#ffffff', inpBd: 'rgba(255,255,255,0.45)', btnBg: '#1e1b4b',
+        barBg: 'rgba(10,12,24,0.58)', verseFg: '#ffffff', inpBd: 'rgba(255,255,255,0.45)', btnBg: '#1e1b4b',
         colors: { appBg:'#101324', headerBoxBg:'#1e2240', headerBorder:'#fbbf24', headerDivider:'#fbbf24', searchBg:'#131730', tabsAreaBg:'#191d38', tabTextColor:'#fef3c7', tabSelectedBg:'#fbbf24', starPinColor:'#fbbf24', layoutIconCol:'#fde68a', settingsBtnBg:'#2c2654', settingsModalBg:'#14172b', cardTitleBg:'#181c33', filterBtnBg:'#2c2654', filterPanelBg:'#14172b', historyPanelBg:'#14172b', bookmarkBg:'#7e22ce', bookmarkBorder:'#fbbf24' }
       }),
       makeFaithSkin({
         id: 'galilee', num: 23, name: '갈릴리 호수', cat: 'faith', catLabel: '신앙', light: false,
-        desc: '잔잔한 호수 블루 + 평안의 물결', badge: '갈릴리',
-        verse: '마태복음 11:28 · 수고하고 무거운 짐 진 자들아 다 내게로 오라 내가 너희를 쉬게 하리라',
+        desc: '잔잔한 호수 블루 + 평안의 물결',
         boxBg: 'linear-gradient(180deg,#163e63,#0f2b47)', boxBorder: '1.5px solid #62b0e8',
-        barBg: 'rgba(98,176,232,0.18)', badgeBg: '#38bdf8', badgeFg: '#082f49', verseFg: '#e0f2fe', inpBd: '#38bdf8', btnBg: '#0284c7',
+        barBg: 'rgba(98,176,232,0.18)', verseFg: '#e0f2fe', inpBd: '#38bdf8', btnBg: '#0284c7',
         colors: { appBg:'#0c2033', headerBoxBg:'#133657', headerBorder:'#62b0e8', headerDivider:'#62b0e8', searchBg:'#0b2238', tabsAreaBg:'#10314f', tabTextColor:'#bae6fd', tabSelectedBg:'#0ea5e9', starPinColor:'#7dd3fc', layoutIconCol:'#7dd3fc', settingsBtnBg:'#1a4973', settingsModalBg:'#0f2942', cardTitleBg:'#12304d', filterBtnBg:'#1a4973', filterPanelBg:'#0f2942', historyPanelBg:'#0f2942', bookmarkBg:'#0284c7', bookmarkBorder:'#bae6fd' }
       }),
       makeFaithSkin({
         id: 'pastures', num: 24, name: '푸른 초장', cat: 'faith', catLabel: '신앙', light: true,
-        desc: '눈이 편안한 시편 23편 목초지', badge: '푸른초장',
-        verse: '시편 23:1-2 · 여호와는 나의 목자시니 내게 부족함이 없으리로다 그가 나를 푸른 풀밭에 누이시며 쉴 만한 물 가로 인도하시는도다',
+        desc: '눈이 편안한 시편 23편 목초지',
         boxBg: 'linear-gradient(180deg,#f7fcf6,#e8f5e6)', boxBorder: '2px solid #2f6b3c',
-        barBg: '#d8eed6', badgeBg: '#2f6b3c', badgeFg: '#ffffff', verseFg: '#1b4223', inpBd: '#7ab887', btnBg: '#2f6b3c',
+        barBg: '#d8eed6', verseFg: '#1b4223', inpBd: '#7ab887', btnBg: '#2f6b3c',
         colors: { appBg:'#e6f2e4', headerBoxBg:'#eff9ee', headerBorder:'#2f6b3c', headerDivider:'#6da879', searchBg:'#ffffff', tabsAreaBg:'#deefdc', tabTextColor:'#1b4223', tabSelectedBg:'#2f6b3c', starPinColor:'#15803d', layoutIconCol:'#2f6b3c', settingsBtnBg:'#d4ebd1', settingsModalBg:'#f4fbf3', cardTitleBg:'#ffffff', filterBtnBg:'#d4ebd1', filterPanelBg:'#f4fbf3', historyPanelBg:'#f4fbf3', bookmarkBg:'#2f6b3c', bookmarkBorder:'#ffffff' }
       }),
       makeFaithSkin({
         id: 'waters', num: 25, name: '쉴 만한 물가', cat: 'faith', catLabel: '신앙', light: true,
-        desc: '평온한 아쿠아 민트 + 고요한 안식', badge: '안식',
-        verse: '시편 23:3 · 내 영혼을 소생시키시고 자기 이름을 위하여 의의 길로 인도하시는도다',
+        desc: '평온한 아쿠아 민트 + 고요한 안식',
         boxBg: 'linear-gradient(180deg,#f4fbfc,#e3f4f6)', boxBorder: '2px solid #1d6b7a',
-        barBg: '#d3edf0', badgeBg: '#1d6b7a', badgeFg: '#ffffff', verseFg: '#10404a', inpBd: '#6cb5c2', btnBg: '#155e75',
+        barBg: '#d3edf0', verseFg: '#10404a', inpBd: '#6cb5c2', btnBg: '#155e75',
         colors: { appBg:'#e2f2f4', headerBoxBg:'#ebf8fa', headerBorder:'#1d6b7a', headerDivider:'#6cb5c2', searchBg:'#ffffff', tabsAreaBg:'#d9f0f3', tabTextColor:'#10404a', tabSelectedBg:'#0e7490', starPinColor:'#0891b2', layoutIconCol:'#1d6b7a', settingsBtnBg:'#cfe9ed', settingsModalBg:'#f2fafb', cardTitleBg:'#ffffff', filterBtnBg:'#cfe9ed', filterPanelBg:'#f2fafb', historyPanelBg:'#f2fafb', bookmarkBg:'#0e7490', bookmarkBorder:'#ffffff' }
       }),
       makeFaithSkin({
         id: 'cloud', num: 26, name: '광야의 구름기둥', cat: 'faith', catLabel: '신앙', light: true,
-        desc: '따뜻한 사막 모래빛 + 테라코타', badge: '구름기둥',
-        verse: '출애굽기 13:21 · 여호와께서 그들 앞에서 가시며 낮에는 구름 기둥으로 그들의 길을 인도하시고 밤에는 불 기둥을 그들에게 비추사',
+        desc: '따뜻한 사막 모래빛 + 테라코타',
         boxBg: 'linear-gradient(180deg,#fbf6ec,#f0e4cc)', boxBorder: '2px solid #9c5b34',
-        barBg: '#e8d6b7', badgeBg: '#9c5b34', badgeFg: '#ffffff', verseFg: '#4d2a15', inpBd: '#cca67e', btnBg: '#8c4a27',
+        barBg: '#e8d6b7', verseFg: '#4d2a15', inpBd: '#cca67e', btnBg: '#8c4a27',
         colors: { appBg:'#efe4cf', headerBoxBg:'#f6edd9', headerBorder:'#9c5b34', headerDivider:'#b58c63', searchBg:'#ffffff', tabsAreaBg:'#ebdac0', tabTextColor:'#4d2a15', tabSelectedBg:'#9c5b34', starPinColor:'#c2410c', layoutIconCol:'#7c4626', settingsBtnBg:'#e6d2b3', settingsModalBg:'#faf4e8', cardTitleBg:'#ffffff', filterBtnBg:'#e6d2b3', filterPanelBg:'#faf4e8', historyPanelBg:'#faf4e8', bookmarkBg:'#9c5b34', bookmarkBorder:'#ffffff' }
       }),
       makeFaithSkin({
         id: 'dawn', num: 27, name: '감람산 새벽기도', cat: 'faith', catLabel: '신앙', light: false,
-        desc: '새벽 여명 보라 + 은은한 복숭아빛', badge: '새벽기도',
-        verse: '마가복음 1:35 · 새벽 아직도 밝기 전에 예수께서 일어나 나가 한적한 곳으로 가사 거기서 기도하시더니',
+        desc: '새벽 여명 보라 + 은은한 복숭아빛',
         boxBg: 'linear-gradient(135deg,#252d54 0%,#4f3b61 65%,#7a4f66 100%)', boxBorder: '1.5px solid #f4b89a',
-        barBg: 'rgba(15,18,36,0.44)', badgeBg: '#f4b89a', badgeFg: '#251a2e', verseFg: '#ffece0', inpBd: 'rgba(244,184,154,0.6)', btnBg: '#9d4edd',
+        barBg: 'rgba(15,18,36,0.44)', verseFg: '#ffece0', inpBd: 'rgba(244,184,154,0.6)', btnBg: '#9d4edd',
         colors: { appBg:'#171a30', headerBoxBg:'#2d2c4f', headerBorder:'#f4b89a', headerDivider:'#f4b89a', searchBg:'#1a1d36', tabsAreaBg:'#242342', tabTextColor:'#ffd8c2', tabSelectedBg:'#f4b89a', starPinColor:'#f4b89a', layoutIconCol:'#f4b89a', settingsBtnBg:'#3b3154', settingsModalBg:'#1e2038', cardTitleBg:'#232542', filterBtnBg:'#3b3154', filterPanelBg:'#1e2038', historyPanelBg:'#1e2038', bookmarkBg:'#7e4a6b', bookmarkBorder:'#f4b89a' }
       }),
       makeFaithSkin({
         id: 'praise', num: 28, name: '찬양과 경배', cat: 'faith', catLabel: '신앙', light: false,
-        desc: '예배당 딥 인디고 + 금빛 스포트라이트', badge: '찬양경배',
-        verse: '시편 150:6 · 호흡이 있는 자마다 여호와를 찬양할지어다 할렐루야',
+        desc: '예배당 딥 인디고 + 금빛 스포트라이트',
         boxBg: 'radial-gradient(circle at top center,#3b2f6e,#181533 75%)', boxBorder: '1.5px solid #facc15',
-        barBg: 'rgba(250,204,21,0.16)', badgeBg: '#facc15', badgeFg: '#181533', verseFg: '#fef08a', inpBd: '#6366f1', btnBg: '#7c3aed',
+        barBg: 'rgba(250,204,21,0.16)', verseFg: '#fef08a', inpBd: '#6366f1', btnBg: '#7c3aed',
         colors: { appBg:'#110f24', headerBoxBg:'#1d193d', headerBorder:'#facc15', headerDivider:'#facc15', searchBg:'#121029', tabsAreaBg:'#1a1738', tabTextColor:'#e0e7ff', tabSelectedBg:'#eab308', starPinColor:'#facc15', layoutIconCol:'#c7d2fe', settingsBtnBg:'#272252', settingsModalBg:'#16132e', cardTitleBg:'#191636', filterBtnBg:'#272252', filterPanelBg:'#16132e', historyPanelBg:'#16132e', bookmarkBg:'#6d28d9', bookmarkBorder:'#facc15' }
       }),
       makeFaithSkin({
         id: 'shepherd', num: 29, name: '선한 목자', cat: 'faith', catLabel: '신앙', light: true,
-        desc: '포근한 양털 크림 + 따뜻한 카라멜', badge: '선한목자',
-        verse: '요한복음 10:11 · 나는 선한 목자라 선한 목자는 양들을 위하여 목숨을 버리거니와',
+        desc: '포근한 양털 크림 + 따뜻한 카라멜',
         boxBg: 'linear-gradient(180deg,#fffdf9,#f7f0e4)', boxBorder: '2px solid #8a6240',
-        barBg: '#efe5d5', badgeBg: '#8a6240', badgeFg: '#ffffff', verseFg: '#4a3320', inpBd: '#cbb296', btnBg: '#785233',
+        barBg: '#efe5d5', verseFg: '#4a3320', inpBd: '#cbb296', btnBg: '#785233',
         colors: { appBg:'#f4efe6', headerBoxBg:'#faf5ec', headerBorder:'#8a6240', headerDivider:'#bfa386', searchBg:'#ffffff', tabsAreaBg:'#f2e8d9', tabTextColor:'#4a3320', tabSelectedBg:'#8a6240', starPinColor:'#b45309', layoutIconCol:'#6e4c30', settingsBtnBg:'#ebe0ce', settingsModalBg:'#fcf8f2', cardTitleBg:'#ffffff', filterBtnBg:'#ebe0ce', filterPanelBg:'#fcf8f2', historyPanelBg:'#fcf8f2', bookmarkBg:'#8a6240', bookmarkBorder:'#ffffff' }
       }),
       makeFaithSkin({
         id: 'pearly', num: 30, name: '천국의 진주문', cat: 'faith', catLabel: '신앙', light: true,
-        desc: '영롱한 진주 화이트 + 샴페인 골드', badge: '진주문',
-        verse: '요한계시록 21:4 · 모든 눈물을 그 눈에서 닦아 주시니 다시는 사망이 없고 애통하는 것이나 곡하는 것이나 아픈 것이 다시 있지 아니하리니',
+        desc: '영롱한 진주 화이트 + 샴페인 골드',
         boxBg: 'linear-gradient(135deg,#ffffff 0%,#f5f2fb 55%,#fdf8ec 100%)', boxBorder: '2px solid #c9a44c',
-        barBg: 'rgba(201,164,76,0.16)', badgeBg: '#c9a44c', badgeFg: '#ffffff', verseFg: '#5e4a1b', inpBd: '#dcd3e8', btnBg: '#8c6d23',
+        barBg: 'rgba(201,164,76,0.16)', verseFg: '#5e4a1b', inpBd: '#dcd3e8', btnBg: '#8c6d23',
         colors: { appBg:'#eef0f7', headerBoxBg:'#f7f5fc', headerBorder:'#c9a44c', headerDivider:'#d8be7a', searchBg:'#ffffff', tabsAreaBg:'#f7f4fb', tabTextColor:'#4a3f5c', tabSelectedBg:'#c9a44c', starPinColor:'#b45309', layoutIconCol:'#6d5d85', settingsBtnBg:'#f2eef9', settingsModalBg:'#faf9fd', cardTitleBg:'#ffffff', filterBtnBg:'#f2eef9', filterPanelBg:'#faf9fd', historyPanelBg:'#faf9fd', bookmarkBg:'#c9a44c', bookmarkBorder:'#ffffff' }
       })
     ];
@@ -7614,44 +7776,134 @@
       return lines.join('\n');
     }
 
-    function buildSmartRichInfoPrompt(rawTitle, cleanedQuery, ytMeta, lrclibLyrics, customUserQuery = '') {
-      const descSnippet = ytMeta && ytMeta.description
-        ? ytMeta.description.slice(0, 5500)
-        : '';
+    function detectContentGenre(rawTitle, descText = '', customUserQuery = '') {
+      const target = customUserQuery
+        ? String(customUserQuery)
+        : (String(rawTitle || '') + ' ' + String(descText || '').slice(0, 420));
+      if (/(레시피|요리|만들기|황금레시피|찌개|볶음|조림|구이|무침|탕수|국물|된장국|미역국|김치|반찬|양념|소스|파스타|스테이크|카레|라면|국수|비빔|덮밥|전골|튀김|베이킹|에어프라이어|손질법|삶기|굽기|절이기|식단|집밥|안주|디저트|케이크|빵만들기|recipe|cooking)/i.test(target)) {
+        return 'recipe';
+      }
+      if (/(설교|말씀|성경|강해|큐티|\bqt\b|부흥회|기도회|목사|전도사|신학|창세기|출애굽기|레위기|민수기|신명기|여호수아|사사기|사무엘|열왕기|시편|잠언|전도서|이사야|예레미야|에스겔|다니엘|마태복음|마가복음|누가복음|요한복음|사도행전|로마서|고린도|갈라디아서|에베소서|빌립보서|골로새서|데살로니가|디모데|히브리서|야고보서|베드로|요한계시록)/i.test(target)) {
+        return 'sermon';
+      }
+      if (/(찬양|\bccm\b|찬송가|가사|노래|라이브|커버|뮤직비디오|m\/v|\bmv\b|\bmr\b|\binst\b|악보|코드|\bost\b|발라드|팝송|연주|피아노|기타|워십|경배|성가대|특송|lyric|lyrics|song|cover|official audio)/i.test(target)) {
+        return 'music';
+      }
+      return 'general';
+    }
+
+    function getDeepAnalyzeBtnLabel(genre) {
+      if (genre === 'recipe') return '🍳 더 깊이 분석하기 (대체재료 · 보관법 · 응용요리)';
+      if (genre === 'music') return '🎵 더 깊이 분석하기 (곡 배경 · 묵상 · 연관 추천곡)';
+      if (genre === 'sermon') return '📖 더 깊이 분석하기 (성경 배경 · 핵심 원어 · 적용 질문)';
+      return '✦ 더 깊이 분석하기 (심화 배경지식 · 실전 Q&A)';
+    }
+
+    function buildSmartRichInfoPrompt(rawTitle, cleanedQuery, ytMeta, lrclibLyrics, customUserQuery = '', isDeepMode = false) {
+      const descSnippet = ytMeta && ytMeta.description ? ytMeta.description.slice(0, 5500) : '';
       const uploaderInfo = ytMeta && ytMeta.uploader ? ('채널/업로더: ' + ytMeta.uploader + '\n') : '';
       const lrcHint = lrclibLyrics ? ('\n[참고용 가사 DB]\n' + lrclibLyrics.slice(0, 2500) + '\n') : '';
+      const genre = detectContentGenre(rawTitle, descSnippet, customUserQuery);
+      const subject = customUserQuery ? ('"' + customUserQuery + '"') : ('"' + rawTitle + '" (핵심 키워드: "' + cleanedQuery + '")');
+
+      if (isDeepMode) {
+        const deepGuideMap = {
+          recipe:
+            '1. 🔄 대체 재료 가이드 (집에 특정 재료가 없을 때 무엇으로 대체할지)\n' +
+            '2. 🧊 보관법 & 재가열 꿀팁 (냉장/냉동 기간 및 맛 유지 비법)\n' +
+            '3. 🍽️ 응용 요리 아이디어 2가지 & 잘 어울리는 곁들임 반찬\n' +
+            '4. ❓ 자주 실패하는 실수와 해결 Q&A 3가지',
+          music:
+            '1. 🎼 곡 탄생 배경과 작사/작곡 의도 심층 해설\n' +
+            '2. 🙏 핵심 가사 구절별 깊은 묵상 및 메시지 풀이\n' +
+            '3. 🎹 연주·찬양 인도 팁 (분위기, 템포, 흐름 포인트)\n' +
+            '4. 🎶 이어서 듣거나 부르기 좋은 연관 추천곡 3곡 (추천 이유 포함)',
+          sermon:
+            '1. 🏛️ 본문의 역사적·성경적 배경 심층 해설\n' +
+            '2. 🔎 본문 핵심 키워드/원어 의미 풀이\n' +
+            '3. 💬 개인 묵상 및 소그룹 나눔용 적용 질문 3가지\n' +
+            '4. 📖 함께 비교해 읽으면 좋은 연관 성경구절 3곳과 해설',
+          general:
+            '1. 🧭 주제에 대한 심화 배경지식과 맥락 분석\n' +
+            '2. ⚖️ 핵심 장단점 및 반드시 알아야 할 주의사항\n' +
+            '3. ✅ 바로 실천할 수 있는 단계별 체크리스트\n' +
+            '4. ❓ 시청자가 가장 궁금해할 심화 Q&A 3가지'
+        };
+        return '주제: ' + subject + '\n' +
+          uploaderInfo +
+          (descSnippet ? ('[영상 더보기 참고]\n' + descSnippet.slice(0, 2800) + '\n') : '') +
+          '\n--- 2차 심층 확장 리포트 작성 지침 (인사말·마크다운 ** 금지, 한국어, 항목 기호로 깊이 있게) ---\n' +
+          (deepGuideMap[genre] || deepGuideMap.general);
+      }
+
+      if (genre === 'recipe') {
+        return (customUserQuery
+            ? ('사용자가 관련정보 검색창에서 요청한 요리/레시피: "' + customUserQuery + '" (시청 중인 영상: "' + rawTitle + '")\n')
+            : ('다음 요리/레시피 유튜브 영상의 핵심 재료와 레시피를 상세히 정리해줘.\n영상 제목: "' + rawTitle + '"\n')) +
+          uploaderInfo +
+          (descSnippet ? ('[영상 원본 더보기 설명글 참고]\n' + descSnippet + '\n') : '') +
+          '\n--- 요리/레시피 심층 정리 지침 (인사말·마크다운 ** 금지, 한국어, 바로 따라 할 수 있게 구체적으로) ---\n' +
+          '1. 🥘 요리 한눈에 보기 (특징 · 기준 인분 · 예상 조리시간 · 난이도)\n' +
+          '2. 🛒 필수 재료 & 정확한 계량표 (주재료/부재료 구분, 밥숟가락·컵·g/ml 단위 병기)\n' +
+          '3. 🥣 양념장 황금비율 (정확한 비율과 섞는 팁)\n' +
+          '4. 👩‍🍳 단계별 조리 순서 (재료 손질 → 불 세기 → 조리 시간 → 완성 타이밍까지 번호순 상세)\n' +
+          '5. 💡 실패 없는 셰프 꿀팁 & 맛을 살리는 비법';
+      }
 
       if (customUserQuery) {
         return '사용자가 현재 유튜브 영상을 시청하면서 관련정보 검색창에 입력한 검색어/질문: "' + customUserQuery + '"\n' +
           '현재 시청 중인 영상 제목: "' + rawTitle + '"\n' +
           uploaderInfo +
           (descSnippet ? ('[현재 영상의 유튜브 더보기 설명글 참고]\n' + descSnippet.slice(0, 3500) + '\n') : '') +
-          '\n--- 작성 지침 ---\n' +
-          '1. 사용자의 검색어("' + customUserQuery + '")가 현재 영상과 관련된 질문(예: 가사, 레시피, 코드, 설교 요약, 등장인물, 제품 정보 등)이라면 영상 맥락에 맞춰 정확하고 깊이 있게 답변해줘.\n' +
-          '2. 독립적인 주제나 일반 검색어라면 해당 주제에 대해 핵심 요약, 세부 항목(재료/조리법/가사/음반/원리/방법/배경지식 등), 실용적인 팁까지 빠짐없이 상세하게 한국어로 정리해줘.\n' +
-          '3. 인사말이나 마크다운 ** 기호 없이 깔끔한 항목 기호(•, 1., 2.)로 읽기 편하게 작성해줘.';
+          '\n--- 심층 답변 지침 (인사말·마크다운 ** 금지, 한국어, 깔끔한 항목 기호 사용) ---\n' +
+          '1. 질문이 현재 영상과 관련 있다면 영상 맥락에 맞춰 깊이 있고 정확하게 정리해줘.\n' +
+          '2. 독립된 검색어라면 핵심 요약, 세부 구성(가사/원리/배경/방법/추천 등), 실용적인 팁까지 깊이 있게 작성해줘.';
       }
 
-      return '다음 유튜브 영상에 대해 시청자에게 가장 유용한 상세 관련정보를 한국어로 정리해줘.\n' +
+      if (genre === 'music') {
+        return '다음 음악/찬양 유튜브 영상에 대해 깊이 있는 관련정보를 한국어로 정리해줘.\n' +
+          '영상 제목: "' + rawTitle + '" (핵심 키워드: "' + cleanedQuery + '")\n' +
+          uploaderInfo +
+          (descSnippet ? ('[영상 원본 더보기 설명글 참고]\n' + descSnippet + '\n') : '') +
+          lrcHint +
+          '\n--- 음악/찬양 심층 지침 (인사말·마크다운 ** 금지) ---\n' +
+          '1. 🎵 곡 & 아티스트 소개 (발매·수록앨범·특징)\n' +
+          '2. 📖 곡 배경 및 가사 핵심 메시지 해설\n' +
+          '3. 🎤 생략 없는 전체 가사 (외국어 곡은 자연스러운 한국어 해석 포함)\n' +
+          '4. 🎶 함께 들으면 좋은 연관 곡 2~3곡';
+      }
+
+      if (genre === 'sermon') {
+        return '다음 설교/성경 말씀 유튜브 영상의 핵심을 깊이 있게 정리해줘.\n' +
+          '영상 제목: "' + rawTitle + '"\n' +
+          uploaderInfo +
+          (descSnippet ? ('[영상 원본 더보기 설명글 참고]\n' + descSnippet + '\n') : '') +
+          '\n--- 설교/말씀 심층 지침 (인사말·마크다운 ** 금지) ---\n' +
+          '1. 📖 핵심 본문 성경구절 및 중심 주제\n' +
+          '2. 📝 핵심 대지별 요약 (흐름이 한눈에 보이게 1, 2, 3...)\n' +
+          '3. 🙏 삶에 적용하는 묵상 포인트\n' +
+          '4. 📌 함께 읽으면 좋은 연관 성경구절';
+      }
+
+      return '다음 유튜브 영상에 대해 시청자에게 가장 유용하고 깊이 있는 관련정보를 한국어로 정리해줘.\n' +
         '영상 제목: "' + rawTitle + '" (핵심 키워드: "' + cleanedQuery + '")\n' +
         uploaderInfo +
         (descSnippet ? ('[영상 원본 더보기 설명글 참고]\n' + descSnippet + '\n') : '') +
-        lrcHint +
-        '\n--- 작성 지침 (인사말이나 마크다운 ** 기호 없이 핵심 정보만 풍부하게 작성) ---\n' +
-        '1. [음악 / 노래 / 찬양 / CCM / 팝송인 경우]: 곡 & 아티스트 소개, 수록 앨범/발매 정보, 곡 배경 해설, 그리고 생략 없는 전체 가사(외국어 곡은 한국어 해석 포함).\n' +
-        '2. [요리 / 레시피 / 음식 영상인 경우]: 요리 특징, 필수 재료 & 정확한 양념 계량, 단계별 조리 순서, 실패 없는 요리 꿀팁.\n' +
-        '3. [설교 / 강의 / 정보 / 일반 영상인 경우]: 핵심 내용 요약, 주요 포인트 정리, 관련 배경지식 및 해설.';
+        '\n--- 심층 정리 지침 (인사말·마크다운 ** 금지) ---\n' +
+        '1. 📌 핵심 3줄 요약\n' +
+        '2. 🔍 주요 내용 및 핵심 포인트 상세 정리\n' +
+        '3. 💡 실전 활용 팁 및 알아두면 좋은 배경지식';
     }
 
-    async function fetchRichInfoFromGeminiApi(rawTitle, ytMeta, apiKey, projectIdOverride, isTestMode = false, lrclibLyrics = '', customUserQuery = '', signal = null) {
+    async function fetchRichInfoFromGeminiApi(rawTitle, ytMeta, apiKey, projectIdOverride, isTestMode = false, lrclibLyrics = '', customUserQuery = '', signal = null, isDeepMode = false) {
       const cleanedQuery = cleanLyricsSearchQuery(rawTitle);
       const promptText = isTestMode
         ? '애국가 1절 첫 한 줄만 답해줘.'
-        : buildSmartRichInfoPrompt(rawTitle, cleanedQuery, ytMeta, lrclibLyrics, customUserQuery);
+        : buildSmartRichInfoPrompt(rawTitle, cleanedQuery, ytMeta, lrclibLyrics, customUserQuery, isDeepMode);
       return await runFastGeminiPrompt(promptText, apiKey, projectIdOverride, {
-        maxOutputTokens: isTestMode ? 128 : 2400,
+        maxOutputTokens: isTestMode ? 128 : (isDeepMode ? 3200 : 3400),
         temperature: 0.25,
-        timeoutMs: isTestMode ? 8000 : 10000,
+        timeoutMs: isTestMode ? 8000 : 12000,
         signal: signal
       });
     }
@@ -7679,10 +7931,17 @@
       return null;
     }
 
-    function buildRelatedInfoSections(rawTitle, ytMeta, lrcObj, geminiText = '', customUserQuery = '', aiStatusNote = '') {
+    function buildRelatedInfoSections(rawTitle, ytMeta, lrcObj, geminiText = '', customUserQuery = '', aiStatusNote = '', deepText = '') {
       const headerText = buildCompactBasicHeader(rawTitle, ytMeta, lrcObj);
       const bodyBlocks = [];
       const feedItem = currentFeedItems.find(it => it && it.id === currentVideoId);
+      const descSample = (ytMeta && ytMeta.description) || (feedItem && feedItem._sd) || '';
+      const genre = detectContentGenre(rawTitle, descSample, customUserQuery);
+      const aiTitleLabel = genre === 'recipe'
+        ? '🍳 Gemini AI 재료 · 레시피 심층 정리'
+        : (genre === 'music'
+          ? '🎵 Gemini AI 곡 해설 · 가사 심층 정리'
+          : (genre === 'sermon' ? '📖 Gemini AI 말씀 · 설교 핵심 정리' : '🤖 Gemini AI 관련정보 심층 분석'));
 
       if (customUserQuery) {
         if (geminiText && geminiText.trim()) {
@@ -7698,6 +7957,10 @@
       const rawDesc = (ytMeta && ytMeta.description && ytMeta.description.trim())
         ? stripTrailingEllipsis(ytMeta.description)
         : ((feedItem && feedItem._sd && feedItem._sd.trim()) ? stripTrailingEllipsis(feedItem._sd) : '');
+
+      if (!customUserQuery && geminiText && geminiText.trim() && genre === 'recipe') {
+        bodyBlocks.push(aiTitleLabel + '\n' + normalizeCompactInfoText(geminiText));
+      }
 
       if (rawDesc) {
         bodyBlocks.push('📋 관련내용 더보기\n' + rawDesc);
@@ -7717,20 +7980,36 @@
         if (lrcObj && lrcObj.lyrics) {
           bodyBlocks.push('🎤 음원 가사\n' + normalizeCompactInfoText(lrcObj.lyrics));
         }
-        if (geminiText && geminiText.trim()) {
-          bodyBlocks.push('🤖 Gemini AI 관련정보 상세 분석\n' + normalizeCompactInfoText(geminiText));
+        if (geminiText && geminiText.trim() && genre !== 'recipe') {
+          bodyBlocks.push(aiTitleLabel + '\n' + normalizeCompactInfoText(geminiText));
         }
+      }
+
+      if (deepText && deepText.trim()) {
+        bodyBlocks.push('🔬 [2차 심층 확장 리포트]\n' + normalizeCompactInfoText(deepText));
       }
 
       return {
         headerText: headerText,
-        fullBodyText: bodyBlocks.filter(Boolean).join('\n\n')
+        fullBodyText: bodyBlocks.filter(Boolean).join('\n\n'),
+        meta: {
+          vid: currentVideoId,
+          rawTitle: rawTitle,
+          customUserQuery: customUserQuery || '',
+          ytMeta: ytMeta || null,
+          lrcObj: lrcObj || null,
+          geminiText: geminiText || '',
+          deepText: deepText || '',
+          genre: genre,
+          hasDeep: !!(deepText && deepText.trim())
+        }
       };
     }
 
-    function renderRelatedInfoToDOM(infoObj, resetScroll = true) {
+    function renderRelatedInfoToDOM(infoObj, resetScroll = true, cacheKey = '') {
       const bodyEl = document.getElementById('lyBody');
       if (!bodyEl || !infoObj) return;
+      const prevScroll = bodyEl.scrollTop;
       bodyEl.innerHTML = '';
 
       const headDiv = document.createElement('div');
@@ -7768,16 +8047,69 @@
         moreBtn.textContent = '▼ 더보기 (+' + remainCount.toLocaleString() + '자 전체 펼쳐보기)';
         moreBtn.onclick = (e) => {
           e.stopPropagation();
-          const prevScroll = bodyEl.scrollTop;
+          const curScr = bodyEl.scrollTop;
           contentDiv.textContent = fullTxt;
           moreBtn.remove();
-          bodyEl.scrollTop = prevScroll;
+          bodyEl.scrollTop = curScr;
         };
         bodyEl.appendChild(moreBtn);
       }
 
-      if (resetScroll) {
-        bodyEl.scrollTop = 0;
+      if (infoObj.meta && !infoObj.meta.hasDeep && getEffectiveGeminiApiKey() && cacheKey) {
+        const deepBtn = document.createElement('button');
+        deepBtn.type = 'button';
+        deepBtn.className = 'ly-deep-analyze-btn';
+        deepBtn.textContent = getDeepAnalyzeBtnLabel(infoObj.meta.genre);
+        deepBtn.onclick = (e) => {
+          e.stopPropagation();
+          runDeepGeminiAnalysis(cacheKey, deepBtn);
+        };
+        bodyEl.appendChild(deepBtn);
+      }
+
+      bodyEl.scrollTop = resetScroll ? 0 : prevScroll;
+    }
+
+    async function runDeepGeminiAnalysis(cacheKey, btnEl) {
+      if (!cacheKey || !lyricsMemoryCache.has(cacheKey)) return;
+      const curObj = lyricsMemoryCache.get(cacheKey);
+      if (!curObj || !curObj.meta || curObj.meta.hasDeep) return;
+      const apiKey = getEffectiveGeminiApiKey();
+      if (!apiKey) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = '🔬 심층 확장 분석 중...';
+      }
+      const m = curObj.meta;
+      const mySeq = lyricsFetchSeq;
+      const res = await fetchRichInfoFromGeminiApi(
+        m.rawTitle,
+        m.ytMeta,
+        apiKey,
+        getEffectiveGeminiProjectId(),
+        false,
+        m.lrcObj && m.lrcObj.lyrics ? m.lrcObj.lyrics : '',
+        m.customUserQuery || '',
+        null,
+        true
+      );
+      if (mySeq !== lyricsFetchSeq) return;
+      if (res && res.text) {
+        const updated = buildRelatedInfoSections(
+          m.rawTitle,
+          m.ytMeta,
+          m.lrcObj,
+          m.geminiText,
+          m.customUserQuery,
+          '',
+          res.text
+        );
+        setMapWithCap(lyricsMemoryCache, cacheKey, updated, 40);
+        renderRelatedInfoToDOM(updated, false, cacheKey);
+      } else if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.textContent = '✕ 심층 분석 지연 (다시 터치하여 재시도)';
       }
     }
 
@@ -7821,7 +8153,7 @@
 
       if (!forceRefresh && lyricsMemoryCache.has(cacheKey)) {
         abortPendingLyricsAi();
-        renderRelatedInfoToDOM(lyricsMemoryCache.get(cacheKey), true);
+        renderRelatedInfoToDOM(lyricsMemoryCache.get(cacheKey), true, cacheKey);
         return;
       }
 
@@ -7845,15 +8177,9 @@
         const immediateInfoObj = buildRelatedInfoSections(rawTitle, ytMeta, lrcObj, '', '', '');
         setMapWithCap(lyricsMemoryCache, cacheKey, immediateInfoObj, 40);
         if (btnEl) btnEl.textContent = '✦ 관련정보';
-        renderRelatedInfoToDOM(immediateInfoObj, true);
+        renderRelatedInfoToDOM(immediateInfoObj, true, cacheKey);
 
-        const hasDesc = !!(ytMeta && ytMeta.description && ytMeta.description.trim().length >= 40);
-        const hasLrc = !!(lrcObj && lrcObj.lyrics && lrcObj.lyrics.length >= 40);
-        if ((hasDesc || hasLrc) && !forceRefresh) {
-          if (activeLyricsAiAbort === aiAbort) activeLyricsAiAbort = null;
-          return;
-        }
-
+        // API 키가 있으면 40자 스킵 없이 장르 맞춤(요리 재료·레시피 / 찬양 / 설교 / 일반) 심층 AI 분석 자동 병행
         if (!getEffectiveGeminiApiKey() && fbReady && db && (Date.now() - lastAuthKeyCheckAt > 60000)) {
           lastAuthKeyCheckAt = Date.now();
           try { await loadAuthConfigFromCloud(); } catch (e) {}
@@ -7861,7 +8187,8 @@
         if (mySeq !== lyricsFetchSeq) return;
         const apiKey = getEffectiveGeminiApiKey();
         if (apiKey) {
-          if (btnEl) btnEl.textContent = '✦ AI 분석중...';
+          const isRecipe = detectContentGenre(rawTitle, ytMeta && ytMeta.description, '') === 'recipe';
+          if (btnEl) btnEl.textContent = isRecipe ? '🍳 레시피 분석...' : '✦ AI 심층분석...';
           const gemRes = await fetchRichInfoFromGeminiApi(
             rawTitle,
             ytMeta,
@@ -7870,7 +8197,8 @@
             false,
             lrcObj && lrcObj.lyrics ? lrcObj.lyrics : '',
             '',
-            aiAbort.signal
+            aiAbort.signal,
+            false
           );
           if (activeLyricsAiAbort === aiAbort) activeLyricsAiAbort = null;
           if (mySeq !== lyricsFetchSeq) return;
@@ -7878,7 +8206,7 @@
           if (gemRes && gemRes.text) {
             const enrichedObj = buildRelatedInfoSections(rawTitle, ytMeta, lrcObj, gemRes.text, '', '');
             setMapWithCap(lyricsMemoryCache, cacheKey, enrichedObj, 40);
-            renderRelatedInfoToDOM(enrichedObj, true);
+            renderRelatedInfoToDOM(enrichedObj, false, cacheKey);
           }
         } else if (activeLyricsAiAbort === aiAbort) {
           activeLyricsAiAbort = null;
@@ -7886,9 +8214,11 @@
         return;
       }
 
-      if (btnEl) btnEl.textContent = '✦ AI 검색중...';
+      const isCustomRecipe = detectContentGenre(rawTitle, '', activeCustomQ) === 'recipe';
+      if (btnEl) btnEl.textContent = isCustomRecipe ? '🍳 레시피 검색...' : '✦ AI 검색중...';
       if (bodyEl) {
-        bodyEl.innerHTML = '<div class="ly-status-msg">🤖 "' + activeCustomQ.replace(/</g, '&lt;') + '"<br>AI가 영상 맥락과 관련정보를 심층 검색하고 있습니다...</div>';
+        bodyEl.innerHTML = '<div class="ly-status-msg">' + (isCustomRecipe ? '🍳 ' : '🤖 ') + '"' + activeCustomQ.replace(/</g, '&lt;') + '"<br>' +
+          (isCustomRecipe ? 'AI가 필수 재료 계량표와 단계별 레시피를 정리하고 있습니다...' : 'AI가 영상 맥락과 관련정보를 심층 검색하고 있습니다...') + '</div>';
       }
 
       if (!getEffectiveGeminiApiKey() && fbReady && db && (Date.now() - lastAuthKeyCheckAt > 60000)) {
@@ -7908,29 +8238,28 @@
         [ytMeta, lrcObj] = await Promise.all([fetchYoutubeVideoDetails(vid), fetchLyricsFallbackInWindow(activeCustomQ)]);
         if (activeLyricsAiAbort === aiAbort) activeLyricsAiAbort = null;
         if (mySeq !== lyricsFetchSeq) return;
-        aiStatusNote = '설정(⚙) > 로그인 탭 > [제미나이 관련정보 API 키]에 Google Gemini API 키(AQ.... 또는 AIza...)를 입력하고 [저장]해 주세요.';
+        aiStatusNote = '설정(⚙) > 관리 탭 > [제미나이 관련정보 API 키]에 Google Gemini API 키(AQ.... 또는 AIza...)를 입력하고 [저장]해 주세요.';
       } else {
-        // 메타가 미캐시 상태여도 최대 450ms만 대기 후 제미나이를 즉시 병렬 발사하여 응답 지연 제거
         const metaPromise = ytMeta ? Promise.resolve(ytMeta) : fetchYoutubeVideoDetails(vid);
         if (!ytMeta) {
           ytMeta = await Promise.race([metaPromise, new Promise(r => setTimeout(() => r(null), 450))]);
         }
         if (mySeq !== lyricsFetchSeq) return;
-        const gemRes = await fetchRichInfoFromGeminiApi(rawTitle, ytMeta, apiKey, projectId, false, '', activeCustomQ, aiAbort.signal);
+        const gemRes = await fetchRichInfoFromGeminiApi(rawTitle, ytMeta, apiKey, projectId, false, '', activeCustomQ, aiAbort.signal, false);
         if (activeLyricsAiAbort === aiAbort) activeLyricsAiAbort = null;
         if (mySeq !== lyricsFetchSeq) return;
         if (!ytMeta) ytMeta = videoMetaMemoryCache.get(vid) || null;
         if (gemRes && gemRes.text) {
           geminiText = gemRes.text;
         } else {
-          aiStatusNote = 'AI 응답을 가져오지 못했습니다 (' + ((gemRes && gemRes.error) || '네트워크 지연') + '). 설정 > 로그인 탭에서 API 키를 [테스트]해 주세요.';
+          aiStatusNote = 'AI 응답을 가져오지 못했습니다 (' + ((gemRes && gemRes.error) || '네트워크 지연') + '). 설정 > 관리 탭에서 API 키를 [테스트]해 주세요.';
         }
       }
 
       if (btnEl) btnEl.textContent = '✦ 관련정보';
       const finalInfoObj = buildRelatedInfoSections(rawTitle, ytMeta, lrcObj, geminiText, activeCustomQ, aiStatusNote);
       setMapWithCap(lyricsMemoryCache, cacheKey, finalInfoObj, 40);
-      renderRelatedInfoToDOM(finalInfoObj, true);
+      renderRelatedInfoToDOM(finalInfoObj, true, cacheKey);
     }
 
     function resetLyricsDrawerInlineStyles() {
@@ -8365,105 +8694,90 @@
 
     function hasMoreFeedAvailable() {
       if (!currentUser || currentFeedItems.length === 0 || currentFeedItems.length >= MAX_TAB_ITEMS) return false;
-      if (currentFeedIsCache) {
-        if (currentFeedItems.length < Math.min(dbFeedPool.length, MAX_TAB_ITEMS)) return true;
-        if (activeTabKeyword && !(activeSearchSession && activeSearchSession.query === activeTabKeyword && activeSearchSession.exhausted)) return true;
-        return false;
-      }
-      return !!(activeSearchSession && !activeSearchSession.exhausted && activeSearchSession.nextpage);
+      if (currentFeedIsCache && currentFeedItems.length < Math.min(dbFeedPool.length, MAX_TAB_ITEMS)) return true;
+      const q = String((activeSearchSession && activeSearchSession.query) || activeTabKeyword || '').trim();
+      if (!q) return false;
+      if (activeSearchSession && activeSearchSession.query === q && activeSearchSession.exhausted) return false;
+      return true;
     }
 
     function updateScrollSentinelUI() {
       const el = document.getElementById('feedScrollSentinel');
       if (!el) return;
       const cur = currentFeedItems.length;
+      el.innerHTML = '';
+      if (cur === 0) return;
+
       if (isLoadingMore) {
-        el.textContent = '추가 불러오는 중... (' + cur + ' / ' + MAX_TAB_ITEMS + ')';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'load-more-50-btn';
+        btn.disabled = true;
+        btn.textContent = '⏳ 다음 50개 검색 중... (' + cur + ' / ' + MAX_TAB_ITEMS + ')';
+        el.appendChild(btn);
         return;
       }
       if (hasMoreFeedAvailable()) {
-        el.textContent = '▼ 스크롤 · 드래그하여 50개 더 보기 (' + cur + ' / ' + MAX_TAB_ITEMS + ')';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'load-more-50-btn';
+        btn.textContent = '🔎 다음 50개 검색하기 (' + cur + ' / ' + MAX_TAB_ITEMS + ')';
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          loadMoreChunk50();
+        };
+        el.appendChild(btn);
       } else if (cur >= MAX_TAB_ITEMS) {
         el.textContent = '✓ 최대 ' + MAX_TAB_ITEMS + '개 모두 불러옴';
       } else {
-        el.textContent = '';
+        el.textContent = '✓ 모든 검색 결과 표시 완료 (' + cur + '개)';
       }
     }
 
-    function checkAndTriggerLoadMore() {
-      if (isSearching || isLoadingMore || !hasMoreFeedAvailable()) return;
-      const docH = document.documentElement.scrollHeight || document.body.scrollHeight || 0;
-      if ((window.innerHeight + window.scrollY) >= (docH - 380)) {
-        loadMoreChunk50();
-      }
-    }
-
+    // 스크롤/바닥드래그 자동 추가검색 완전 제거 (수동 버튼 터치 시에만 50개 추가 검색)
     function initFeedScrollObserver() {
+      if (feedScrollObserver) {
+        try { feedScrollObserver.disconnect(); } catch (e) {}
+        feedScrollObserver = null;
+      }
       const sentinel = document.getElementById('feedScrollSentinel');
-      if (sentinel) {
-        sentinel.onclick = () => { if (hasMoreFeedAvailable()) loadMoreChunk50(); };
-        if (typeof IntersectionObserver !== 'undefined') {
-          if (feedScrollObserver) feedScrollObserver.disconnect();
-          feedScrollObserver = new IntersectionObserver((entries) => {
-            if (entries.some(e => e.isIntersecting)) {
-              loadMoreChunk50();
-            }
-          }, { rootMargin: '320px' });
-          feedScrollObserver.observe(sentinel);
-        }
-      }
-      if (!feedMoreListenersBound) {
-        feedMoreListenersBound = true;
-        let scrollCheckTimer = null;
-        window.addEventListener('scroll', () => {
-          if (scrollCheckTimer) return;
-          scrollCheckTimer = setTimeout(() => {
-            scrollCheckTimer = null;
-            checkAndTriggerLoadMore();
-          }, 160);
-        }, { passive: true });
-
-        // 바닥에서 위로 추가 드래그 시에도 즉시 50개 추가 로드 트리거
-        let btmDragStartY = 0;
-        let btmDragActive = false;
-        document.addEventListener('touchstart', (e) => {
-          if (e.touches.length !== 1 || !hasMoreFeedAvailable()) { btmDragActive = false; return; }
-          const docH = document.documentElement.scrollHeight || document.body.scrollHeight || 0;
-          if ((window.innerHeight + window.scrollY) >= (docH - 120)) {
-            btmDragStartY = e.touches[0].clientY;
-            btmDragActive = true;
-          } else {
-            btmDragActive = false;
-          }
-        }, { passive: true });
-        document.addEventListener('touchmove', (e) => {
-          if (!btmDragActive || e.touches.length !== 1) return;
-          if ((btmDragStartY - e.touches[0].clientY) >= 28) {
-            btmDragActive = false;
-            loadMoreChunk50();
-          }
-        }, { passive: true });
-        document.addEventListener('touchend', () => { btmDragActive = false; }, { passive: true });
-      }
+      if (sentinel) sentinel.onclick = null;
+      feedMoreListenersBound = true;
     }
 
-    async function fetchNextSearchPageSafe(server, query, nextPage) {
-      const nextPath = withKoreanSearchParams('/nextpage/search?nextpage=' + encodeURIComponent(nextPage) + '&q=' + encodeURIComponent(query) + '&filter=videos');
-      for (let attempt = 0; attempt < 2; attempt++) {
+    async function fetchNextSearchPageSafe(server, query, nextPage, filterType = 'videos') {
+      if (!nextPage) return null;
+      const basePath = '/nextpage/search?nextpage=' + encodeURIComponent(nextPage) + '&q=' + encodeURIComponent(query) + '&filter=' + encodeURIComponent(filterType || 'videos');
+      const krPath = withKoreanSearchParams(basePath);
+      const tryList = [];
+      if (server) tryList.push(server);
+      SEARCH_SERVERS.forEach(s => { if (!tryList.includes(s)) tryList.push(s); });
+
+      const timedGet = async (url, withKoHeader) => {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 5500);
         try {
-          const nextRes = await fetch(server + nextPath, {
-            headers: { 'Accept-Language': 'ko-KR,ko;q=0.95' },
-            signal: ctrl.signal
-          });
-          if (!nextRes.ok) throw new Error('HTTP ' + nextRes.status);
-          return await nextRes.json();
+          const init = withKoHeader ? { headers: { 'Accept-Language': 'ko-KR,ko;q=0.95' }, signal: ctrl.signal } : { signal: ctrl.signal };
+          const res = await fetch(url, init);
+          if (!res.ok) return null;
+          return await res.json();
         } catch (e) {
-          if (attempt === 1) return null;
-          await new Promise(r => setTimeout(r, 300));
+          return null;
         } finally {
           clearTimeout(timer);
+        }
+      };
+
+      for (let i = 0; i < tryList.length; i++) {
+        const srv = tryList[i];
+        let d = await timedGet(srv + krPath, true);
+        if (!d || !Array.isArray(d.items)) {
+          d = await timedGet(srv + basePath, false);
+        }
+        if (d && Array.isArray(d.items)) {
+          const sIdx = SEARCH_SERVERS.indexOf(srv);
+          if (sIdx >= 0) activeServerIndex = sIdx;
+          return { data: d, server: srv };
         }
       }
       return null;
@@ -8488,6 +8802,26 @@
       closeFilterPanel();
       closeTabHistoryDrawer();
       if (isInlinePlaying) stopInlinePlayer(true);
+
+      // 검색 버튼이 X(미연동) 상태이면 먼저 클라우드 연동 시도 후 금지어/설정 동기화
+      if (!fbVerified) {
+        setWorkingState(true);
+        statusMsg.innerText = '🔄 클라우드 연동 시도 중...';
+        const ok = await verifyFirebaseConnection();
+        if (ok) {
+          await loadAuthConfigFromCloud();
+        }
+        statusMsg.innerText = '';
+        setWorkingState(false);
+      }
+
+      // 19금 DB 제한 검색어 검사 (검색창 입력 차단)
+      if (isBlockedSearchQuery(q)) {
+        if (qEl) qEl.value = '';
+        showTempBgStatus('🚫 제한된 검색어는 검색할 수 없습니다.', 3200);
+        return;
+      }
+
       isSearching = true;
       isLoadingMore = false;
       setWorkingState(true);
@@ -8508,24 +8842,27 @@
         let { data, server } = await smartFetch('/search?q=' + encodeURIComponent(q) + '&filter=videos');
         appendChunkItems(data.items, CHUNK_SIZE, seenIds, false, false);
 
-        let nextPage = data.nextpage;
+        let nextPage = data.nextpage || null;
         let pageGuard = 0;
-        while (nextPage && currentFeedItems.length < CHUNK_SIZE && pageGuard < 14) {
+        while (nextPage && currentFeedItems.length < CHUNK_SIZE && pageGuard < 16) {
           pageGuard++;
-          const nextData = await fetchNextSearchPageSafe(server, q, nextPage);
-          if (!nextData || !nextData.items || nextData.items.length === 0) {
+          const nextRes = await fetchNextSearchPageSafe(server, q, nextPage, 'videos');
+          if (!nextRes || !nextRes.data || !Array.isArray(nextRes.data.items) || nextRes.data.items.length === 0) {
             nextPage = null;
             break;
           }
-          appendChunkItems(nextData.items, CHUNK_SIZE, seenIds, false, true);
-          nextPage = nextData.nextpage;
+          server = nextRes.server;
+          appendChunkItems(nextRes.data.items, CHUNK_SIZE, seenIds, false, true);
+          nextPage = nextRes.data.nextpage || null;
         }
 
         activeSearchSession = {
           query: q,
           server: server,
+          filterType: 'videos',
           nextpage: nextPage || null,
-          exhausted: !nextPage || currentFeedItems.length >= MAX_TAB_ITEMS
+          fallbackStage: nextPage ? 0 : 1,
+          exhausted: currentFeedItems.length >= MAX_TAB_ITEMS
         };
 
         renderSortedFeed();
@@ -8533,6 +8870,7 @@
 
         if (currentSearchCollected.length > 0) {
           const docId = getSearchTabDocId(q);
+          dbFeedPool = stripThumbField(currentSearchCollected);
           await saveSearchTab(q, currentSearchCollected);
           saveLastViewedFeed(docId, q);
         }
@@ -8554,7 +8892,7 @@
 
       const targetTotal = Math.min(currentFeedItems.length + CHUNK_SIZE, MAX_TAB_ITEMS);
 
-      // 1) 저장된 DB 풀에 아직 안 보여준 항목이 있으면 먼저 50개까지 즉시 노출
+      // 1) 저장된 DB 풀에 아직 화면에 표시되지 않은 항목이 있으면 즉시 50개 노출
       if (currentFeedIsCache && currentFeedItems.length < Math.min(dbFeedPool.length, MAX_TAB_ITEMS)) {
         isLoadingMore = true;
         updateScrollSentinelUI();
@@ -8566,102 +8904,100 @@
         return;
       }
 
-      // 2) DB 풀을 다 보여줬지만 300개 미만인 경우 → 현재 키워드로 라이브 확장 검색 자동 이어받기
-      if (currentFeedIsCache) {
-        const q = String(activeTabKeyword || '').trim();
-        if (!q || (activeSearchSession && activeSearchSession.query === q && activeSearchSession.exhausted)) {
-          updateScrollSentinelUI();
-          return;
-        }
-        isLoadingMore = true;
-        setWorkingState(true);
+      const q = String((activeSearchSession && activeSearchSession.query) || activeTabKeyword || '').trim();
+      if (!q) {
         updateScrollSentinelUI();
-        try {
-          const seenIds = new Set(currentFeedItems.map(it => it.id));
-          const newlyCollected = [];
-          let server = '';
-          let nextPage = null;
-          if (activeSearchSession && activeSearchSession.query === q && activeSearchSession.nextpage) {
-            server = activeSearchSession.server;
-            nextPage = activeSearchSession.nextpage;
-          } else {
-            const first = await smartFetch('/search?q=' + encodeURIComponent(q) + '&filter=videos');
-            server = first.server;
-            nextPage = first.data.nextpage || null;
-            const beforeLen = currentFeedItems.length;
-            appendChunkItems(first.data.items, targetTotal, seenIds, false, true);
-            for (let i = beforeLen; i < currentFeedItems.length; i++) newlyCollected.push(currentFeedItems[i]);
-          }
-          let pageGuard = 0;
-          while (nextPage && currentFeedItems.length < targetTotal && pageGuard < 14) {
-            pageGuard++;
-            const nextData = await fetchNextSearchPageSafe(server, q, nextPage);
-            if (!nextData || !nextData.items || nextData.items.length === 0) {
-              nextPage = null;
-              break;
-            }
-            const beforeLen = currentFeedItems.length;
-            appendChunkItems(nextData.items, targetTotal, seenIds, false, true);
-            for (let i = beforeLen; i < currentFeedItems.length; i++) newlyCollected.push(currentFeedItems[i]);
-            nextPage = nextData.nextpage;
-          }
-          activeSearchSession = {
-            query: q,
-            server: server,
-            nextpage: nextPage || null,
-            exhausted: !nextPage || currentFeedItems.length >= MAX_TAB_ITEMS
-          };
-          currentFeedIsCache = true;
-          if (newlyCollected.length > 0) {
-            const cleanAdded = stripThumbField(newlyCollected);
-            dbFeedPool = mergeAndCapItems(dbFeedPool, cleanAdded);
-            renderSortedFeed(true);
-            await saveSearchTab(q, dbFeedPool);
-          }
-        } catch (err) {
-          console.warn('[DB 확장 로드 실패]', err);
-        } finally {
-          isLoadingMore = false;
-          setWorkingState(false);
-          updateScrollSentinelUI();
-        }
         return;
       }
-
-      // 3) 라이브 검색 결과에서 50개씩 추가 로드 (최대 300개)
-      if (!activeSearchSession || activeSearchSession.exhausted || !activeSearchSession.nextpage) {
+      if (activeSearchSession && activeSearchSession.query === q && activeSearchSession.exhausted) {
         updateScrollSentinelUI();
         return;
       }
 
+      const wasCacheMode = currentFeedIsCache;
       isLoadingMore = true;
       setWorkingState(true);
       updateScrollSentinelUI();
 
       try {
         const seenIds = new Set(currentFeedItems.map(it => it.id));
-        let nextPage = activeSearchSession.nextpage;
-        const { server, query } = activeSearchSession;
-        let pageGuard = 0;
+        const startLen = currentFeedItems.length;
 
-        while (nextPage && currentFeedItems.length < targetTotal && pageGuard < 14) {
-          pageGuard++;
-          const nextData = await fetchNextSearchPageSafe(server, query, nextPage);
-          if (!nextData || !nextData.items || nextData.items.length === 0) {
-            nextPage = null;
-            break;
+        if (!activeSearchSession || activeSearchSession.query !== q) {
+          activeSearchSession = {
+            query: q,
+            server: '',
+            filterType: 'videos',
+            nextpage: null,
+            fallbackStage: 0,
+            exhausted: false
+          };
+        }
+
+        const collectPages = async (srv, nextP, fType, maxGuards) => {
+          let curSrv = srv;
+          let curNext = nextP;
+          let guard = 0;
+          while (curNext && currentFeedItems.length < targetTotal && guard < maxGuards) {
+            guard++;
+            const nextRes = await fetchNextSearchPageSafe(curSrv, q, curNext, fType);
+            if (!nextRes || !nextRes.data || !Array.isArray(nextRes.data.items) || nextRes.data.items.length === 0) {
+              curNext = null;
+              break;
+            }
+            curSrv = nextRes.server;
+            appendChunkItems(nextRes.data.items, targetTotal, seenIds, false, true);
+            curNext = nextRes.data.nextpage || null;
           }
-          appendChunkItems(nextData.items, targetTotal, seenIds, false, true);
-          nextPage = nextData.nextpage;
+          return { server: curSrv, nextpage: curNext };
+        };
+
+        // 2-A) 현재 세션의 nextpage가 살아있으면 이어서 수집
+        if (activeSearchSession.nextpage) {
+          const r = await collectPages(
+            activeSearchSession.server,
+            activeSearchSession.nextpage,
+            activeSearchSession.filterType || 'videos',
+            20
+          );
+          activeSearchSession.server = r.server;
+          activeSearchSession.nextpage = r.nextpage;
         }
 
-        activeSearchSession.nextpage = nextPage || null;
-        activeSearchSession.exhausted = !nextPage || currentFeedItems.length >= MAX_TAB_ITEMS;
-        renderSortedFeed(true);
-
-        if (currentSearchCollected.length > 0) {
-          await saveSearchTab(query, currentSearchCollected);
+        // 2-B) DB 탭 재진입(stage 0) 또는 videos nextpage 소진 시 filter=videos 새 세션 / filter=all 폴백 탐색
+        while (currentFeedItems.length < targetTotal && activeSearchSession.fallbackStage < 2) {
+          const fType = activeSearchSession.fallbackStage === 0 ? 'videos' : 'all';
+          activeSearchSession.fallbackStage += 1;
+          try {
+            const first = await smartFetch('/search?q=' + encodeURIComponent(q) + '&filter=' + fType);
+            appendChunkItems(first.data.items, targetTotal, seenIds, false, true);
+            const r = await collectPages(first.server, first.data.nextpage || null, fType, 22);
+            activeSearchSession.server = r.server;
+            activeSearchSession.filterType = fType;
+            activeSearchSession.nextpage = r.nextpage;
+            if (r.nextpage) break;
+          } catch (e) {
+            // 다음 폴백 단계로 진행
+          }
         }
+
+        const addedCount = currentFeedItems.length - startLen;
+        currentFeedIsCache = wasCacheMode;
+
+        if (addedCount > 0) {
+          const newlyAdded = currentFeedItems.slice(startLen);
+          const cleanAdded = stripThumbField(newlyAdded);
+          dbFeedPool = mergeAndCapItems(dbFeedPool, cleanAdded);
+          currentSearchCollected = mergeAndCapItems(currentSearchCollected, cleanAdded);
+          renderSortedFeed(true);
+          await saveSearchTab(q, dbFeedPool);
+        }
+
+        if (currentFeedItems.length >= MAX_TAB_ITEMS || (!activeSearchSession.nextpage && activeSearchSession.fallbackStage >= 2)) {
+          activeSearchSession.exhausted = true;
+        }
+      } catch (err) {
+        console.warn('[추가 50개 검색 실패]', err);
       } finally {
         isLoadingMore = false;
         setWorkingState(false);
@@ -10115,6 +10451,14 @@
           try { localStorage.setItem(BLUR_CFG_LOCAL_KEY, JSON.stringify(securityBlurConfig)); } catch (e) {}
           evaluateSecurityBlurNow();
         }
+
+        const bw0 = d.items.find(it => it && it.id === '__blocked_words__');
+        if (bw0 && !hasPendingAuthSync()) {
+          const bwList = Array.isArray(bw0.words)
+            ? bw0.words
+            : (typeof bw0.packed === 'string' ? _unpackBlockedWords(bw0.packed) : []);
+          setBlockedSearchWordsState(bwList, true);
+        }
       }
 
       if (hasPendingAuthSync() || (localUpdatedAt > 0 && localUpdatedAt > cloudUpdatedAt)) {
@@ -10283,6 +10627,7 @@
           { id: '__admin__', code: enc },
           ...((effKey || effPid) ? [{ id: '__gemini_key__', key: effKey ? _packGemKey(effKey) : '', pid: effPid || '' }] : []),
           { id: '__blur_cfg__', cfg: normalizeBlurConfig(securityBlurConfig) },
+          { id: '__blocked_words__', words: blockedSearchWords },
           ...authData.users.map(u => ({
             id: u.id,
             name: u.name,
@@ -10326,76 +10671,14 @@
       return isAdminUser() || settingsAdminUnlocked;
     }
 
-    let settingsAuthChecking = false;
-
     function requestOpenSettings(tabName = 'theme') {
+      if (!currentUser) return;
       closeTabHistoryDrawer();
       closeFilterPanel();
       autoDockPlayerIfOpen();
       pendingSettingsTab = tabName || 'color';
-      // 로그인 완료 상태에서는 2차 코드 입력창 없이 자동 통과
-      if (currentUser) {
-        if (isAdminUser()) settingsAdminUnlocked = true;
-        openManageModal(pendingSettingsTab);
-        return;
-      }
-      const ov = document.getElementById('settings-auth-overlay');
-      const inp = document.getElementById('settingsAuthCodeInput');
-      if (inp) inp.value = '';
-      if (ov) ov.style.display = 'flex';
-      if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 60);
-    }
-
-    function closeSettingsAuthModal() {
-      const ov = document.getElementById('settings-auth-overlay');
-      if (ov) ov.style.display = 'none';
-      settingsAuthChecking = false;
-    }
-
-    function onSettingsAuthCodeTyping() {
-      const inp = document.getElementById('settingsAuthCodeInput');
-      if (!inp || settingsAuthChecking) return;
-      if (inp.value.trim().length === 4) {
-        submitSettingsAuthCode();
-      }
-    }
-
-    async function submitSettingsAuthCode() {
-      if (settingsAuthChecking) return;
-      const inp = document.getElementById('settingsAuthCodeInput');
-      const c = inp ? inp.value.trim() : '';
-      if (c.length < 4) return;
-
-      settingsAuthChecking = true;
-      try {
-        let matchedAdmin = _v4(c, authData.adminCode);
-        let matchedUser = !matchedAdmin && currentUser && !isAdminUser() && _v4(c, currentUser.code);
-        if (!matchedAdmin && !matchedUser) {
-          await loadAuthConfigFromCloud();
-          matchedAdmin = _v4(c, authData.adminCode);
-          matchedUser = !matchedAdmin && currentUser && !isAdminUser() && _v4(c, currentUser.code);
-        }
-        if (matchedAdmin) {
-          settingsAdminUnlocked = true;
-          if (inp) inp.blur();
-          closeSettingsAuthModal();
-          openManageModal(pendingSettingsTab);
-          return;
-        }
-        if (matchedUser) {
-          settingsAdminUnlocked = false;
-          if (inp) inp.blur();
-          closeSettingsAuthModal();
-          openManageModal(pendingSettingsTab);
-          return;
-        }
-        if (inp) {
-          inp.value = '';
-          inp.focus({ preventScroll: true });
-        }
-      } finally {
-        settingsAuthChecking = false;
-      }
+      settingsAdminUnlocked = isAdminUser();
+      openManageModal(pendingSettingsTab);
     }
 
     let authNameComposing = false;
@@ -10680,7 +10963,6 @@
       closePlayerModal();
       closeManageModal();
       closeFaithModal();
-      closeSettingsAuthModal();
       settingsAdminUnlocked = false;
       resetAdminTabGateLock();
       currentUser = null;
@@ -11826,7 +12108,10 @@
       if (gemInp) gemInp.value = canAdmin ? (sharedGeminiApiKey || localGeminiApiKey || '') : '';
       if (pidInp) pidInp.value = canAdmin ? (sharedGeminiProjectId || localGeminiProjectId || '') : '';
 
-      if (canAdmin) renderSecurityBlurConfigUI();
+      if (canAdmin) {
+        renderSecurityBlurConfigUI();
+        renderBlockedWordsUI();
+      }
       updateDbDiagUI();
     }
 
@@ -12090,7 +12375,7 @@
         if (!el || !el.closest) return false;
         return !!el.closest(
           '#floating-player-modal, #slide-bookmark, #manage-modal-overlay, #faith-modal-overlay, ' +
-          '#settings-auth-overlay, #auth-gate-overlay, #battery-blackout-overlay, ' +
+          '#auth-gate-overlay, #battery-blackout-overlay, ' +
           '#tabHistoryDrawer, #filterSlidePanel, #savedTabsList, #tabletPrayerDock, input, textarea, select'
         );
       }
@@ -12194,6 +12479,7 @@
       initFeedScrollObserver();
       updateSearchBtnState();
       initSavedBlurConfig();
+      initSavedBlockedWords();
       initFirebaseAlways();
       initSavedGeminiApiKey();
       await loadAuthConfigFromCloud();
@@ -13014,7 +13300,7 @@
         if (!el || !el.closest) return false;
         return !!el.closest(
           '#floating-player-modal, #slide-bookmark, ' +
-          '#manage-modal-overlay, #faith-modal-overlay, #settings-auth-overlay, #auth-gate-overlay, ' +
+          '#manage-modal-overlay, #faith-modal-overlay, #auth-gate-overlay, ' +
           '#battery-blackout-overlay, #tabHistoryDrawer, #filterSlidePanel, #savedTabsList, #tabletPrayerDock, input, textarea'
         );
       }
