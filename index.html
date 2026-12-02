@@ -9112,12 +9112,9 @@
 
     async function startSearch() {
       const qEl = document.getElementById('query');
-      if (qEl) qEl.blur();
-      if (document.activeElement && typeof document.activeElement.blur === 'function') {
-        document.activeElement.blur();
-      }
       const q = qEl ? qEl.value.trim() : '';
       if (!q) {
+        if (qEl) qEl.blur();
         if (!fbVerified) {
           const ok = await verifyFirebaseConnection();
           if (!ok && lastDbErrorMsg) statusMsg.innerText = 'DB: ' + lastDbErrorMsg;
@@ -9126,28 +9123,28 @@
       }
       if (isSearching || !currentUser) return;
 
-      closeFilterPanel();
-      closeTabHistoryDrawer();
-      if (isInlinePlaying) stopInlinePlayer(true);
+      // 19금 DB 제한 검색어 검사: 기존 검색 피드·검색창·재생 상태 일절 변경 없이 완전 무반응
+      if (isBlockedSearchQuery(q)) return;
 
-      // 검색 버튼이 X(미연동) 상태이면 먼저 클라우드 연동 시도 후 금지어/설정 동기화
+      // 검색 버튼이 X(미연동) 상태이면 먼저 클라우드 연동 시도 후 최신 금지어 동기화
       if (!fbVerified) {
         setWorkingState(true);
-        statusMsg.innerText = '🔄 클라우드 연동 시도 중...';
         const ok = await verifyFirebaseConnection();
         if (ok) {
           await loadAuthConfigFromCloud();
         }
-        statusMsg.innerText = '';
         setWorkingState(false);
+        if (isBlockedSearchQuery(q)) return;
       }
 
-      // 19금 DB 제한 검색어 검사 (검색창 입력 차단)
-      if (isBlockedSearchQuery(q)) {
-        if (qEl) qEl.value = '';
-        showTempBgStatus('🚫 제한된 검색어는 검색할 수 없습니다.', 3200);
-        return;
+      if (qEl) qEl.blur();
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
       }
+
+      closeFilterPanel();
+      closeTabHistoryDrawer();
+      if (isInlinePlaying) stopInlinePlayer(true);
 
       isSearching = true;
       isLoadingMore = false;
@@ -10247,9 +10244,11 @@
         const frame = document.createElement('iframe');
         frame.id = 'inlineYtPlayerFrame';
         frame.className = 'inline-yt-frame';
-        frame.src = 'https://www.youtube-nocookie.com/embed/' + item.id + '?autoplay=1&controls=1&fs=1&enablejsapi=1&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&disablekb=1' + originParam;
-        frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.src = 'https://www.youtube.com/embed/' + item.id + '?autoplay=1&controls=1&fs=1&enablejsapi=1&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&hl=ko' + originParam;
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
         frame.allowFullscreen = true;
+        frame.setAttribute('webkitallowfullscreen', '');
         frame.addEventListener('load', () => {
           try {
             frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 2 }), '*');
@@ -10564,12 +10563,12 @@
       apply16by9Scale(modal.offsetWidth || lastPlayerWidth || getDefaultFullPlayerMetrics().fitWidth);
       clearYtAutoplayTimers();
 
-      // 연속 영상 클릭 시 유튜브 iframe 내부에 광고 세션(Ad Pod)이 누적되는 것을 막기 위해 매번 쿠키 격리된 클린 youtube-nocookie 세션으로 마운트
+      // 아이폰·아이패드·갤럭시패드·샤오신패드 전체화면 PiP 호환을 위해 표준 www.youtube.com/embed + 풀스펙 allow 적용
       const resumeAt = Math.max(0, Math.floor(Number(startSec || 0)));
       const originParam = (location.protocol === 'http:' || location.protocol === 'https:') ? ('&origin=' + encodeURIComponent(location.origin) + '&widget_referrer=' + encodeURIComponent(location.origin)) : '';
       const startParam = resumeAt > 0 ? ('&start=' + resumeAt) : '';
       const hqParam = isTabletMode ? '&vq=hd1080' : '';
-      ytHolder.innerHTML = '<iframe id="ytPlayerFrame" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1&controls=1&fs=1&enablejsapi=1&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&hl=ko' + hqParam + startParam + originParam + '" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+      ytHolder.innerHTML = '<iframe id="ytPlayerFrame" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/' + videoId + '?autoplay=1&controls=1&fs=1&enablejsapi=1&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&hl=ko' + hqParam + startParam + originParam + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen webkitallowfullscreen></iframe>';
 
       const frame = document.getElementById('ytPlayerFrame');
       if (frame) {
@@ -10588,6 +10587,33 @@
         });
       }
     }
+
+    // 전체화면(확대보기) 진입 시 .scale-stage transform/overflow 임시 해제 → OS PiP & 네이티브 컨트롤 간섭 제거
+    (function bindPlayerFullscreenPipAssist() {
+      let fsTransformSuspended = false;
+      const syncFsStage = () => {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement || null;
+        const inPlayerFs = !!(fsEl && (fsEl.id === 'ytPlayerFrame' || (modal && modal.contains(fsEl))));
+        if (inPlayerFs) {
+          fsTransformSuspended = true;
+          if (scaleStage) {
+            scaleStage.style.transform = 'none';
+            scaleStage.style.width = '100%';
+            scaleStage.style.height = '100%';
+          }
+          if (modalWindow) modalWindow.style.overflow = 'visible';
+        } else if (fsTransformSuspended) {
+          fsTransformSuspended = false;
+          if (modalWindow) modalWindow.style.overflow = '';
+          if (currentVideoId && !isDockedToBookmark && !isInlinePlaying && modal && modal.style.display !== 'none') {
+            apply16by9Scale(lastPlayerWidth || modal.offsetWidth || getDefaultFullPlayerMetrics().fitWidth);
+            if (lyricsPanelOpen && typeof syncLyricsDrawerLayout === 'function') syncLyricsDrawerLayout(false);
+          }
+        }
+      };
+      document.addEventListener('fullscreenchange', syncFsStage);
+      document.addEventListener('webkitfullscreenchange', syncFsStage);
+    })();
 
         function getDefaultFullPlayerMetrics() {
       if (isTabletMode) {
@@ -12849,6 +12875,7 @@
       currentVideoId = '';
       currentVideoTitle = '';
       ytHolder.innerHTML = '';
+      if (modalWindow) modalWindow.style.overflow = '';
       document.body.classList.remove('player-open');
       modal.classList.remove('docked-hidden', 'interacting');
       modal.style.display = 'none';
