@@ -2670,6 +2670,18 @@
       opacity: 0.85;
       padding: 2px 2px;
     }
+    .faith-gem-status:empty { display: none; }
+    .fc-verses-pager {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 5px;
+      margin-top: 2px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .fc-verses-pager.show { display: flex; }
+    body.light-skin .fc-verses-pager { border-top-color: rgba(0, 0, 0, 0.12); }
     .faith-gem-list {
       display: flex;
       flex-direction: column;
@@ -3462,11 +3474,6 @@
       opacity: 1 !important;
       box-shadow: 0 0 0 1.5px #f472b6;
     }
-    .bookmark-tab.pip-ready { opacity: 0.96; }
-    .bookmark-tab.pip-active {
-      opacity: 1 !important;
-      box-shadow: 0 0 0 1.5px #4ade80;
-    }
     #player-lyrics-drawer {
       display: none;
       flex-direction: column;
@@ -3722,7 +3729,6 @@
       z-index: 5;
       padding: 2px 10px 2.5px 12px;
     }
-    .tab-group-right.overlap-tabs .bookmark-tab.tab-close .ear-l { display: none; }
     .tab-group-right.overlap-tabs .bookmark-tab.lyrics-active {
       z-index: 7;
       opacity: 1 !important;
@@ -4355,11 +4361,8 @@
     <div class="modal-bottom-tabs">
       <div class="bottom-drag-spacer" id="bottomDragSpacer"></div>
       <div class="tab-group-right overlap-tabs">
-        <div class="bookmark-tab" id="pipLaunchTab" onclick="launchNativePip()" title="무광고 OS 네이티브 PiP">
-          <svg class="tab-close-ear ear-l" viewBox="0 0 8 8" aria-hidden="true"><path d="M 0,0 L 8,0 L 8,8 Q 8,0 0,0 Z"/></svg>
-          <span>PiP</span>
-        </div>
         <div class="bookmark-tab" id="lyricsToggleTab" onclick="toggleLyricsPanel()" title="관련정보 보기/닫기">
+          <svg class="tab-close-ear ear-l" viewBox="0 0 8 8" aria-hidden="true"><path d="M 0,0 L 8,0 L 8,8 Q 8,0 0,0 Z"/></svg>
           <span>관련정보</span>
         </div>
         <div class="bookmark-tab tab-close" onclick="closePlayerModal()" title="닫기">
@@ -4414,7 +4417,6 @@
 
   <!-- 3-3. 브라우저 백그라운드 오디오 재생 유지용 네이티브 오디오 요소 -->
   <audio id="bgAudioPlayer" playsinline preload="auto" style="display:none;"></audio>
-  <video id="nativePipVideo" playsinline webkit-playsinline preload="metadata" style="position:fixed;left:-9999px;top:-9999px;width:2px;height:2px;opacity:0.001;pointer-events:none;"></video>
 
   <!-- 5. 설정 모달 -->
   <div id="manage-modal-overlay" onclick="if(event.target===this){closeManageModal()}">
@@ -4755,12 +4757,17 @@
         </div>
 
         <div class="faith-sec-card">
-          <span class="fc-lbl" id="faithVerseCountLbl">📖 슬라이드 문구 추가 (0/20 · 입력한 순수 문구만 슬라이드)</span>
+          <span class="fc-lbl" id="faithVerseCountLbl">📖 슬라이드 문구 추가 (0/20 · 최대 300자)</span>
           <div class="fc-input-row">
-            <input type="text" id="faithVerseInput" class="fc-input" maxlength="160" placeholder="성경 구절 직접 입력 (최대 20개까지 각자 저장)" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault(); addFaithCustomVerse();}">
+            <input type="text" id="faithVerseInput" class="fc-input" maxlength="300" placeholder="성경 구절 직접 입력 (최대 300자 · 20개까지 저장)" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault(); addFaithCustomVerse();}">
             <button type="button" class="fc-act-btn" onclick="addFaithCustomVerse()">추가</button>
           </div>
           <div class="fc-verses-list" id="faithVersesList"></div>
+          <div class="fc-verses-pager" id="faithVersesPager">
+            <button type="button" class="faith-gem-page-btn" id="faithVersesPrevBtn" onclick="changeFaithVersesPage(-1)">◀ 이전</button>
+            <span class="faith-gem-page-info" id="faithVersesPageInfo">1 / 1페이지</span>
+            <button type="button" class="faith-gem-page-btn next-btn" id="faithVersesNextBtn" onclick="changeFaithVersesPage(1)">다음 ▶</button>
+          </div>
         </div>
 
         <!-- 하부: 슬라이드 말씀 글자색 256색 초소형 색상표 -->
@@ -6175,6 +6182,9 @@
     ];
 
     const MAX_FAITH_VERSES = 20;
+    const MAX_FAITH_VERSE_LEN = 300;
+    const FAITH_VERSES_PER_PAGE = 5;
+    let faithVersesPage = 0;
 
     function makeFaithSkin(cfg) {
       return {
@@ -6919,7 +6929,7 @@
         if (!s || s.length < 8) continue;
         if (!/[가-힣]/.test(s)) continue;
         if (/^(아래|다음은|요청하신|관련된|참고|이상입니다)/.test(s)) continue;
-        s = s.slice(0, 160);
+        s = s.slice(0, MAX_FAITH_VERSE_LEN);
         if (!seen.has(s)) {
           seen.add(s);
           out.push(s);
@@ -6950,7 +6960,8 @@
 
       listEl.innerHTML = '';
       if (statusEl) {
-        statusEl.textContent = '"' + bibleSearchState.query + '" 관련 말씀 ' + items.length + '구절 (원하는 구절의 [+ 넣기] 터치)';
+        statusEl.textContent = '';
+        statusEl.style.display = 'none';
       }
 
       const frag = document.createDocumentFragment();
@@ -7032,6 +7043,7 @@
         if (pagerEl) pagerEl.classList.remove('show');
       }
       if (statusEl) {
+        statusEl.style.display = 'block';
         statusEl.textContent = pageMode === 'next'
           ? '✦ "' + q + '" 다음 10구절(' + nextPageNum + '페이지)을 찾는 중...'
           : '✦ "' + q + '" 관련 성경 말씀 10구절을 찾는 중...';
@@ -7055,7 +7067,7 @@
         ? '\n이미 출력한 구절(절대 중복 금지): ' + bibleSearchState.seenRefs.slice(-40).join(', ')
         : '';
 
-      const prompt = '개역개정 성경에서 "' + q + '" 관련 구절 10개를 각 줄 "책 장:절 · 본문" 형식(140자 이내, 번호/마크다운/인사말 금지)으로만 10줄 출력:' + excludeStr;
+      const prompt = '개역개정 성경에서 "' + q + '" 관련 구절 10개를 각 줄 "책 장:절 · 본문" 형식(280자 이내, 번호/마크다운/인사말 금지)으로만 10줄 출력:' + excludeStr;
 
       let res = await runBibleGeminiQueryOnce(prompt, apiKey, projectId);
 
@@ -7098,7 +7110,7 @@
     }
 
     function insertBibleVerseItemToSlide(verseText, btnEl) {
-      const val = String(verseText || '').trim().slice(0, 160);
+      const val = String(verseText || '').trim().slice(0, MAX_FAITH_VERSE_LEN);
       if (!val) return;
       if (!Array.isArray(faithConfig.verses)) faithConfig.verses = [];
 
@@ -7112,6 +7124,7 @@
       }
       faithConfig.verses.unshift(val);
       faithConfig.verses = faithConfig.verses.slice(0, MAX_FAITH_VERSES);
+      faithVersesPage = 0;
       const entry = getSkinEntryById(currentSkinId);
       const isFaithTheme = !!(entry && entry.isFaith);
       if (faithConfig.showMode === 'off' || (faithConfig.showMode === 'faith' && !isFaithTheme)) {
@@ -7149,7 +7162,7 @@
 
     function addFaithCustomVerse() {
       const inp = document.getElementById('faithVerseInput');
-      const val = String(inp ? inp.value : '').trim().slice(0, 160);
+      const val = String(inp ? inp.value : '').trim().slice(0, MAX_FAITH_VERSE_LEN);
       if (!val) return;
       if (!Array.isArray(faithConfig.verses)) faithConfig.verses = [];
       if (faithConfig.verses.includes(val)) {
@@ -7162,6 +7175,7 @@
       }
       faithConfig.verses.unshift(val);
       faithConfig.verses = faithConfig.verses.slice(0, MAX_FAITH_VERSES);
+      faithVersesPage = 0;
       if (typeof faithConfig.showMode === 'string' && faithConfig.showMode === 'off') {
         faithConfig.showMode = 'all';
       }
@@ -7174,11 +7188,22 @@
       renderFaithConfigUI();
     }
 
-    function removeFaithCustomVerse(idx) {
+    function removeFaithCustomVerse(actualIdx) {
       if (!Array.isArray(faithConfig.verses)) return;
-      faithConfig.verses.splice(idx, 1);
+      faithConfig.verses.splice(actualIdx, 1);
+      const totalPages = Math.max(1, Math.ceil(faithConfig.verses.length / FAITH_VERSES_PER_PAGE));
+      if (faithVersesPage >= totalPages) faithVersesPage = totalPages - 1;
       applyFaithVerseBarToDOM();
       persistFaithConfig(true);
+      renderFaithConfigUI();
+    }
+
+    function changeFaithVersesPage(delta) {
+      const verses = Array.isArray(faithConfig.verses) ? faithConfig.verses : [];
+      const totalPages = Math.max(1, Math.ceil(verses.length / FAITH_VERSES_PER_PAGE));
+      const nextPage = Math.max(0, Math.min(totalPages - 1, faithVersesPage + delta));
+      if (nextPage === faithVersesPage) return;
+      faithVersesPage = nextPage;
       renderFaithConfigUI();
     }
 
@@ -7195,33 +7220,59 @@
       renderFaithColor256Grid();
 
       const verses = Array.isArray(faithConfig.verses) ? faithConfig.verses : [];
+      const totalPages = Math.max(1, Math.ceil(verses.length / FAITH_VERSES_PER_PAGE));
+      if (faithVersesPage < 0) faithVersesPage = 0;
+      if (faithVersesPage >= totalPages) faithVersesPage = totalPages - 1;
+
       const cntLbl = document.getElementById('faithVerseCountLbl');
       if (cntLbl) {
-        cntLbl.textContent = '📖 슬라이드 문구 추가 (' + verses.length + '/' + MAX_FAITH_VERSES + ' · 입력한 순수 문구만 슬라이드)';
+        cntLbl.textContent = '📖 슬라이드 문구 추가 (' + verses.length + '/' + MAX_FAITH_VERSES + ' · 최대 ' + MAX_FAITH_VERSE_LEN + '자)';
       }
 
       const listEl = document.getElementById('faithVersesList');
+      const pagerEl = document.getElementById('faithVersesPager');
+      const prevBtn = document.getElementById('faithVersesPrevBtn');
+      const nextBtn = document.getElementById('faithVersesNextBtn');
+      const pageInfoEl = document.getElementById('faithVersesPageInfo');
+
       if (listEl) {
         listEl.innerHTML = '';
         if (verses.length === 0) {
-          listEl.innerHTML = '<div style="font-size:10px;opacity:0.65;padding:2px 4px;">저장된 슬라이드 문구가 없습니다 (최대 ' + MAX_FAITH_VERSES + '개까지 직접 입력해 저장할 수 있습니다)</div>';
+          listEl.innerHTML = '<div style="font-size:10px;opacity:0.65;padding:2px 4px;">저장된 슬라이드 문구가 없습니다 (최대 ' + MAX_FAITH_VERSES + '개 · 각 ' + MAX_FAITH_VERSE_LEN + '자까지 입력 가능)</div>';
         } else {
-          verses.forEach((v, idx) => {
+          const startIdx = faithVersesPage * FAITH_VERSES_PER_PAGE;
+          const pageItems = verses.slice(startIdx, startIdx + FAITH_VERSES_PER_PAGE);
+          pageItems.forEach((v, idx) => {
+            const actualIdx = startIdx + idx;
             const row = document.createElement('div');
             row.className = 'fc-verse-item';
             const txt = document.createElement('span');
             txt.className = 'fc-verse-txt';
-            txt.textContent = (idx + 1) + '. ' + v;
+            txt.textContent = (actualIdx + 1) + '. ' + v;
             txt.title = v;
             const del = document.createElement('button');
             del.type = 'button';
             del.className = 'fc-verse-del';
             del.textContent = '✕';
-            del.onclick = () => removeFaithCustomVerse(idx);
+            del.onclick = () => removeFaithCustomVerse(actualIdx);
             row.appendChild(txt);
             row.appendChild(del);
             listEl.appendChild(row);
           });
+        }
+      }
+
+      if (pagerEl) {
+        const showPager = verses.length > FAITH_VERSES_PER_PAGE;
+        pagerEl.classList.toggle('show', showPager);
+        if (showPager) {
+          const startNum = faithVersesPage * FAITH_VERSES_PER_PAGE + 1;
+          const endNum = Math.min(verses.length, startNum + FAITH_VERSES_PER_PAGE - 1);
+          if (prevBtn) prevBtn.disabled = (faithVersesPage <= 0);
+          if (nextBtn) nextBtn.disabled = (faithVersesPage >= totalPages - 1);
+          if (pageInfoEl) {
+            pageInfoEl.textContent = (faithVersesPage + 1) + ' / ' + totalPages + '페이지 (' + startNum + '~' + endNum + ')';
+          }
         }
       }
     }
@@ -10152,11 +10203,7 @@
     let iosAudioUnlocked = false;
     let lastKnownPlaySec = 0;
     let prefetchedAudioCandidates = [];
-    let prefetchedVideoCandidates = [];
     let prefetchedVideoId = '';
-    let isNativePipActive = false;
-    let nativePipCandidateIdx = 0;
-    let nativePipPendingLaunch = false;
     let prefetchPromise = null;
     let activeCandidateIdx = 0;
     let pendingBgSeekSec = 0;
@@ -10169,221 +10216,6 @@
       }
     }
 
-
-    function isAppleWebKitDevice() {
-      const ua = navigator.userAgent || '';
-      return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    }
-
-    function parseVideoUrlsFromGenericData(data, baseOrigin, videoId) {
-      const out = [];
-      const add = (u) => { if (u && typeof u === 'string' && !out.includes(u)) out.push(u); };
-      if (!data || typeof data !== 'object') return out;
-      const isApple = isAppleWebKitDevice();
-      if (isApple && typeof data.hls === 'string') add(data.hls);
-      if (Array.isArray(data.videoStreams)) {
-        const muxedMp4 = data.videoStreams
-          .filter(s => s && s.url && !s.videoOnly && /mp4/i.test(s.mimeType || ''))
-          .sort((a, b) => (parseInt(b.quality, 10) || 0) - (parseInt(a.quality, 10) || 0));
-        muxedMp4.forEach(s => add(s.url));
-        const muxedAny = data.videoStreams
-          .filter(s => s && s.url && !s.videoOnly && !/mp4/i.test(s.mimeType || ''))
-          .sort((a, b) => (parseInt(b.quality, 10) || 0) - (parseInt(a.quality, 10) || 0));
-        muxedAny.forEach(s => add(s.url));
-      }
-      if (Array.isArray(data.formatStreams) && baseOrigin) {
-        const mp4Fmts = data.formatStreams
-          .filter(f => /video\/mp4/i.test(f.type || ''))
-          .sort((a, b) => (parseInt(b.resolution || b.qualityLabel, 10) || 0) - (parseInt(a.resolution || a.qualityLabel, 10) || 0));
-        mp4Fmts.forEach(f => {
-          if (f.itag) add(baseOrigin + '/latest_version?id=' + videoId + '&itag=' + f.itag + '&local=true');
-          else if (f.url) add(f.url);
-        });
-      }
-      if (!isApple && typeof data.hls === 'string') add(data.hls);
-      return out;
-    }
-
-    function updateNativePipBtnUI() {
-      const tab = document.getElementById('pipLaunchTab');
-      if (!tab) return;
-      const ready = (prefetchedVideoId === currentVideoId && prefetchedVideoCandidates.length > 0);
-      tab.classList.toggle('pip-ready', ready && !isNativePipActive);
-      tab.classList.toggle('pip-active', isNativePipActive);
-    }
-
-    function prearmNativePipVideo(videoId, videoUrls) {
-      if (!videoId || !Array.isArray(videoUrls) || videoUrls.length === 0) return;
-      if (isNativePipActive) return;
-      const pipVid = document.getElementById('nativePipVideo');
-      if (!pipVid) return;
-      nativePipCandidateIdx = 0;
-      try {
-        pipVid.preload = 'metadata';
-        if (pipVid.src !== videoUrls[0]) {
-          pipVid.src = videoUrls[0];
-          pipVid.load();
-        }
-      } catch (e) {}
-      updateNativePipBtnUI();
-    }
-
-    function stopNativePipClean() {
-      nativePipPendingLaunch = false;
-      const pipVid = document.getElementById('nativePipVideo');
-      try {
-        if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
-      } catch (e) {}
-      if (pipVid) {
-        try {
-          if (pipVid.webkitPresentationMode === 'picture-in-picture' && pipVid.webkitSetPresentationMode) {
-            pipVid.webkitSetPresentationMode('inline');
-          }
-        } catch (e) {}
-        try {
-          pipVid.pause();
-          pipVid.removeAttribute('src');
-          pipVid.load();
-        } catch (e) {}
-      }
-      isNativePipActive = false;
-      updateNativePipBtnUI();
-    }
-
-    function enterOsPipOnVideo(pipVid) {
-      if (!pipVid) return false;
-      // 1) 아이폰/아이패드 WebKit 네이티브 PiP 우선
-      if (typeof pipVid.webkitSupportsPresentationMode === 'function' && typeof pipVid.webkitSetPresentationMode === 'function') {
-        try {
-          if (pipVid.webkitSupportsPresentationMode('picture-in-picture')) {
-            pipVid.webkitSetPresentationMode('picture-in-picture');
-            return true;
-          }
-        } catch (e) {}
-      }
-      // 2) 갤럭시패드 · 샤오신패드 12.7 · Chrome 표준 OS PiP
-      if (typeof pipVid.requestPictureInPicture === 'function') {
-        try {
-          const pr = pipVid.requestPictureInPicture();
-          if (pr && typeof pr.catch === 'function') {
-            pr.catch(() => {
-              if (typeof pipVid.webkitEnterFullscreen === 'function') {
-                try { pipVid.webkitEnterFullscreen(); } catch (e2) {}
-              }
-            });
-          }
-          return true;
-        } catch (e) {}
-      }
-      // 3) 아이폰 Safari 폴백: 네이티브 AVPlayer 전체화면 (좌측 상단 [✕] [◰ PiP] 100% 노출)
-      if (typeof pipVid.webkitEnterFullscreen === 'function') {
-        try {
-          pipVid.webkitEnterFullscreen();
-          return true;
-        } catch (e) {}
-      }
-      return false;
-    }
-
-    function launchNativePip() {
-      if (!currentVideoId) return;
-      const pipVid = document.getElementById('nativePipVideo');
-      if (!pipVid) return;
-
-      if (isNativePipActive || document.pictureInPictureElement === pipVid || pipVid.webkitPresentationMode === 'picture-in-picture') {
-        stopNativePipClean();
-        sendYtCommand('playVideo');
-        return;
-      }
-
-      if (prefetchedVideoId !== currentVideoId || prefetchedVideoCandidates.length === 0) {
-        showTempBgStatus('📺 PiP 무광고 스트림 준비 중... 잠시 후 [PiP]를 한 번 더 터치하세요.', 3200);
-        if (!prefetchPromise) prefetchPromise = prefetchBgAudio(currentVideoId);
-        return;
-      }
-
-      sendYtCommand('pauseVideo');
-      if (isBgAudioPlaying) bgAudio.pause();
-
-      if (!pipVid.src || !prefetchedVideoCandidates.includes(pipVid.src)) {
-        nativePipCandidateIdx = 0;
-        pipVid.src = prefetchedVideoCandidates[0];
-      }
-      pipVid.muted = false;
-      if (lastKnownPlaySec > 1 && isFinite(pipVid.duration) && lastKnownPlaySec < pipVid.duration) {
-        try { pipVid.currentTime = Math.floor(lastKnownPlaySec); } catch (e) {}
-      }
-
-      const playP = pipVid.play();
-      if (pipVid.readyState >= 1) {
-        isNativePipActive = true;
-        updateNativePipBtnUI();
-        enterOsPipOnVideo(pipVid);
-      } else {
-        nativePipPendingLaunch = true;
-        if (playP && typeof playP.then === 'function') {
-          playP.then(() => {
-            if (!nativePipPendingLaunch) return;
-            nativePipPendingLaunch = false;
-            if (lastKnownPlaySec > 1 && isFinite(pipVid.duration) && lastKnownPlaySec < pipVid.duration) {
-              try { pipVid.currentTime = Math.floor(lastKnownPlaySec); } catch (e) {}
-            }
-            isNativePipActive = true;
-            updateNativePipBtnUI();
-            enterOsPipOnVideo(pipVid);
-          }).catch(() => {
-            nativePipPendingLaunch = false;
-            showTempBgStatus('📺 [PiP]를 한 번 더 터치하면 바로 실행됩니다.', 2600);
-          });
-        }
-      }
-    }
-
-    (function bindNativePipVideoEvents() {
-      const pipVid = document.getElementById('nativePipVideo');
-      if (!pipVid) return;
-      pipVid.addEventListener('enterpictureinpicture', () => {
-        isNativePipActive = true;
-        updateNativePipBtnUI();
-      });
-      pipVid.addEventListener('leavepictureinpicture', () => {
-        lastKnownPlaySec = pipVid.currentTime || lastKnownPlaySec;
-        pipVid.pause();
-        isNativePipActive = false;
-        updateNativePipBtnUI();
-      });
-      pipVid.addEventListener('webkitpresentationmodechanged', () => {
-        const m = pipVid.webkitPresentationMode;
-        if (m === 'picture-in-picture' || m === 'fullscreen') {
-          isNativePipActive = true;
-        } else {
-          lastKnownPlaySec = pipVid.currentTime || lastKnownPlaySec;
-          pipVid.pause();
-          isNativePipActive = false;
-        }
-        updateNativePipBtnUI();
-      });
-      pipVid.addEventListener('webkitendfullscreen', () => {
-        if (pipVid.webkitPresentationMode !== 'picture-in-picture') {
-          lastKnownPlaySec = pipVid.currentTime || lastKnownPlaySec;
-          pipVid.pause();
-          isNativePipActive = false;
-          updateNativePipBtnUI();
-        }
-      });
-      pipVid.addEventListener('timeupdate', () => {
-        if (isNativePipActive && pipVid.currentTime > 0) lastKnownPlaySec = pipVid.currentTime;
-      });
-      pipVid.addEventListener('error', () => {
-        if (!currentVideoId || !prefetchedVideoCandidates.length) return;
-        if (nativePipCandidateIdx + 1 < prefetchedVideoCandidates.length) {
-          nativePipCandidateIdx += 1;
-          pipVid.src = prefetchedVideoCandidates[nativePipCandidateIdx];
-          pipVid.load();
-          if (isNativePipActive || nativePipPendingLaunch) pipVid.play().catch(() => {});
-        }
-      });
-    })();
 
     function parseAudioUrlsFromGenericData(data, baseOrigin, videoId) {
       const out = [];
@@ -10517,12 +10349,12 @@
 
       const thumbWrap = cardEl.querySelector('.thumb-wrapper');
       if (thumbWrap) {
-        const originParam = (location.protocol === 'http:' || location.protocol === 'https:') ? ('&origin=' + encodeURIComponent(location.origin)) : '';
+        const originParam = (location.protocol === 'http:' || location.protocol === 'https:') ? ('&origin=' + encodeURIComponent(location.origin) + '&widget_referrer=' + encodeURIComponent(location.origin)) : '';
         const frame = document.createElement('iframe');
         frame.id = 'inlineYtPlayerFrame';
         frame.className = 'inline-yt-frame';
         frame.referrerPolicy = 'strict-origin-when-cross-origin';
-        frame.src = 'https://www.youtube-nocookie.com/embed/' + item.id + '?autoplay=1&controls=1&fs=1&enablejsapi=1&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&hl=ko' + originParam;
+        frame.src = 'https://www.youtube.com/embed/' + item.id + '?autoplay=1&controls=1&fs=1&enablejsapi=1&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&hl=ko' + originParam;
         frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
         frame.allowFullscreen = true;
         frame.setAttribute('webkitallowfullscreen', '');
@@ -10706,57 +10538,39 @@
       const myAbort = new AbortController();
       activePrefetchAbort = myAbort;
       prefetchedAudioCandidates = [];
-      prefetchedVideoCandidates = [];
       prefetchedVideoId = '';
       activeCandidateIdx = 0;
       updateBgModeUI();
-      updateNativePipBtnUI();
 
-      let candidates = [];
-      let videoCandidates = [];
-
-      if (candidates.length === 0) {
-        const tasks = [
-          ...STREAM_PIPED_SERVERS.map(server => async (sig) => {
-            const data = await fetchJsonWithTimeout(`${server}/streams/${videoId}`, 5500, sig);
-            if (data && !videoMetaMemoryCache.has(videoId)) {
-              const meta = parsePipedVideoMeta(data);
-              if (meta && (meta.description.length > 0 || meta.chapters.length > 0)) {
-                cacheVideoMetaSafe(videoId, meta);
-              }
+      const tasks = [
+        ...STREAM_PIPED_SERVERS.map(server => async (sig) => {
+          const data = await fetchJsonWithTimeout(`${server}/streams/${videoId}`, 5500, sig);
+          if (data && !videoMetaMemoryCache.has(videoId)) {
+            const meta = parsePipedVideoMeta(data);
+            if (meta && (meta.description.length > 0 || meta.chapters.length > 0)) {
+              cacheVideoMetaSafe(videoId, meta);
             }
-            const vUrls = parseVideoUrlsFromGenericData(data, server, videoId);
-            if (vUrls.length > 0 && videoCandidates.length === 0) videoCandidates = vUrls;
-            return parseAudioUrlsFromGenericData(data, server, videoId);
-          }),
-          ...STREAM_INVIDIOUS_SERVERS.map(inv => async (sig) => {
-            const data = await fetchJsonWithTimeout(`${inv}/api/v1/videos/${videoId}?fields=adaptiveFormats,formatStreams`, 6000, sig);
-            const vUrls = parseVideoUrlsFromGenericData(data, inv, videoId);
-            if (vUrls.length > 0 && videoCandidates.length === 0) videoCandidates = vUrls;
-            return parseAudioUrlsFromGenericData(data, inv, videoId);
-          })
-        ];
-        const raced = await raceFirstNonEmpty(tasks, myAbort.signal);
-        if (activePrefetchAbort === myAbort) activePrefetchAbort = null;
-        if (myAbort.signal.aborted || currentVideoId !== videoId) return [];
-        candidates = raced;
-      }
+          }
+          return parseAudioUrlsFromGenericData(data, server, videoId);
+        }),
+        ...STREAM_INVIDIOUS_SERVERS.map(inv => async (sig) => {
+          const data = await fetchJsonWithTimeout(`${inv}/api/v1/videos/${videoId}?fields=adaptiveFormats,formatStreams`, 6000, sig);
+          return parseAudioUrlsFromGenericData(data, inv, videoId);
+        })
+      ];
+      const candidates = await raceFirstNonEmpty(tasks, myAbort.signal);
+      if (activePrefetchAbort === myAbort) activePrefetchAbort = null;
+      if (myAbort.signal.aborted || currentVideoId !== videoId) return [];
 
-      if (currentVideoId !== videoId) return [];
       prefetchedAudioCandidates = candidates;
-      prefetchedVideoCandidates = videoCandidates;
-      prefetchedVideoId = (candidates.length > 0 || videoCandidates.length > 0) ? videoId : '';
+      prefetchedVideoId = candidates.length > 0 ? videoId : '';
       updateBgModeUI();
-      updateNativePipBtnUI();
 
       if (candidates.length > 0) {
         prearmBgAudioForIos(videoId, candidates);
       }
-      if (videoCandidates.length > 0) {
-        prearmNativePipVideo(videoId, videoCandidates);
-      }
 
-      if ((isDockedToBookmark || document.visibilityState === 'hidden') && !isBgAudioPlaying && !userPausedBg && candidates.length > 0) {
+      if (isDockedToBookmark && !isBgAudioPlaying && !userPausedBg && candidates.length > 0) {
         activateBgAudioStream(lastKnownPlaySec);
       }
       return candidates;
@@ -10857,7 +10671,7 @@
       const originParam = (location.protocol === 'http:' || location.protocol === 'https:') ? ('&origin=' + encodeURIComponent(location.origin) + '&widget_referrer=' + encodeURIComponent(location.origin)) : '';
       const startParam = resumeAt > 0 ? ('&start=' + resumeAt) : '';
       const hqParam = isTabletMode ? '&vq=hd1080' : '';
-      ytHolder.innerHTML = '<iframe id="ytPlayerFrame" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1&controls=1&fs=1&enablejsapi=1&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&hl=ko' + hqParam + startParam + originParam + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen webkitallowfullscreen></iframe>';
+      ytHolder.innerHTML = '<iframe id="ytPlayerFrame" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/' + videoId + '?autoplay=1&controls=1&fs=1&enablejsapi=1&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&hl=ko' + hqParam + startParam + originParam + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen webkitallowfullscreen></iframe>';
 
       const frame = document.getElementById('ytPlayerFrame');
       if (frame) {
@@ -10947,7 +10761,6 @@
       }
       if (isInlinePlaying) stopInlinePlayer(false);
       unlockIosAudioOnce();
-      stopNativePipClean();
       stopBgAudioClean();
       isDockedToBookmark = false;
       isYtVideoPlaying = false;
@@ -13158,7 +12971,6 @@
       savedMobileTopBeforeLyrics = null;
       mobileUserDraggedWhileLyricsOpen = false;
       closeLyricsPanel(false);
-      stopNativePipClean();
       stopBgAudioClean();
       isYtVideoPlaying = false;
       isDockedToBookmark = false;
@@ -13317,18 +13129,20 @@
           updateBgModeUI();
         }
       } else if (document.visibilityState === 'hidden' && currentVideoId) {
-        if (bgAudio.src && bgAudio.src !== SILENT_WAV_URI && lastKnownPlaySec > 0) {
-          try {
-            if (Math.abs((bgAudio.currentTime || 0) - lastKnownPlaySec) > 2) {
-              bgAudio.currentTime = Math.floor(lastKnownPlaySec);
-            }
-          } catch (e) {}
-        }
-        setupMediaSession(currentVideoTitle, currentVideoId);
-        if (isBgAudioPlaying && bgAudio.paused && !userPausedBg) {
-          bgAudio.play().catch(() => {});
-        } else if (!isBgAudioPlaying && !userPausedBg && prefetchedVideoId === currentVideoId && prefetchedAudioCandidates.length > 0) {
-          activateBgAudioStream(lastKnownPlaySec);
+        if (isBgAudioPlaying || isDockedToBookmark) {
+          if (bgAudio.src && bgAudio.src !== SILENT_WAV_URI && lastKnownPlaySec > 0) {
+            try {
+              if (Math.abs((bgAudio.currentTime || 0) - lastKnownPlaySec) > 2) {
+                bgAudio.currentTime = Math.floor(lastKnownPlaySec);
+              }
+            } catch (e) {}
+          }
+          setupMediaSession(currentVideoTitle, currentVideoId);
+          if (isBgAudioPlaying && bgAudio.paused && !userPausedBg) {
+            bgAudio.play().catch(() => {});
+          } else if (isDockedToBookmark && !isBgAudioPlaying && !userPausedBg && prefetchedVideoId === currentVideoId && prefetchedAudioCandidates.length > 0) {
+            activateBgAudioStream(lastKnownPlaySec);
+          }
         }
       }
     });
