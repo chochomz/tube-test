@@ -2452,37 +2452,61 @@
       position: relative;
       z-index: 1;
       padding-right: 10px;
-      cursor: pointer;
+      cursor: grab;
+      touch-action: pan-y;
       -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 calc(100% - 14px), transparent 100%);
       mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 calc(100% - 14px), transparent 100%);
     }
-    body:not(.faith-bar-on) .fv-track {
-      visibility: hidden;
-      animation-play-state: paused !important;
-    }
+    .fv-marquee:active { cursor: grabbing; }
+    body:not(.faith-bar-on) .fv-track { visibility: hidden; }
     .fv-track {
       display: inline-flex;
       align-items: center;
       white-space: nowrap;
       color: var(--faith-verse-custom-fg, var(--faith-verse-fg, var(--search-fg)));
-      animation: faithVerseMarquee var(--faith-verse-dur, 40s) linear infinite;
     }
-    body.faith-bar-on .fv-track {
-      will-change: transform;
-    }
+    body.faith-bar-on .fv-track { will-change: transform; }
     .fv-half {
       display: inline-flex;
       align-items: center;
       flex-shrink: 0;
     }
-    .faith-verse-bar.fv-paused .fv-track {
-      animation-play-state: paused;
+    .fv-item {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      padding-left: 10px;
+      padding-right: 22px;
+    }
+    .fv-num-badge {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.2px solid var(--header-border-color);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--header-border-color);
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      margin-right: 6px;
+    }
+    body.light-skin .fv-num-badge { background: rgba(0, 0, 0, 0.06); }
+    body.tablet-mode .fv-num-badge {
+      width: 20px;
+      height: 20px;
+      font-size: 11.5px;
+      border-width: 1.4px;
+      margin-right: 8px;
     }
     .fv-text {
       font-size: var(--faith-verse-size, 12px);
       font-weight: 600;
       line-height: 1.32;
-      padding-right: 48px;
       letter-spacing: 0.15px;
     }
     .fv-bible-ctrl {
@@ -2564,10 +2588,6 @@
     body.tablet-mode .fv-bible-svg {
       width: 26px;
       height: 26px;
-    }
-    @keyframes faithVerseMarquee {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-50%, 0, 0); }
     }
 
     /* 독립 [말씀 설정창] 모달 (#faith-modal-overlay) */
@@ -4794,6 +4814,38 @@
     const GEMINI_PROJECT_LOCAL_KEY = 'mytube_gemini_project_v254';
     const BLUR_CFG_LOCAL_KEY = 'mytube_blur_cfg_v255';
     const BLOCKED_WORDS_LOCAL_KEY = 'mytube_blocked_words_v28';
+    const UNEMBEDDABLE_LOCAL_KEY = 'mytube_unembeddable_v29';
+    let unembeddableVideoIds = new Set();
+
+    function initSavedEmbedBlocklist() {
+      try {
+        const raw = localStorage.getItem(UNEMBEDDABLE_LOCAL_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) unembeddableVideoIds = new Set(arr.filter(Boolean).slice(-500));
+        }
+      } catch (e) {}
+    }
+
+    function persistUnembeddableLocal() {
+      try {
+        const arr = Array.from(unembeddableVideoIds).slice(-500);
+        unembeddableVideoIds = new Set(arr);
+        localStorage.setItem(UNEMBEDDABLE_LOCAL_KEY, JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function markVideoUnembeddable(videoId) {
+      const vid = String(videoId || '').trim();
+      if (!vid) return;
+      const added = !unembeddableVideoIds.has(vid);
+      unembeddableVideoIds.add(vid);
+      persistUnembeddableLocal();
+      if (added && hasSettingsAdminAccess() && fbReady && db) {
+        authData.updatedAt = Date.now();
+        saveAuthConfigToCloud();
+      }
+    }
     let sharedGeminiApiKey = '';
     let localGeminiApiKey = '';
     let sharedGeminiProjectId = '';
@@ -6418,12 +6470,126 @@
       return SKIN_REGISTRY.find(s => s.id === skinId) || null;
     }
 
+    const faithMarqueeState = {
+      rafId: 0,
+      lastTs: 0,
+      offsetX: 0,
+      loopW: 0,
+      itemOffsets: [],
+      pxPerSec: 34,
+      paused: false,
+      dragging: false,
+      anim: null,
+      active: false
+    };
+
+    function wrapFaithOffset(x, loopW) {
+      if (!loopW || loopW <= 0) return 0;
+      let r = x % loopW;
+      if (r < 0) r += loopW;
+      return r;
+    }
+
+    function applyFaithTrackTransform() {
+      const trackEl = document.getElementById('faithVerseTrack');
+      if (!trackEl) return;
+      trackEl.style.transform = 'translate3d(' + (-faithMarqueeState.offsetX).toFixed(2) + 'px, 0, 0)';
+    }
+
+    function stopFaithMarqueeLoop() {
+      if (faithMarqueeState.rafId) {
+        cancelAnimationFrame(faithMarqueeState.rafId);
+        faithMarqueeState.rafId = 0;
+      }
+      faithMarqueeState.active = false;
+      faithMarqueeState.lastTs = 0;
+    }
+
+    function tickFaithMarquee(ts) {
+      if (!faithMarqueeState.active || !document.body.classList.contains('faith-bar-on') || faithMarqueeState.loopW <= 0) {
+        stopFaithMarqueeLoop();
+        return;
+      }
+      if (!faithMarqueeState.lastTs) faithMarqueeState.lastTs = ts;
+      const dt = Math.min(0.05, Math.max(0, (ts - faithMarqueeState.lastTs) / 1000));
+      faithMarqueeState.lastTs = ts;
+
+      if (faithMarqueeState.anim) {
+        const a = faithMarqueeState.anim;
+        const p = Math.min(1, (ts - a.startAt) / a.dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        faithMarqueeState.offsetX = wrapFaithOffset(a.startX + a.delta * eased, faithMarqueeState.loopW);
+        applyFaithTrackTransform();
+        if (p >= 1) {
+          faithMarqueeState.offsetX = wrapFaithOffset(a.targetX, faithMarqueeState.loopW);
+          faithMarqueeState.anim = null;
+          applyFaithTrackTransform();
+        }
+      } else if (!faithMarqueeState.dragging && !faithMarqueeState.paused) {
+        faithMarqueeState.offsetX = wrapFaithOffset(faithMarqueeState.offsetX + faithMarqueeState.pxPerSec * dt, faithMarqueeState.loopW);
+        applyFaithTrackTransform();
+      }
+
+      faithMarqueeState.rafId = requestAnimationFrame(tickFaithMarquee);
+    }
+
+    function startFaithMarqueeLoop() {
+      if (faithMarqueeState.loopW <= 0 || !document.body.classList.contains('faith-bar-on')) return;
+      if (faithMarqueeState.active && faithMarqueeState.rafId) return;
+      faithMarqueeState.active = true;
+      faithMarqueeState.lastTs = 0;
+      faithMarqueeState.rafId = requestAnimationFrame(tickFaithMarquee);
+    }
+
+    function jumpFaithMarqueeByVerse(dir) {
+      const offsets = faithMarqueeState.itemOffsets;
+      const loopW = faithMarqueeState.loopW;
+      if (!offsets || offsets.length === 0 || loopW <= 0) return;
+
+      const cur = wrapFaithOffset(faithMarqueeState.offsetX, loopW);
+      let targetIdx = 0;
+      if (dir > 0) {
+        targetIdx = offsets.findIndex(x => x > cur + 14);
+        if (targetIdx === -1) targetIdx = 0;
+      } else {
+        targetIdx = -1;
+        for (let i = offsets.length - 1; i >= 0; i--) {
+          if (offsets[i] < cur - 18) {
+            targetIdx = i;
+            break;
+          }
+        }
+        if (targetIdx === -1) targetIdx = offsets.length - 1;
+      }
+
+      const targetX = offsets[targetIdx];
+      let delta = 0;
+      if (dir > 0) {
+        delta = targetX >= cur ? (targetX - cur) : (loopW - cur + targetX);
+      } else {
+        delta = targetX <= cur ? (targetX - cur) : -(cur + (loopW - targetX));
+      }
+
+      faithMarqueeState.paused = false;
+      const fBar = document.getElementById('faithVerseBar');
+      if (fBar) fBar.classList.remove('fv-paused');
+      faithMarqueeState.anim = {
+        startX: cur,
+        targetX: targetX,
+        delta: delta,
+        startAt: performance.now(),
+        dur: 280
+      };
+      startFaithMarqueeLoop();
+    }
+
     function applyFaithVerseBarToDOM() {
       const entry = getSkinEntryById(currentSkinId);
       const isFaithTheme = !!(entry && entry.isFaith);
       const showMode = (faithConfig && faithConfig.showMode) || 'faith';
+      // 마지막에 입력한 순(최신순 1~20번) 그대로 순차 슬라이드
       const userVerses = Array.isArray(faithConfig.verses)
-        ? faithConfig.verses.map(v => String(v || '').trim()).filter(Boolean)
+        ? faithConfig.verses.map(v => String(v || '').trim()).filter(Boolean).slice(0, MAX_FAITH_VERSES)
         : [];
 
       const shouldShow = userVerses.length > 0 && ((showMode === 'all') || (showMode === 'faith' && isFaithTheme));
@@ -6440,41 +6606,59 @@
         document.documentElement.style.removeProperty('--faith-verse-custom-fg');
       }
 
+      const pxPerSecMap = { slow: 16, normal: 34, fast: 62 };
+      faithMarqueeState.pxPerSec = pxPerSecMap[faithConfig.speed] || 34;
+
       const trackEl = document.getElementById('faithVerseTrack');
       if (!trackEl) return;
 
-      if (userVerses.length === 0) {
+      if (!shouldShow || userVerses.length === 0) {
+        stopFaithMarqueeLoop();
+        faithMarqueeState.loopW = 0;
+        faithMarqueeState.itemOffsets = [];
+        faithMarqueeState.offsetX = 0;
         trackEl.innerHTML = '';
+        trackEl.style.transform = '';
         return;
       }
 
-      const verseStr = userVerses.join('        ');
-      const safeEsc = verseStr.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const pxPerSecMap = { slow: 14, normal: 34, fast: 62 };
-      const pxPerSec = pxPerSecMap[faithConfig.speed] || 34;
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const oneCycleHtml = userVerses.map((v, idx) =>
+        '<span class="fv-item" data-vidx="' + idx + '">' +
+          '<span class="fv-num-badge">' + (idx + 1) + '</span>' +
+          '<span class="fv-text">' + esc(v) + '</span>' +
+        '</span>'
+      ).join('');
 
-      trackEl.innerHTML = '<span class="fv-half"><span class="fv-text">' + safeEsc + '</span></span>';
+      trackEl.innerHTML = '<span class="fv-half">' + oneCycleHtml + '</span>';
+
       requestAnimationFrame(() => {
         const marqueeEl = trackEl.parentElement;
         const viewW = (marqueeEl && marqueeEl.clientWidth) ? marqueeEl.clientWidth : (isTabletMode ? 580 : 260);
-        const firstSpan = trackEl.querySelector('.fv-text');
-        const unitW = firstSpan ? Math.max(40, firstSpan.getBoundingClientRect().width) : 240;
-        const repeatCnt = Math.min(10, Math.max(1, Math.ceil((viewW + 80) / unitW)));
+        const firstHalf = trackEl.firstElementChild;
+        const unitW = firstHalf ? Math.max(80, Math.round(firstHalf.getBoundingClientRect().width)) : 260;
 
-        let oneHalf = '';
-        for (let i = 0; i < repeatCnt; i++) {
-          oneHalf += '<span class="fv-text">' + safeEsc + '</span>';
+        const cloneCount = Math.min(8, Math.max(2, Math.ceil((viewW + unitW) / unitW) + 1));
+        let fullHtml = '';
+        for (let i = 0; i < cloneCount; i++) {
+          fullHtml += '<span class="fv-half">' + oneCycleHtml + '</span>';
         }
-        trackEl.innerHTML = '<span class="fv-half">' + oneHalf + '</span><span class="fv-half">' + oneHalf + '</span>';
+        trackEl.innerHTML = fullHtml;
 
-        const halfEl = trackEl.firstElementChild;
-        const halfW = halfEl ? Math.max(160, halfEl.getBoundingClientRect().width) : (unitW * repeatCnt);
-        const durSec = Math.max(8, halfW / pxPerSec);
-
-        document.documentElement.style.setProperty('--faith-verse-dur', durSec.toFixed(2) + 's');
-        trackEl.style.animation = 'none';
-        void trackEl.offsetWidth;
-        trackEl.style.animation = '';
+        const baseHalf = trackEl.firstElementChild;
+        const loopW = baseHalf ? Math.max(80, baseHalf.offsetWidth) : unitW;
+        const offsets = [];
+        if (baseHalf) {
+          baseHalf.querySelectorAll('.fv-item').forEach(item => {
+            offsets.push(item.offsetLeft);
+          });
+        }
+        faithMarqueeState.loopW = loopW;
+        faithMarqueeState.itemOffsets = offsets.length ? offsets : [0];
+        faithMarqueeState.offsetX = wrapFaithOffset(faithMarqueeState.offsetX, loopW);
+        faithMarqueeState.anim = null;
+        applyFaithTrackTransform();
+        startFaithMarqueeLoop();
       });
     }
 
@@ -7125,7 +7309,72 @@
     // =========================================================================
     // [v27.4] AQ. 키 & AIza 키 완벽 호환 엔진 (원본 성공 규격 복원 + 무손실 저장)
     // =========================================================================
+    const LYRICS_PERSIST_CACHE_KEY = 'mytube_lyrics_persist_v29';
     const lyricsMemoryCache = new Map();
+
+    function compressDescForAi(rawDesc, maxLen = 1500) {
+      const cleaned = String(rawDesc || '')
+        .replace(/https?:\/\/\S+|www\.\S+/gi, '')
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(line => {
+          if (!line) return false;
+          const hashCnt = (line.match(/#[^\s#]+/g) || []).length;
+          if (hashCnt >= 3) return false;
+          if (/^(구독|좋아요|알림\s*설정|비즈니스\s*문의|협찬\s*문의|인스타그램|페이스북|후원\s*계좌)/i.test(line)) return false;
+          return true;
+        })
+        .join('\n')
+        .replace(/[ \t]{2,}/g, ' ')
+        .trim();
+      return cleaned.slice(0, maxLen);
+    }
+
+    function loadPersistentLyricsCache() {
+      try {
+        const raw = localStorage.getItem(LYRICS_PERSIST_CACHE_KEY);
+        if (!raw) return;
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return;
+        arr.forEach(entry => {
+          if (entry && entry.k && entry.v && entry.v.headerText) {
+            setMapWithCap(lyricsMemoryCache, entry.k, entry.v, 40);
+          }
+        });
+      } catch (e) {}
+    }
+
+    function setLyricsCacheEntry(key, val) {
+      if (!key || !val) return;
+      setMapWithCap(lyricsMemoryCache, key, val, 40);
+      try {
+        const list = [];
+        const entries = Array.from(lyricsMemoryCache.entries()).slice(-25);
+        entries.forEach(([k, v]) => {
+          if (!v || !v.meta || (!v.meta.geminiText && !v.meta.deepText)) return;
+          list.push({
+            k: k,
+            v: {
+              headerText: v.headerText || '',
+              fullBodyText: v.fullBodyText || '',
+              meta: {
+                vid: v.meta.vid || '',
+                rawTitle: v.meta.rawTitle || '',
+                customUserQuery: v.meta.customUserQuery || '',
+                ytMeta: null,
+                lrcObj: null,
+                geminiText: v.meta.geminiText || '',
+                deepText: v.meta.deepText || '',
+                genre: v.meta.genre || 'general',
+                hasDeep: !!v.meta.hasDeep
+              }
+            }
+          });
+        });
+        localStorage.setItem(LYRICS_PERSIST_CACHE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+    loadPersistentLyricsCache();
     const videoMetaMemoryCache = new Map();
     let lyricsPanelOpen = false;
     let lyricsFetchSeq = 0;
@@ -7800,9 +8049,9 @@
     }
 
     function buildSmartRichInfoPrompt(rawTitle, cleanedQuery, ytMeta, lrclibLyrics, customUserQuery = '', isDeepMode = false) {
-      const descSnippet = ytMeta && ytMeta.description ? ytMeta.description.slice(0, 5500) : '';
+      const descSnippet = ytMeta && ytMeta.description ? compressDescForAi(ytMeta.description, isDeepMode ? 1000 : 1500) : '';
       const uploaderInfo = ytMeta && ytMeta.uploader ? ('채널/업로더: ' + ytMeta.uploader + '\n') : '';
-      const lrcHint = lrclibLyrics ? ('\n[참고용 가사 DB]\n' + lrclibLyrics.slice(0, 2500) + '\n') : '';
+      const lrcHint = lrclibLyrics ? ('\n[참고용 가사 DB]\n' + lrclibLyrics.slice(0, 1600) + '\n') : '';
       const genre = detectContentGenre(rawTitle, descSnippet, customUserQuery);
       const subject = customUserQuery ? ('"' + customUserQuery + '"') : ('"' + rawTitle + '" (핵심 키워드: "' + cleanedQuery + '")');
 
@@ -8105,7 +8354,7 @@
           '',
           res.text
         );
-        setMapWithCap(lyricsMemoryCache, cacheKey, updated, 40);
+        setLyricsCacheEntry(cacheKey, updated, 40);
         renderRelatedInfoToDOM(updated, false, cacheKey);
       } else if (btnEl) {
         btnEl.disabled = false;
@@ -8175,7 +8424,7 @@
         if (mySeq !== lyricsFetchSeq) return;
 
         const immediateInfoObj = buildRelatedInfoSections(rawTitle, ytMeta, lrcObj, '', '', '');
-        setMapWithCap(lyricsMemoryCache, cacheKey, immediateInfoObj, 40);
+        setLyricsCacheEntry(cacheKey, immediateInfoObj, 40);
         if (btnEl) btnEl.textContent = '✦ 관련정보';
         renderRelatedInfoToDOM(immediateInfoObj, true, cacheKey);
 
@@ -8205,7 +8454,7 @@
           if (btnEl) btnEl.textContent = '✦ 관련정보';
           if (gemRes && gemRes.text) {
             const enrichedObj = buildRelatedInfoSections(rawTitle, ytMeta, lrcObj, gemRes.text, '', '');
-            setMapWithCap(lyricsMemoryCache, cacheKey, enrichedObj, 40);
+            setLyricsCacheEntry(cacheKey, enrichedObj, 40);
             renderRelatedInfoToDOM(enrichedObj, false, cacheKey);
           }
         } else if (activeLyricsAiAbort === aiAbort) {
@@ -8258,7 +8507,7 @@
 
       if (btnEl) btnEl.textContent = '✦ 관련정보';
       const finalInfoObj = buildRelatedInfoSections(rawTitle, ytMeta, lrcObj, geminiText, activeCustomQ, aiStatusNote);
-      setMapWithCap(lyricsMemoryCache, cacheKey, finalInfoObj, 40);
+      setLyricsCacheEntry(cacheKey, finalInfoObj, 40);
       renderRelatedInfoToDOM(finalInfoObj, true, cacheKey);
     }
 
@@ -8520,7 +8769,85 @@
       const fBar = document.getElementById('faithVerseBar');
       const fMarquee = document.getElementById('faithVerseMarquee');
       if (fBar && fMarquee) {
-        fMarquee.addEventListener('click', () => { fBar.classList.toggle('fv-paused'); });
+        let ptrActive = false;
+        let ptrId = null;
+        let startX = 0, startY = 0, lastX = 0, downTime = 0, lastTime = 0;
+        let vx = 0, horizLocked = false, moved = false;
+
+        fMarquee.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (!document.body.classList.contains('faith-bar-on') || faithMarqueeState.loopW <= 0) return;
+          ptrActive = true;
+          ptrId = e.pointerId;
+          startX = lastX = e.clientX;
+          startY = e.clientY;
+          downTime = lastTime = performance.now();
+          vx = 0;
+          horizLocked = false;
+          moved = false;
+          faithMarqueeState.dragging = true;
+          faithMarqueeState.anim = null;
+          try { fMarquee.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+
+        fMarquee.addEventListener('pointermove', (e) => {
+          if (!ptrActive || e.pointerId !== ptrId) return;
+          const now = performance.now();
+          const dxTotal = e.clientX - startX;
+          const dyTotal = e.clientY - startY;
+          if (!horizLocked) {
+            if (Math.abs(dyTotal) > 12 && Math.abs(dyTotal) > Math.abs(dxTotal)) {
+              ptrActive = false;
+              faithMarqueeState.dragging = false;
+              return;
+            }
+            if (Math.abs(dxTotal) >= 6) horizLocked = true;
+          }
+          if (horizLocked) {
+            moved = true;
+            const stepDx = e.clientX - lastX;
+            const dt = Math.max(1, now - lastTime);
+            const instVx = stepDx / dt;
+            vx = vx * 0.35 + instVx * 0.65;
+            faithMarqueeState.offsetX = wrapFaithOffset(faithMarqueeState.offsetX - stepDx, faithMarqueeState.loopW);
+            applyFaithTrackTransform();
+          }
+          lastX = e.clientX;
+          lastTime = now;
+        });
+
+        const finishMarqueeGesture = (e) => {
+          if (!ptrActive || (ptrId !== null && e.pointerId !== ptrId)) return;
+          ptrActive = false;
+          ptrId = null;
+          faithMarqueeState.dragging = false;
+          const now = performance.now();
+          const dxTotal = e.clientX - startX;
+          const elapsed = Math.max(1, now - downTime);
+          if (!moved && Math.abs(dxTotal) < 8) {
+            faithMarqueeState.paused = !faithMarqueeState.paused;
+            fBar.classList.toggle('fv-paused', faithMarqueeState.paused);
+            if (!faithMarqueeState.paused) startFaithMarqueeLoop();
+            return;
+          }
+          const isFastSwipe = Math.abs(vx) >= 0.38 || (Math.abs(dxTotal) >= 42 && elapsed <= 260);
+          if (isFastSwipe && faithMarqueeState.itemOffsets.length > 1) {
+            const dir = (vx !== 0 ? vx : dxTotal) < 0 ? 1 : -1;
+            jumpFaithMarqueeByVerse(dir);
+          } else {
+            if (!faithMarqueeState.paused) startFaithMarqueeLoop();
+          }
+        };
+
+        fMarquee.addEventListener('pointerup', finishMarqueeGesture);
+        fMarquee.addEventListener('pointercancel', () => {
+          ptrActive = false;
+          ptrId = null;
+          faithMarqueeState.dragging = false;
+        });
+        fMarquee.addEventListener('touchmove', (e) => {
+          if (horizLocked && e.cancelable) e.preventDefault();
+        }, { passive: false });
       }
     })();
 
@@ -9031,6 +9358,7 @@
 
         const videoId = extractVideoId(item);
         if (!videoId || (seenIds && seenIds.has(videoId))) return;
+        if (unembeddableVideoIds.has(videoId)) return;
         if (seenIds) seenIds.add(videoId);
 
         const rawTitle = item.t !== undefined ? item.t : (item.title || '제목 없음');
@@ -9181,8 +9509,12 @@
       return `${m}:${s < 10 ? '0' : ''}${s}`;
     }
 
-    async function handleUnplayableVideo(badVideoId) {
+    async function handleUnplayableVideo(badVideoId, isEmbedBlocked = false) {
       if (!badVideoId) return;
+      if (isEmbedBlocked) {
+        markVideoUnembeddable(badVideoId);
+        showTempBgStatus('🚫 소유자가 외부 재생을 차단한 영상을 목록에서 제외했습니다.', 3200);
+      }
 
       if (pendingPlayTrack && pendingPlayTrack.videoId === badVideoId && pendingPlayTrack.counted && !pendingPlayTrack.rolledBack) {
         pendingPlayTrack.rolledBack = true;
@@ -10459,6 +10791,12 @@
             : (typeof bw0.packed === 'string' ? _unpackBlockedWords(bw0.packed) : []);
           setBlockedSearchWordsState(bwList, true);
         }
+
+        const ue0 = d.items.find(it => it && it.id === '__unembeddable__' && Array.isArray(it.ids));
+        if (ue0) {
+          ue0.ids.forEach(id => { if (id) unembeddableVideoIds.add(String(id)); });
+          persistUnembeddableLocal();
+        }
       }
 
       if (hasPendingAuthSync() || (localUpdatedAt > 0 && localUpdatedAt > cloudUpdatedAt)) {
@@ -10628,6 +10966,7 @@
           ...((effKey || effPid) ? [{ id: '__gemini_key__', key: effKey ? _packGemKey(effKey) : '', pid: effPid || '' }] : []),
           { id: '__blur_cfg__', cfg: normalizeBlurConfig(securityBlurConfig) },
           { id: '__blocked_words__', words: blockedSearchWords },
+          ...(unembeddableVideoIds.size > 0 ? [{ id: '__unembeddable__', ids: Array.from(unembeddableVideoIds).slice(-500) }] : []),
           ...authData.users.map(u => ({
             id: u.id,
             name: u.name,
@@ -12480,6 +12819,7 @@
       updateSearchBtnState();
       initSavedBlurConfig();
       initSavedBlockedWords();
+      initSavedEmbedBlocklist();
       initFirebaseAlways();
       initSavedGeminiApiKey();
       await loadAuthConfigFromCloud();
@@ -12525,16 +12865,16 @@
         const msg = JSON.parse(e.data);
         if (msg.event === 'onError' && currentVideoId) {
           const errNum = Number(msg.info);
-          if (errNum === 100 || errNum === 2) {
-            handleUnplayableVideo(currentVideoId);
+          if (errNum === 100 || errNum === 2 || errNum === 101 || errNum === 150) {
+            handleUnplayableVideo(currentVideoId, errNum === 101 || errNum === 150);
           }
           return;
         }
         if (msg.event === 'infoDelivery' && msg.info) {
           if (typeof msg.info.errorCode === 'number' && currentVideoId) {
             const ec = msg.info.errorCode;
-            if (ec === 100 || ec === 2) {
-              handleUnplayableVideo(currentVideoId);
+            if (ec === 100 || ec === 2 || ec === 101 || ec === 150) {
+              handleUnplayableVideo(currentVideoId, ec === 101 || ec === 150);
               return;
             }
           }
