@@ -13,7 +13,7 @@
   <meta name="theme-color" id="appThemeColorMeta" content="#0d0d0d">
   <link rel="manifest" id="appWebManifest" href='data:application/manifest+json;charset=utf-8,{"name":"myTube","short_name":"myTube","display":"standalone","display_override":["standalone","minimal-ui"],"orientation":"any","background_color":"#0d0d0d","theme_color":"#0d0d0d","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/1384/1384060.png","sizes":"512x512","type":"image/png"}]}'>
 
-  <!-- TUBE_LAB_V7_PATCH: Firebase Compat SDK (Firestore 상시 연결) -->
+  <!-- TUBE_LAB_V30_PATCH: Firebase Compat SDK (Firestore 상시 연결) + Ad-Free Hybrid Engine -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
@@ -1815,6 +1815,43 @@
       display: block;
     }
     #floating-player-modal.interacting .scale-stage iframe { pointer-events: none; }
+    #direct-video-holder {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      display: none;
+      background: #000000;
+    }
+    #direct-video-holder.active { display: block; }
+    #direct-video-holder video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000000;
+      display: block;
+    }
+    #floating-player-modal.interacting #direct-video-holder video { pointer-events: none; }
+    .direct-loading-badge {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      z-index: 13;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fde68a;
+      font-size: 10px;
+      font-weight: 700;
+      pointer-events: none;
+      display: none;
+    }
+    .direct-loading-badge.show { display: inline-flex; align-items: center; gap: 4px; }
+    body.tablet-mode .direct-loading-badge { font-size: 12.5px; padding: 4px 11px; }
+    .bookmark-tab.direct-on {
+      opacity: 1 !important;
+      box-shadow: 0 0 0 1.2px #4ade80;
+    }
     #floating-player-modal.docked-hidden {
       opacity: 0.004 !important;
       pointer-events: none !important;
@@ -4356,6 +4393,11 @@
         <div id="yt-iframe-holder"></div>
       </div>
 
+      <div id="direct-video-holder">
+        <video id="directVideoPlayer" playsinline webkit-playsinline controls preload="auto"></video>
+      </div>
+      <div class="direct-loading-badge" id="directLoadingBadge">⚡ 무광고 연결 중...</div>
+
       <div class="bg-audio-overlay" id="bgAudioOverlay">
         <div class="bg-overlay-badge">🎧 백그라운드 오디오 재생 중</div>
         <div class="bg-overlay-title" id="bgOverlayTitle">재생 중</div>
@@ -4369,8 +4411,11 @@
     <div class="modal-bottom-tabs">
       <div class="bottom-drag-spacer" id="bottomDragSpacer"></div>
       <div class="tab-group-right overlap-tabs">
-        <div class="bookmark-tab" id="lyricsToggleTab" onclick="toggleLyricsPanel()" title="관련정보 보기/닫기">
+        <div class="bookmark-tab" id="directModeTab" onclick="toggleDirectAdFreeMode()" title="무광고 직접재생 / 유튜브(저광고) 전환">
           <svg class="tab-close-ear ear-l" viewBox="0 0 8 8" aria-hidden="true"><path d="M 0,0 L 8,0 L 8,8 Q 8,0 0,0 Z"/></svg>
+          <span id="directModeTabLabel">⚡무광고</span>
+        </div>
+        <div class="bookmark-tab" id="lyricsToggleTab" onclick="toggleLyricsPanel()" title="관련정보 보기/닫기">
           <span>관련정보</span>
         </div>
         <div class="bookmark-tab tab-close" onclick="closePlayerModal()" title="닫기">
@@ -8517,7 +8562,7 @@
           '',
           res.text
         );
-        setLyricsCacheEntry(cacheKey, updated, 40);
+        setLyricsCacheEntry(cacheKey, updated);
         renderRelatedInfoToDOM(updated, false, cacheKey);
       } else if (btnEl) {
         btnEl.disabled = false;
@@ -8587,7 +8632,7 @@
         if (mySeq !== lyricsFetchSeq) return;
 
         const immediateInfoObj = buildRelatedInfoSections(rawTitle, ytMeta, lrcObj, '', '', '');
-        setLyricsCacheEntry(cacheKey, immediateInfoObj, 40);
+        setLyricsCacheEntry(cacheKey, immediateInfoObj);
         if (btnEl) btnEl.textContent = '✦ 관련정보';
         renderRelatedInfoToDOM(immediateInfoObj, true, cacheKey);
 
@@ -8617,7 +8662,7 @@
           if (btnEl) btnEl.textContent = '✦ 관련정보';
           if (gemRes && gemRes.text) {
             const enrichedObj = buildRelatedInfoSections(rawTitle, ytMeta, lrcObj, gemRes.text, '', '');
-            setLyricsCacheEntry(cacheKey, enrichedObj, 40);
+            setLyricsCacheEntry(cacheKey, enrichedObj);
             renderRelatedInfoToDOM(enrichedObj, false, cacheKey);
           }
         } else if (activeLyricsAiAbort === aiAbort) {
@@ -8670,7 +8715,7 @@
 
       if (btnEl) btnEl.textContent = '✦ 관련정보';
       const finalInfoObj = buildRelatedInfoSections(rawTitle, ytMeta, lrcObj, geminiText, activeCustomQ, aiStatusNote);
-      setLyricsCacheEntry(cacheKey, finalInfoObj, 40);
+      setLyricsCacheEntry(cacheKey, finalInfoObj);
       renderRelatedInfoToDOM(finalInfoObj, true, cacheKey);
     }
 
@@ -9262,6 +9307,7 @@
             const vid = extractVideoId(rawItem);
             if (!vid || seen.has(vid) || unembeddableVideoIds.has(vid)) continue;
             if (isBlockedVideoItem(rawItem)) continue;
+            if (isLikelyAdVideo(rawItem) && !pinnedVideoIds.has(vid)) continue;
             const rawTitle = rawItem.t !== undefined ? rawItem.t : (rawItem.title || '제목 없음');
             const cleanKoTitle = simplifyTitle(rawTitle, rawItem._up || '', rawItem._sd || '');
             if (!/[가-힣]/.test(cleanKoTitle) || isBlockedSearchQuery(cleanKoTitle)) continue;
@@ -9597,7 +9643,7 @@
         await saveSearchTab(q, currentSearchCollected);
         saveLastViewedFeed(docId, q);
       } catch (err) {
-        statusMsg.innerText = err.message;
+        statusMsg.classList.remove('prayer-live-status'); statusMsg.onclick = null; statusMsg.innerText = err.message;
       } finally {
         isSearching = false;
         setWorkingState(false);
@@ -9860,7 +9906,7 @@
       }
     }
 
-    const AD_FILTER_REGEX = /(\[|\(|#|【|《)(광고|협찬|유료\s*광고|제품\s*협찬|숙제|제공|홍보|프로모션|공동\s*구매|공구|특가|ad|sponsored|promo)(\]|\)|\b|】|》)|\b(유료\s*광고\s*포함|제품\s*협찬|쿠팡\s*파트너스|할인\s*코드|구매\s*링크|쇼핑\s*라이브|초특가|타임\s*특가|최저가\s*링크|sponsored\s+by|paid\s+promotion|official\s+commercial|tv\s*cf|tvc)\b/i;
+    const AD_FILTER_REGEX = /(\[|\(|#|【|《)(광고|협찬|유료\s*광고|제품\s*협찬|제작\s*지원|숙제|제공|홍보|프로모션|공동\s*구매|공구|특가|ppl|ad|sponsored|promo)(\]|\)|\b|】|》)|\b(유료\s*광고|제품\s*협찬|제작\s*지원|쿠팡\s*파트너스|할인\s*코드|할인\s*링크|구매\s*링크|쇼핑\s*라이브|초특가|타임\s*특가|최저가\s*링크|ppl|sponsored\s+by|paid\s+promotion|official\s+commercial|tv\s*cf|tvc)\b/i;
 
     function isLikelyAdVideo(item) {
       if (!item || typeof item !== 'object') return true;
@@ -9881,7 +9927,8 @@
       items.forEach(item => {
         if (currentFeedItems.length >= maxLimit || currentFeedItems.length >= MAX_TAB_ITEMS) return;
         if (isBlockedVideoItem(item)) return;
-        if (!isFromCache && isLikelyAdVideo(item)) return;
+        const _adCheckVid = extractVideoId(item);
+        if (isLikelyAdVideo(item) && !pinnedVideoIds.has(_adCheckVid)) return;
         // 한국 영상 전용 필터: 한글(제목/채널명/설명)이 전혀 없는 외국 영상은 제외
         if (!isFromCache && !isKoreanVideoItem(item)) return;
 
@@ -10635,6 +10682,293 @@
     let activeCandidateIdx = 0;
     let pendingBgSeekSec = 0;
     let activePrefetchAbort = null;
+    const DIRECT_MODE_LOCAL_KEY = 'mytube_direct_adfree_v30';
+    const directVideoHolder = document.getElementById('direct-video-holder');
+    const directVideo = document.getElementById('directVideoPlayer');
+    const directLoadingBadge = document.getElementById('directLoadingBadge');
+    const streamBundleCache = new Map();
+    let preferDirectAdFree = true;
+    let isDirectVideoActive = false;
+    let directVideoCandidates = [];
+    let directVideoCandidateIdx = 0;
+    let directVideoVideoId = '';
+    let directPendingSeekSec = 0;
+    let directFallbackTimer = null;
+    let directSwitchSeq = 0;
+    let directVideoEventsBound = false;
+
+    function initDirectAdFreePref() {
+      try {
+        const saved = localStorage.getItem(DIRECT_MODE_LOCAL_KEY);
+        preferDirectAdFree = (saved !== '0');
+      } catch (e) { preferDirectAdFree = true; }
+      updateDirectModeTabUI();
+    }
+
+    function saveDirectAdFreePref() {
+      try { localStorage.setItem(DIRECT_MODE_LOCAL_KEY, preferDirectAdFree ? '1' : '0'); } catch (e) {}
+    }
+
+    function updateDirectModeTabUI() {
+      const tab = document.getElementById('directModeTab');
+      const lbl = document.getElementById('directModeTabLabel');
+      if (!tab || !lbl) return;
+      if (isDirectVideoActive) {
+        tab.classList.add('direct-on');
+        lbl.textContent = '⚡무광고';
+      } else {
+        tab.classList.remove('direct-on');
+        lbl.textContent = preferDirectAdFree ? '▶YT(저광고)' : '▶YT';
+      }
+    }
+
+    function parseVideoStreamsFromGenericData(data, baseOrigin, videoId) {
+      const out = [];
+      const add = (u) => { if (u && typeof u === 'string' && !out.includes(u)) out.push(u); };
+      if (!data || typeof data !== 'object') return out;
+      const canPlayHls = !!(directVideo && directVideo.canPlayType && directVideo.canPlayType('application/vnd.apple.mpegurl'));
+      if (canPlayHls) {
+        if (typeof data.hls === 'string') add(data.hls);
+        if (typeof data.hlsUrl === 'string') add(data.hlsUrl);
+      }
+      if (Array.isArray(data.videoStreams)) {
+        const muxed = data.videoStreams
+          .filter(s => s && s.url && !s.videoOnly)
+          .sort((a, b) => {
+            const aMp4 = /mp4/i.test(a.mimeType || '') ? 1 : 0;
+            const bMp4 = /mp4/i.test(b.mimeType || '') ? 1 : 0;
+            if (bMp4 !== aMp4) return bMp4 - aMp4;
+            const aH = parseInt(a.quality || '0', 10) || Number(a.height || 0);
+            const bH = parseInt(b.quality || '0', 10) || Number(b.height || 0);
+            return bH - aH;
+          });
+        muxed.forEach(s => add(s.url));
+      }
+      if (Array.isArray(data.formatStreams)) {
+        const fmts = data.formatStreams
+          .filter(f => f && /video\/mp4/i.test(f.type || ''))
+          .sort((a, b) => (parseInt(b.qualityLabel || b.resolution || '0', 10) || 0) - (parseInt(a.qualityLabel || a.resolution || '0', 10) || 0));
+        fmts.forEach(f => {
+          if (f.itag && baseOrigin) add(baseOrigin + '/latest_version?id=' + videoId + '&itag=' + f.itag + '&local=true');
+          if (f.url) add(f.url);
+        });
+      }
+      return out;
+    }
+
+    function stopDirectVideoClean(clearCandidates = false) {
+      if (directFallbackTimer) {
+        clearTimeout(directFallbackTimer);
+        directFallbackTimer = null;
+      }
+      isDirectVideoActive = false;
+      directPendingSeekSec = 0;
+      if (directLoadingBadge) directLoadingBadge.classList.remove('show');
+      if (directVideoHolder) directVideoHolder.classList.remove('active');
+      if (directVideo) {
+        try {
+          directVideo.pause();
+          directVideo.removeAttribute('src');
+          directVideo.removeAttribute('poster');
+          directVideo.load();
+        } catch (e) {}
+      }
+      if (clearCandidates) {
+        directVideoCandidates = [];
+        directVideoVideoId = '';
+        directVideoCandidateIdx = 0;
+      }
+      updateDirectModeTabUI();
+    }
+
+    function fallbackToNocookieYoutube(videoId, startSec = 0, reasonMsg = '') {
+      if (!videoId || currentVideoId !== videoId || isInlinePlaying || isBgAudioPlaying) return;
+      stopDirectVideoClean(false);
+      mountYoutubeEmbed(videoId, startSec);
+      updateDirectModeTabUI();
+      if (reasonMsg) showTempBgStatus(reasonMsg, 2200);
+    }
+
+    function tryPlayDirectCandidateAt(idx, videoId, seq) {
+      if (seq !== directSwitchSeq || currentVideoId !== videoId || isInlinePlaying || isBgAudioPlaying) return;
+      if (!directVideo || idx >= directVideoCandidates.length) {
+        fallbackToNocookieYoutube(videoId, lastKnownPlaySec || directPendingSeekSec || 0);
+        return;
+      }
+      directVideoCandidateIdx = idx;
+      directVideoVideoId = videoId;
+      isDirectVideoActive = true;
+      ytHolder.innerHTML = '';
+      if (directVideoHolder) directVideoHolder.classList.add('active');
+      if (directLoadingBadge) directLoadingBadge.classList.add('show');
+      updateDirectModeTabUI();
+
+      if (directFallbackTimer) clearTimeout(directFallbackTimer);
+      directFallbackTimer = setTimeout(() => {
+        if (seq !== directSwitchSeq || !isDirectVideoActive || currentVideoId !== videoId) return;
+        if (directVideo.readyState < 2 && directVideo.paused) {
+          tryPlayDirectCandidateAt(idx + 1, videoId, seq);
+        }
+      }, 3600);
+
+      try {
+        directVideo.poster = getFastThumbUrl(videoId);
+        directVideo.muted = false;
+        directVideo.src = directVideoCandidates[idx];
+        const p = directVideo.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch((err) => {
+            if (seq !== directSwitchSeq || currentVideoId !== videoId || !isDirectVideoActive) return;
+            if (err && err.name === 'NotAllowedError') {
+              if (directLoadingBadge) directLoadingBadge.classList.remove('show');
+              if (directFallbackTimer) { clearTimeout(directFallbackTimer); directFallbackTimer = null; }
+              return;
+            }
+            tryPlayDirectCandidateAt(idx + 1, videoId, seq);
+          });
+        }
+      } catch (e) {
+        tryPlayDirectCandidateAt(idx + 1, videoId, seq);
+      }
+    }
+
+    async function startDirectOrYoutubePlayer(videoId, startSec = 0) {
+      const mySeq = ++directSwitchSeq;
+      directPendingSeekSec = Math.max(0, Math.floor(Number(startSec || 0)));
+
+      if (!preferDirectAdFree) {
+        mountYoutubeEmbed(videoId, directPendingSeekSec);
+        updateDirectModeTabUI();
+        return;
+      }
+
+      const cached = streamBundleCache.get(videoId);
+      if (cached && cached.video && cached.video.length > 0 && (Date.now() - cached.at < 600000)) {
+        directVideoCandidates = cached.video;
+        directVideoVideoId = videoId;
+        tryPlayDirectCandidateAt(0, videoId, mySeq);
+        return;
+      }
+
+      ytHolder.innerHTML = '';
+      if (directVideoHolder) directVideoHolder.classList.add('active');
+      if (directVideo) directVideo.poster = getFastThumbUrl(videoId);
+      if (directLoadingBadge) directLoadingBadge.classList.add('show');
+
+      if (prefetchPromise) {
+        await Promise.race([
+          prefetchPromise.catch(() => []),
+          new Promise(r => setTimeout(r, 2500))
+        ]);
+      }
+
+      if (mySeq !== directSwitchSeq || currentVideoId !== videoId || isInlinePlaying || isBgAudioPlaying) return;
+
+      if (directVideoVideoId === videoId && directVideoCandidates.length > 0) {
+        tryPlayDirectCandidateAt(0, videoId, mySeq);
+      } else {
+        fallbackToNocookieYoutube(videoId, directPendingSeekSec);
+      }
+    }
+
+    async function toggleDirectAdFreeMode() {
+      if (!currentVideoId || isInlinePlaying) return;
+      const vid = currentVideoId;
+      const seekSec = Math.max(0, Math.floor(lastKnownPlaySec || 0));
+
+      if (isDirectVideoActive) {
+        preferDirectAdFree = false;
+        saveDirectAdFreePref();
+        fallbackToNocookieYoutube(vid, seekSec, '▶ 유튜브(저광고) 모드로 전환');
+        return;
+      }
+
+      preferDirectAdFree = true;
+      saveDirectAdFreePref();
+      const mySeq = ++directSwitchSeq;
+      directPendingSeekSec = seekSec;
+
+      if (directVideoVideoId !== vid || directVideoCandidates.length === 0) {
+        showTempBgStatus('⚡ 무광고 스트림 확인 중...', 2400);
+        if (prefetchPromise) {
+          await Promise.race([prefetchPromise.catch(() => []), new Promise(r => setTimeout(r, 2500))]);
+        }
+        if (directVideoVideoId !== vid || directVideoCandidates.length === 0) {
+          await Promise.race([prefetchBgAudio(vid).catch(() => []), new Promise(r => setTimeout(r, 2600))]);
+        }
+      }
+
+      if (mySeq !== directSwitchSeq || currentVideoId !== vid) return;
+
+      if (directVideoVideoId === vid && directVideoCandidates.length > 0) {
+        tryPlayDirectCandidateAt(0, vid, mySeq);
+        showTempBgStatus('⚡ 무광고 직접재생 전환 완료', 2000);
+      } else {
+        updateDirectModeTabUI();
+        showTempBgStatus('⚡ 현재 영상은 무광고 스트림 미지원 (저광고 유지)', 2400);
+      }
+    }
+
+    function bindDirectVideoEvents() {
+      if (directVideoEventsBound || !directVideo) return;
+      directVideoEventsBound = true;
+
+      directVideo.addEventListener('loadedmetadata', () => {
+        if (!isDirectVideoActive) return;
+        if (directPendingSeekSec > 0 && isFinite(directVideo.duration) && directPendingSeekSec < directVideo.duration) {
+          try { directVideo.currentTime = directPendingSeekSec; } catch (e) {}
+        }
+        directPendingSeekSec = 0;
+      });
+
+      directVideo.addEventListener('playing', () => {
+        if (!isDirectVideoActive) return;
+        if (directFallbackTimer) { clearTimeout(directFallbackTimer); directFallbackTimer = null; }
+        if (directLoadingBadge) directLoadingBadge.classList.remove('show');
+        isYtVideoPlaying = true;
+        userPausedBg = false;
+        updateSearchBtnState();
+        updateSlideBookmarkPlayUI();
+        updateDirectModeTabUI();
+        setupMediaSession(currentVideoTitle, currentVideoId);
+      });
+
+      directVideo.addEventListener('pause', () => {
+        if (!isDirectVideoActive) return;
+        isYtVideoPlaying = false;
+        updateSearchBtnState();
+        updateSlideBookmarkPlayUI();
+      });
+
+      directVideo.addEventListener('timeupdate', () => {
+        if (!isDirectVideoActive) return;
+        if (isFinite(directVideo.currentTime)) lastKnownPlaySec = directVideo.currentTime;
+      });
+
+      directVideo.addEventListener('ended', () => {
+        if (!isDirectVideoActive) return;
+        isYtVideoPlaying = false;
+        if (prayerTimerState.active && !userPausedBg && currentVideoId) {
+          try {
+            directVideo.currentTime = 0;
+            directVideo.play().catch(() => {});
+            return;
+          } catch (e) {}
+        }
+        updateSearchBtnState();
+        updateSlideBookmarkPlayUI();
+      });
+
+      directVideo.addEventListener('error', () => {
+        if (!isDirectVideoActive || !currentVideoId || currentVideoId !== directVideoVideoId) return;
+        if (directFallbackTimer) { clearTimeout(directFallbackTimer); directFallbackTimer = null; }
+        if (directVideoCandidateIdx + 1 < directVideoCandidates.length) {
+          tryPlayDirectCandidateAt(directVideoCandidateIdx + 1, currentVideoId, directSwitchSeq);
+        } else {
+          fallbackToNocookieYoutube(currentVideoId, lastKnownPlaySec || 0);
+        }
+      });
+    }
 
     function abortPendingBgPrefetch() {
       if (activePrefetchAbort) {
@@ -10724,6 +11058,19 @@
     }
 
     function sendYtCommand(func, args = []) {
+      if (isDirectVideoActive && directVideo && !isInlinePlaying) {
+        try {
+          if (func === 'playVideo') { directVideo.play().catch(() => {}); }
+          else if (func === 'pauseVideo') { directVideo.pause(); }
+          else if (func === 'unMute') { directVideo.muted = false; }
+          else if (func === 'seekTo' && Array.isArray(args) && args.length > 0) {
+            directVideo.currentTime = Math.max(0, Number(args[0]) || 0);
+          } else if (func === 'getPlayerState') {
+            isYtVideoPlaying = !!(directVideo && !directVideo.paused && !directVideo.ended);
+          }
+        } catch (e) {}
+        return;
+      }
       const frame = isInlinePlaying
         ? document.getElementById('inlineYtPlayerFrame')
         : document.getElementById('ytPlayerFrame');
@@ -10776,12 +11123,14 @@
 
       const thumbWrap = cardEl.querySelector('.thumb-wrapper');
       if (thumbWrap) {
-        const originParam = (location.protocol === 'http:' || location.protocol === 'https:') ? ('&origin=' + encodeURIComponent(location.origin) + '&widget_referrer=' + encodeURIComponent(location.origin)) : '';
+        directSwitchSeq++;
+        stopDirectVideoClean(false);
+        const originParam = (location.protocol === 'http:' || location.protocol === 'https:') ? ('&origin=' + encodeURIComponent(location.origin)) : '';
         const frame = document.createElement('iframe');
         frame.id = 'inlineYtPlayerFrame';
         frame.className = 'inline-yt-frame';
         frame.referrerPolicy = 'strict-origin-when-cross-origin';
-        frame.src = 'https://www.youtube.com/embed/' + item.id + '?autoplay=1&controls=1&fs=1&enablejsapi=1&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&hl=ko' + originParam;
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + item.id + '?autoplay=1&controls=1&fs=1&enablejsapi=1&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&hl=ko' + originParam;
         frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
         frame.allowFullscreen = true;
         frame.setAttribute('webkitallowfullscreen', '');
@@ -10962,10 +11311,24 @@
 
     async function prefetchBgAudio(videoId) {
       abortPendingBgPrefetch();
+      const cachedBundle = streamBundleCache.get(videoId);
+      if (cachedBundle && (Date.now() - cachedBundle.at < 600000)) {
+        prefetchedAudioCandidates = cachedBundle.audio || [];
+        prefetchedVideoId = prefetchedAudioCandidates.length > 0 ? videoId : '';
+        directVideoCandidates = cachedBundle.video || [];
+        directVideoVideoId = directVideoCandidates.length > 0 ? videoId : '';
+        activeCandidateIdx = 0;
+        updateBgModeUI();
+        if (prefetchedAudioCandidates.length > 0) prearmBgAudioForIos(videoId, prefetchedAudioCandidates);
+        return prefetchedAudioCandidates;
+      }
+
       const myAbort = new AbortController();
       activePrefetchAbort = myAbort;
       prefetchedAudioCandidates = [];
       prefetchedVideoId = '';
+      directVideoCandidates = [];
+      directVideoVideoId = '';
       activeCandidateIdx = 0;
       updateBgModeUI();
 
@@ -10978,19 +11341,32 @@
               cacheVideoMetaSafe(videoId, meta);
             }
           }
-          return parseAudioUrlsFromGenericData(data, server, videoId);
+          const audio = parseAudioUrlsFromGenericData(data, server, videoId);
+          const video = parseVideoStreamsFromGenericData(data, server, videoId);
+          return (audio.length > 0 || video.length > 0) ? [{ audio, video }] : [];
         }),
         ...STREAM_INVIDIOUS_SERVERS.map(inv => async (sig) => {
-          const data = await fetchJsonWithTimeout(`${inv}/api/v1/videos/${videoId}?fields=adaptiveFormats,formatStreams`, 6000, sig);
-          return parseAudioUrlsFromGenericData(data, inv, videoId);
+          const data = await fetchJsonWithTimeout(`${inv}/api/v1/videos/${videoId}?fields=adaptiveFormats,formatStreams,hlsUrl`, 6000, sig);
+          const audio = parseAudioUrlsFromGenericData(data, inv, videoId);
+          const video = parseVideoStreamsFromGenericData(data, inv, videoId);
+          return (audio.length > 0 || video.length > 0) ? [{ audio, video }] : [];
         })
       ];
-      const candidates = await raceFirstNonEmpty(tasks, myAbort.signal);
+      const resArr = await raceFirstNonEmpty(tasks, myAbort.signal);
       if (activePrefetchAbort === myAbort) activePrefetchAbort = null;
       if (myAbort.signal.aborted || currentVideoId !== videoId) return [];
 
+      const bundle = (resArr && resArr[0]) ? resArr[0] : { audio: [], video: [] };
+      const candidates = Array.isArray(bundle.audio) ? bundle.audio : [];
+      const vidList = Array.isArray(bundle.video) ? bundle.video : [];
+      if (candidates.length > 0 || vidList.length > 0) {
+        setMapWithCap(streamBundleCache, videoId, { audio: candidates, video: vidList, at: Date.now() }, 30);
+      }
+
       prefetchedAudioCandidates = candidates;
       prefetchedVideoId = candidates.length > 0 ? videoId : '';
+      directVideoCandidates = vidList;
+      directVideoVideoId = vidList.length > 0 ? videoId : '';
       updateBgModeUI();
 
       if (candidates.length > 0) {
@@ -11094,12 +11470,15 @@
       apply16by9Scale(modal.offsetWidth || lastPlayerWidth || getDefaultFullPlayerMetrics().fitWidth);
       clearYtAutoplayTimers();
 
-      // 아이폰·아이패드·갤럭시패드·샤오신패드 전체화면 PiP 호환을 위해 표준 www.youtube.com/embed + 풀스펙 allow 적용
+      // v30: 쿠키 차단 저광고(youtube-nocookie) + widget_referrer 제거 + Direct 레이스 차단
+      directSwitchSeq++;
+      stopDirectVideoClean(false);
       const resumeAt = Math.max(0, Math.floor(Number(startSec || 0)));
-      const originParam = (location.protocol === 'http:' || location.protocol === 'https:') ? ('&origin=' + encodeURIComponent(location.origin) + '&widget_referrer=' + encodeURIComponent(location.origin)) : '';
+      const originParam = (location.protocol === 'http:' || location.protocol === 'https:') ? ('&origin=' + encodeURIComponent(location.origin)) : '';
       const startParam = resumeAt > 0 ? ('&start=' + resumeAt) : '';
       const hqParam = isTabletMode ? '&vq=hd1080' : '';
-      ytHolder.innerHTML = '<iframe id="ytPlayerFrame" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/' + videoId + '?autoplay=1&controls=1&fs=1&enablejsapi=1&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&hl=ko' + hqParam + startParam + originParam + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen webkitallowfullscreen></iframe>';
+      ytHolder.innerHTML = '<iframe id="ytPlayerFrame" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1&controls=1&fs=1&enablejsapi=1&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&hl=ko' + hqParam + startParam + originParam + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen webkitallowfullscreen></iframe>';
+      updateDirectModeTabUI();
 
       const frame = document.getElementById('ytPlayerFrame');
       if (frame) {
@@ -11173,7 +11552,7 @@
 
     function openPlayerModal(videoId, title) {
       // 이미 열린 같은 영상을 피드에서 재터치한 경우: iframe 리셋 없이 즉시 재생(1회 자동재생 차단 시 2회째 즉시 재생 폴백)
-      if (!isInlinePlaying && currentVideoId === videoId && modal.style.display !== 'none' && document.getElementById('ytPlayerFrame')) {
+      if (!isInlinePlaying && currentVideoId === videoId && modal.style.display !== 'none' && (document.getElementById('ytPlayerFrame') || isDirectVideoActive)) {
         unlockIosAudioOnce();
         if (isDockedToBookmark) restorePlayerFromBookmark();
         if (isBgAudioPlaying) {
@@ -11211,8 +11590,10 @@
       modal.style.top = topPos + 'px';
       modal.style.display = 'block';
 
-      // 안정적 재생 (태블릿 HD 고화질 · 모바일 초소형 스케일)
-      mountYoutubeEmbed(videoId, 0);
+      // v30: 1회 통합 프리페치 -> 2.5초 Direct 무광고 우선 + 자동 nocookie 폴백
+      stopDirectVideoClean(false);
+      prefetchPromise = prefetchBgAudio(videoId);
+      startDirectOrYoutubePlayer(videoId, 0);
 
       closeTabHistoryDrawer();
       closeFilterPanel();
@@ -11222,7 +11603,6 @@
       updateBgModeUI();
       updateSlideBookmarkPlayUI();
       setupMediaSession(title, videoId);
-      prefetchPromise = prefetchBgAudio(videoId);
       recordUserPlay(videoId, title);
       savedMobileTopBeforeLyrics = null;
       mobileUserDraggedWhileLyricsOpen = false;
@@ -11770,8 +12150,22 @@
         localLoginNextAt = 0;
         if (ci) ci.blur();
         if (ni) ni.blur();
-        if (rc && rc.checked) saveRememberedCred(name, code);
+        if (rc && rc.checked) saveRememberedCred(name);
         else clearRememberedCred();
+        if (window.isSecureContext && window.crypto && window.crypto.subtle && !_isHashedCode(user.code)) {
+          hashSecretCode(code).then(hashed => {
+            if (!_isHashedCode(hashed)) return;
+            user.code = hashed;
+            if (user.role === 'admin') {
+              authData.adminCode = hashed;
+            } else {
+              const uTarget = (authData.users || []).find(u => u && u.id === user.id);
+              if (uTarget) uTarget.code = hashed;
+            }
+            authData.updatedAt = Date.now();
+            saveAuthConfigToCloud();
+          }).catch(() => {});
+        }
         enterAppWithUser(user);
       } finally {
         authAutoChecking = false;
@@ -13423,6 +13817,8 @@
       initSavedBlurConfig();
       initSavedBlockedWords();
       initSavedEmbedBlocklist();
+      initDirectAdFreePref();
+      bindDirectVideoEvents();
       initFirebaseAlways();
       initSavedGeminiApiKey();
       await loadAuthConfigFromCloud();
@@ -13446,6 +13842,8 @@
       savedMobileTopBeforeLyrics = null;
       mobileUserDraggedWhileLyricsOpen = false;
       closeLyricsPanel(false);
+      directSwitchSeq++;
+      stopDirectVideoClean(true);
       stopBgAudioClean();
       isYtVideoPlaying = false;
       isDockedToBookmark = false;
@@ -13463,8 +13861,10 @@
       updateSlideBookmarkPlayUI();
     }
 
-    // 7. YouTube 재생 상태/오류 수신 + 슬라이드 책갈피 상태 연동
+    // 7. YouTube 재생 상태/오류 수신 + 슬라이드 책갈피 상태 연동 (v30 오리진 보안 검증)
     window.addEventListener('message', (e) => {
+      const _ytOrigins = ['https://www.youtube.com', 'https://www.youtube-nocookie.com', 'https://m.youtube.com'];
+      if (e.origin && !_ytOrigins.includes(e.origin)) return;
       if (!e.data || typeof e.data !== 'string') return;
       try {
         const msg = JSON.parse(e.data);
