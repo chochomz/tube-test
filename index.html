@@ -4872,12 +4872,29 @@
     let blockedSearchWords = [];
     let blockedSearchWordsNorm = [];
 
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function normalizeForBlockCheck(str) {
       return String(str || '')
         .normalize('NFC')
         .toLowerCase()
         .replace(/[\s\p{P}\p{S}_]+/gu, '')
         .trim();
+    }
+
+    function isBlockedVideoItem(item) {
+      if (!blockedSearchWords.length || !item || typeof item !== 'object') return false;
+      const title = String(item.t !== undefined ? item.t : (item.title || ''));
+      const uploader = String(item.uploaderName || item.author || item._up || '');
+      const desc = String(item.shortDescription || item._sd || '');
+      return isBlockedSearchQuery(title + ' ' + uploader + ' ' + desc);
     }
 
     function _packBlockedWords(arr) {
@@ -5060,10 +5077,10 @@
       } catch (e) {}
     }
 
-    function tryAutoLoginFromRemembered() {
+    async function tryAutoLoginFromRemembered() {
       const cred = loadRememberedCred();
       if (!cred || !cred.name || !cred.code) return false;
-      const user = findUserByNameAndCode(cred.name, cred.code);
+      const user = await findUserByNameAndCode(cred.name, cred.code);
       if (!user) return false;
       enterAppWithUser(user);
       return true;
@@ -5202,6 +5219,78 @@
     function _p4(v){const s=_u4(v);return _r3()+s+_r3();}
     function _v4(a,b){return _u4(a)===_u4(b);}
     function _normName(v){return String(v||'').normalize('NFC').trim().slice(0,7);}
+
+    const LOCAL_AUTH_BACKOFF_MS = [0, 400, 1000, 2500, 6000, 12000];
+    let localLoginFailCount = 0;
+    let localLoginNextAt = 0;
+    let localAdminFailCount = 0;
+    let localAdminNextAt = 0;
+    let adminTabChecking = false;
+
+    function _isHashedCode(v) {
+      return typeof v === 'string' && v.startsWith('PBK1$');
+    }
+
+    function _wrapCodeKeepHash(v) {
+      const s = String(v || '').trim();
+      return _isHashedCode(s) ? s : _p4(s);
+    }
+
+    function _toHex(buf) {
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function _fromHex(hex) {
+      const len = Math.floor(hex.length / 2);
+      const out = new Uint8Array(len);
+      for (let i = 0; i < len; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16) || 0;
+      return out;
+    }
+
+    function _constTimeEq(a, b) {
+      if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+      let diff = 0;
+      for (let i = 0; i < a.length; i++) diff |= (a.charCodeAt(i) ^ b.charCodeAt(i));
+      return diff === 0;
+    }
+
+    async function hashSecretCode(plainCode) {
+      const raw = _u4(plainCode);
+      if (!raw) return '';
+      if (!window.isSecureContext || !window.crypto || !window.crypto.subtle) {
+        return _p4(raw);
+      }
+      try {
+        const salt = new Uint8Array(12);
+        window.crypto.getRandomValues(salt);
+        const iter = 20000;
+        const keyMat = await window.crypto.subtle.importKey('raw', new TextEncoder().encode(raw), 'PBKDF2', false, ['deriveBits']);
+        const bits = await window.crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, keyMat, 256);
+        return 'PBK1$' + _toHex(salt) + '$' + iter + '$' + _toHex(bits);
+      } catch (e) {
+        return _p4(raw);
+      }
+    }
+
+    async function verifySecretCode(plainCode, storedCode) {
+      const raw = _u4(plainCode);
+      const st = String(storedCode || '').trim();
+      if (!raw || !st) return false;
+      if (!_isHashedCode(st)) return _v4(raw, st);
+      if (!window.crypto || !window.crypto.subtle) return false;
+      const parts = st.split('$');
+      if (parts.length !== 4) return false;
+      try {
+        const salt = _fromHex(parts[1]);
+        const iter = Math.max(1000, parseInt(parts[2], 10) || 20000);
+        const expected = parts[3];
+        const keyMat = await window.crypto.subtle.importKey('raw', new TextEncoder().encode(raw), 'PBKDF2', false, ['deriveBits']);
+        const bits = await window.crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, keyMat, 256);
+        return _constTimeEq(_toHex(bits), expected);
+      } catch (e) {
+        return false;
+      }
+    }
 
     (function _s9(){
       const _isEditable=(t)=>t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable);
@@ -8504,7 +8593,7 @@
       if (!activeCustomQ) {
         if (btnEl) btnEl.textContent = '✦ 더보기 로딩...';
         if (bodyEl) {
-          bodyEl.innerHTML = '<div class="ly-status-msg">📋 "' + simplifyTitle(rawTitle).replace(/</g, '&lt;') + '"<br>영상의 유튜브 더보기 원문을 불러오는 중...</div>';
+          bodyEl.innerHTML = '<div class="ly-status-msg">📋 "' + escapeHtml(simplifyTitle(rawTitle)) + '"<br>영상의 유튜브 더보기 원문을 불러오는 중...</div>';
         }
 
         const [ytMeta, lrcObj] = await Promise.all([
@@ -8556,7 +8645,7 @@
       const isCustomRecipe = detectContentGenre(rawTitle, '', activeCustomQ) === 'recipe';
       if (btnEl) btnEl.textContent = isCustomRecipe ? '🍳 레시피 검색...' : '✦ AI 검색중...';
       if (bodyEl) {
-        bodyEl.innerHTML = '<div class="ly-status-msg">' + (isCustomRecipe ? '🍳 ' : '🤖 ') + '"' + activeCustomQ.replace(/</g, '&lt;') + '"<br>' +
+        bodyEl.innerHTML = '<div class="ly-status-msg">' + (isCustomRecipe ? '🍳 ' : '🤖 ') + '"' + escapeHtml(activeCustomQ) + '"<br>' +
           (isCustomRecipe ? 'AI가 필수 재료 계량표와 단계별 레시피를 정리하고 있습니다...' : 'AI가 영상 맥락과 관련정보를 심층 검색하고 있습니다...') + '</div>';
       }
 
@@ -9188,9 +9277,10 @@
             const rawItem = q.items[q.cursor++];
             const vid = extractVideoId(rawItem);
             if (!vid || seen.has(vid) || unembeddableVideoIds.has(vid)) continue;
+            if (isBlockedVideoItem(rawItem)) continue;
             const rawTitle = rawItem.t !== undefined ? rawItem.t : (rawItem.title || '제목 없음');
             const cleanKoTitle = simplifyTitle(rawTitle, rawItem._up || '', rawItem._sd || '');
-            if (!/[가-힣]/.test(cleanKoTitle)) continue;
+            if (!/[가-힣]/.test(cleanKoTitle) || isBlockedSearchQuery(cleanKoTitle)) continue;
             seen.add(vid);
             fullPool.push({
               id: vid,
@@ -9443,6 +9533,7 @@
               return;
             }
             if (isLikelyAdVideo(item)) return;
+            if (isBlockedVideoItem(item)) return;
             if (!isKoreanVideoItem(item)) return;
             const videoId = extractVideoId(item);
             if (!videoId || seenIds.has(videoId)) return;
@@ -9582,6 +9673,7 @@
             items.forEach(item => {
               if (addedFeed.length >= batchTarget) return;
               if (isLikelyAdVideo(item)) return;
+              if (isBlockedVideoItem(item)) return;
               if (!isKoreanVideoItem(item)) return;
               const videoId = extractVideoId(item);
               if (!videoId || seenIds.has(videoId)) return;
@@ -9804,6 +9896,7 @@
 
       items.forEach(item => {
         if (currentFeedItems.length >= maxLimit || currentFeedItems.length >= MAX_TAB_ITEMS) return;
+        if (isBlockedVideoItem(item)) return;
         if (!isFromCache && isLikelyAdVideo(item)) return;
         // 한국 영상 전용 필터: 한글(제목/채널명/설명)이 전혀 없는 외국 영상은 제외
         if (!isFromCache && !isKoreanVideoItem(item)) return;
@@ -11291,20 +11384,20 @@
           .map(u => ({
             id: String(u.id),
             name: _normName(u.name || ''),
-            code: _p4(u.code),
+            code: _wrapCodeKeepHash(u.code),
             createdAt: Number(u.createdAt || 0)
           }));
         const rawC = String((a0 && a0.code) || d.adminCode || _d0());
         authData = {
-          adminCode: _p4(rawC),
+          adminCode: _wrapCodeKeepHash(rawC),
           users: u0,
           updatedAt: cloudUpdatedAt
         };
       } else {
         const rawC = String(d.adminCode || _d0());
         authData = {
-          adminCode: _p4(rawC),
-          users: Array.isArray(d.users) ? d.users.map(u => ({ ...u, name: _normName(u.name || ''), code: _p4(u.code) })) : [],
+          adminCode: _wrapCodeKeepHash(rawC),
+          users: Array.isArray(d.users) ? d.users.map(u => ({ ...u, name: _normName(u.name || ''), code: _wrapCodeKeepHash(u.code) })) : [],
           updatedAt: cloudUpdatedAt
         };
       }
@@ -11359,11 +11452,11 @@
           const parsed = JSON.parse(raw);
           if (parsed && parsed.adminCode) {
             authData = {
-              adminCode: _p4(parsed.adminCode),
+              adminCode: _wrapCodeKeepHash(parsed.adminCode),
               users: Array.isArray(parsed.users) ? parsed.users.map(u => ({
                 id: String(u.id),
                 name: _normName(u.name || ''),
-                code: _p4(u.code),
+                code: _wrapCodeKeepHash(u.code),
                 createdAt: Number(u.createdAt || 0)
               })) : [],
               updatedAt: Number(parsed.updatedAt || 0)
@@ -11420,13 +11513,13 @@
 
     async function saveAuthConfigToCloud() {
       const now = Number(authData.updatedAt || Date.now());
-      const enc = _p4(authData.adminCode || _d0());
+      const enc = _wrapCodeKeepHash(authData.adminCode || _d0());
       authData.adminCode = enc;
       authData.updatedAt = now;
       authData.users = (authData.users || []).map(u => ({
         id: String(u.id),
         name: _normName(u.name || ''),
-        code: _p4(u.code || ''),
+        code: _wrapCodeKeepHash(u.code || ''),
         createdAt: Number(u.createdAt || 0)
       }));
 
@@ -11472,16 +11565,17 @@
       }
     }
 
-    function findUserByNameAndCode(name, code) {
+    async function findUserByNameAndCode(name, code) {
       const n = _normName(name);
       const c = String(code || '').trim();
       if (!n || !c) return null;
-      if ((n === '관리자' || n.toLowerCase() === 'admin') && _v4(c, authData.adminCode)) {
-        return { role: 'admin', id: 'admin', name: '관리자', code: _p4(c) };
+      if ((n === '관리자' || n.toLowerCase() === 'admin') && await verifySecretCode(c, authData.adminCode)) {
+        return { role: 'admin', id: 'admin', name: '관리자', code: authData.adminCode };
       }
-      const matched = (authData.users || []).find(u => u && _normName(u.name) === n && _v4(c, u.code));
-      if (matched) {
-        return { role: 'user', id: matched.id, name: _normName(matched.name), code: _p4(c) };
+      for (const u of (authData.users || [])) {
+        if (u && _normName(u.name) === n && await verifySecretCode(c, u.code)) {
+          return { role: 'user', id: u.id, name: _normName(u.name), code: u.code };
+        }
       }
       return null;
     }
@@ -11665,15 +11759,22 @@
         if (ci) ci.value = '';
         return;
       }
+      if (Date.now() < localLoginNextAt) {
+        if (ci) ci.value = '';
+        return;
+      }
 
       authAutoChecking = true;
       try {
-        let user = findUserByNameAndCode(name, code);
+        let user = await findUserByNameAndCode(name, code);
         if (!user) {
           await loadAuthConfigFromCloud();
-          user = findUserByNameAndCode(name, code);
+          user = await findUserByNameAndCode(name, code);
         }
         if (!user) {
+          localLoginFailCount++;
+          const waitMs = LOCAL_AUTH_BACKOFF_MS[Math.min(localLoginFailCount, LOCAL_AUTH_BACKOFF_MS.length - 1)];
+          localLoginNextAt = Date.now() + waitMs;
           if (ci) {
             ci.value = '';
             ci.focus({ preventScroll: true });
@@ -11681,6 +11782,8 @@
           return;
         }
 
+        localLoginFailCount = 0;
+        localLoginNextAt = 0;
         if (ci) ci.blur();
         if (ni) ni.blur();
         if (rc && rc.checked) saveRememberedCred(name, code);
@@ -12721,16 +12824,30 @@
       }
     }
 
-    // 관리자 [관리] 탭 소형 입력창: 오입력/백스페이스 완전 무반응 · 정답 4자리일 때만 즉시 진행
-    function onAdminTabCodeTyping(inp) {
-      if (!inp || !isAdminUser() || adminTabUnlockedOnce) return;
+    // 관리자 [관리] 탭 소형 입력창: DoS-Free 로컬 지연 + 오입력 무반응 · 정답 시 즉시 진행
+    async function onAdminTabCodeTyping(inp) {
+      if (!inp || !isAdminUser() || adminTabUnlockedOnce || adminTabChecking) return;
       const val = String(inp.value || '').trim();
       if (val.length !== 4) return;
-      if (!_v4(val, authData.adminCode)) return;
-      adminTabUnlockedOnce = true;
-      inp.value = '';
-      inp.blur();
-      syncAdminTabGateView();
+      if (Date.now() < localAdminNextAt) return;
+      adminTabChecking = true;
+      try {
+        const ok = await verifySecretCode(val, authData.adminCode);
+        if (!ok) {
+          localAdminFailCount++;
+          const waitMs = LOCAL_AUTH_BACKOFF_MS[Math.min(localAdminFailCount, LOCAL_AUTH_BACKOFF_MS.length - 1)];
+          localAdminNextAt = Date.now() + waitMs;
+          return;
+        }
+        localAdminFailCount = 0;
+        localAdminNextAt = 0;
+        adminTabUnlockedOnce = true;
+        inp.value = '';
+        inp.blur();
+        syncAdminTabGateView();
+      } finally {
+        adminTabChecking = false;
+      }
     }
 
     function openManageModal(tabName = 'theme') {
@@ -12992,11 +13109,13 @@
       const nextCode = inp ? inp.value.trim() : '';
       if (!nextCode) { alert('새 코드를 입력해 주세요.'); return; }
       if (nextCode.length !== 4) { alert('관리자 코드는 4자리로 입력해 주세요.'); return; }
-      if ((authData.users || []).some(u => _v4(nextCode, u.code))) {
-        alert('이미 등록된 사용자 코드와 중복됩니다.');
-        return;
+      for (const u of (authData.users || [])) {
+        if (await verifySecretCode(nextCode, u.code)) {
+          alert('이미 등록된 사용자 코드와 중복됩니다.');
+          return;
+        }
       }
-      const wrapped = _p4(nextCode);
+      const wrapped = await hashSecretCode(nextCode);
       authData.adminCode = wrapped;
       authData.updatedAt = Date.now();
       setPendingAuthSync(true);
@@ -13021,16 +13140,23 @@
         alert('이미 사용 중인 이름입니다.');
         return;
       }
-      if (_v4(code, authData.adminCode) || (authData.users || []).some(u => _v4(code, u.code))) {
+      let codeDup = await verifySecretCode(code, authData.adminCode);
+      if (!codeDup) {
+        for (const u of (authData.users || [])) {
+          if (await verifySecretCode(code, u.code)) { codeDup = true; break; }
+        }
+      }
+      if (codeDup) {
         alert('이미 사용 중인 코드입니다.');
         return;
       }
 
       const now = Date.now();
+      const hashedUserCode = await hashSecretCode(code);
       const newUser = {
         id: 'u_' + now.toString(36) + Math.random().toString(36).slice(2, 5),
         name: name,
-        code: _p4(code),
+        code: hashedUserCode,
         createdAt: now
       };
       authData.users = [...(authData.users || []), newUser];
@@ -13317,7 +13443,7 @@
       initSavedGeminiApiKey();
       await loadAuthConfigFromCloud();
       try { localStorage.removeItem('tube_audio_lab_session_v7'); } catch (e) {}
-      if (!tryAutoLoginFromRemembered()) {
+      if (!(await tryAutoLoginFromRemembered())) {
         showAuthGate(false);
       }
     }
