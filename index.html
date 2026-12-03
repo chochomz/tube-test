@@ -4811,6 +4811,8 @@
     const manageTabList = document.getElementById('manageTabList');
 
     const CHUNK_SIZE = 50;
+    const INITIAL_SEARCH_CHUNK = 12;
+    const ALGO_FEED_TARGET = 50;
     const MAX_TAB_ITEMS = 300;
     const FB_COLLECTION = 'tube_search_tabs';
     const FALLBACK_THUMB = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='68' viewBox='0 0 120 68'%3E%3Crect width='120' height='68' fill='%23222'/%3E%3Ctext x='50%25' y='52%25' fill='%23666' font-size='10' text-anchor='middle' dominant-baseline='middle'%3ENo Image%3C/text%3E%3C/svg%3E";
@@ -5357,7 +5359,9 @@
     let activeSearchSession = null;
     let dbFeedPool = [];
     let isLoadingMore = false;
-    let feedScrollObserver = null;
+    let currentFeedSourceMode = 'tab';
+    let algoFeedPool = [];
+    let algoRenderedCount = 0;
     let selectedTabDocId = '';
     let tabArmedDocId = '';
     let settingsAdminUnlocked = false;
@@ -5540,14 +5544,26 @@
       throw new Error('검색 서버 응답 없음');
     }
 
+    const YT_VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+    function isValidYoutubeVideoId(id) {
+      return YT_VIDEO_ID_RE.test(String(id || '').trim());
+    }
+
     function extractVideoId(item) {
-      if (item.id) return String(item.id);
-      const raw = String(item.url || '');
-      const vMatch = raw.match(/[?&]v=([^&]+)/);
-      if (vMatch) return vMatch[1];
-      const sMatch = raw.match(/\/shorts\/([^?&/]+)/);
-      if (sMatch) return sMatch[1];
-      return raw.replace('/watch?v=', '').split('&')[0];
+      let candidate = '';
+      if (item && item.id) {
+        candidate = String(item.id).trim();
+      } else {
+        const raw = String((item && item.url) || '').trim();
+        const vMatch = raw.match(/[?&]v=([^&]+)/);
+        if (vMatch) candidate = vMatch[1];
+        else {
+          const sMatch = raw.match(/\/shorts\/([^?&/]+)/);
+          if (sMatch) candidate = sMatch[1];
+          else candidate = raw.replace('/watch?v=', '').split('&')[0];
+        }
+      }
+      return isValidYoutubeVideoId(candidate) ? candidate : '';
     }
 
     function sanitizeDocId(keyword) {
@@ -5848,9 +5864,15 @@
       }
     }
 
+    function applyAlgorithmDefaultLayout() {
+      currentFeedMode = 'grid';
+      currentGridCols = isTabletMode ? 4 : 2;
+      applyFeedLayoutUI(false);
+    }
+
     function initFeedLayoutMode() {
       currentFeedMode = 'grid';
-      currentGridCols = isTabletMode ? 3 : 2;
+      currentGridCols = isTabletMode ? 4 : 2;
       const validCols = isTabletMode ? [1, 2, 3, 4, 5] : [1, 2, 3, 4];
       if (currentUser) {
         try {
@@ -9084,11 +9106,161 @@
       renderSortedFeed();
     }
 
-    // 3. 50개 단위 고속 검색 수집
-    let feedMoreListenersBound = false;
+    // 3. 자체 사용자 알고리즘 피드 엔진 + 50개 단위 고속 검색 수집
+    function getAlgoPerTabUnit() {
+      return isTabletMode ? 4 : 2;
+    }
+
+    function getAlgoChunkTarget(baseTarget = ALGO_FEED_TARGET) {
+      const unit = getAlgoPerTabUnit();
+      return Math.ceil(baseTarget / unit) * unit;
+    }
+
+    function getRankedTabsForAlgorithm() {
+      return [...cachedTabsMeta]
+        .filter(t => t && t.docId && t.keyword)
+        .sort((a, b) => {
+          const aHist = normalizeTabHist(a.hist).length;
+          const bHist = normalizeTabHist(b.hist).length;
+          if (bHist !== aHist) return bHist - aHist;
+          const aPlays = Number(a.plays || 0);
+          const bPlays = Number(b.plays || 0);
+          if (bPlays !== aPlays) return bPlays - aPlays;
+          return Number(b.updatedAt || 0) - Number(a.updatedAt || 0);
+        });
+    }
+
+    async function buildUserAlgorithmFeed(opts = {}) {
+      const excludeIds = opts.excludeIds instanceof Set ? new Set(opts.excludeIds) : new Set();
+      const allowCloudFetch = opts.allowCloudFetch !== false;
+      const targetDisplay = getAlgoChunkTarget(opts.targetCount || ALGO_FEED_TARGET);
+      const rankedTabs = getRankedTabsForAlgorithm();
+      if (rankedTabs.length === 0) {
+        return { initialItems: [], fullPool: [] };
+      }
+
+      const tabItemsMap = new Map();
+      const needCloudTabs = [];
+      for (const tab of rankedTabs) {
+        const cached = getCachedTab(tab.docId);
+        if (cached && Array.isArray(cached.items) && cached.items.length > 0 && (!tab.updatedAt || cached.updatedAt >= tab.updatedAt)) {
+          tabItemsMap.set(tab.docId, cached.items);
+        } else if (cached && Array.isArray(cached.items) && cached.items.length > 0 && !allowCloudFetch) {
+          tabItemsMap.set(tab.docId, cached.items);
+        } else if (allowCloudFetch && fbReady && db) {
+          needCloudTabs.push(tab);
+        }
+      }
+
+      if (needCloudTabs.length > 0) {
+        const fetchSlice = needCloudTabs.slice(0, 16);
+        await Promise.allSettled(fetchSlice.map(async (tab) => {
+          try {
+            const snap = await db.collection(FB_COLLECTION).doc(tab.docId).get();
+            if (snap.exists) {
+              const d = snap.data();
+              const items = stripThumbField(Array.isArray(d.items) ? d.items : []);
+              setCachedTab(tab.docId, d.updatedAt || Date.now(), items);
+              tabItemsMap.set(tab.docId, items);
+            }
+          } catch (e) {}
+        }));
+      }
+
+      const unit = getAlgoPerTabUnit();
+      const queues = [];
+      rankedTabs.forEach(tab => {
+        const raw = tabItemsMap.get(tab.docId);
+        if (Array.isArray(raw) && raw.length > 0) {
+          queues.push({ tab, items: raw, cursor: 0 });
+        }
+      });
+
+      const fullPool = [];
+      const seen = new Set(excludeIds);
+      let madeProgress = true;
+      while (madeProgress && fullPool.length < MAX_TAB_ITEMS) {
+        madeProgress = false;
+        for (const q of queues) {
+          if (fullPool.length >= MAX_TAB_ITEMS) break;
+          let taken = 0;
+          while (q.cursor < q.items.length && taken < unit && fullPool.length < MAX_TAB_ITEMS) {
+            const rawItem = q.items[q.cursor++];
+            const vid = extractVideoId(rawItem);
+            if (!vid || seen.has(vid) || unembeddableVideoIds.has(vid)) continue;
+            const rawTitle = rawItem.t !== undefined ? rawItem.t : (rawItem.title || '제목 없음');
+            const cleanKoTitle = simplifyTitle(rawTitle, rawItem._up || '', rawItem._sd || '');
+            if (!/[가-힣]/.test(cleanKoTitle)) continue;
+            seen.add(vid);
+            fullPool.push({
+              id: vid,
+              t: cleanKoTitle,
+              u: Number(rawItem.u || 0) || 0,
+              d: Number(rawItem.d || 0) || 0,
+              v: Number(rawItem.v || 0) || 0,
+              q: computeQualityScore(rawTitle, rawItem),
+              _clean: cleanKoTitle,
+              _up: String(rawItem._up || ''),
+              _sd: String(rawItem._sd || ''),
+              _srcKw: q.tab.keyword,
+              _srcDocId: q.tab.docId,
+              _idx: fullPool.length
+            });
+            taken++;
+            madeProgress = true;
+          }
+        }
+      }
+
+      return {
+        initialItems: fullPool.slice(0, targetDisplay),
+        fullPool: fullPool
+      };
+    }
+
+    async function loadUserAlgorithmFeed(allowCloudFetch = true) {
+      if (!currentUser || isSearching) return false;
+      const ranked = getRankedTabsForAlgorithm();
+      if (ranked.length === 0) return false;
+
+      applyAlgorithmDefaultLayout();
+      const res = await buildUserAlgorithmFeed({ allowCloudFetch, targetCount: ALGO_FEED_TARGET });
+      if (!res.initialItems.length) return false;
+
+      if (isInlinePlaying) stopInlinePlayer(true);
+      currentFeedSourceMode = 'algo';
+      currentFeedIsCache = true;
+      activeTabKeyword = '';
+      selectedTabDocId = '';
+      tabArmedDocId = '';
+      activeSearchSession = null;
+      algoFeedPool = res.fullPool;
+      algoRenderedCount = res.initialItems.length;
+      currentFeedItems = res.initialItems.map((it, idx) => ({ ...it, _idx: idx }));
+      dbFeedPool = [];
+
+      const qEl = document.getElementById('query');
+      if (qEl && document.activeElement !== qEl) qEl.value = '';
+      renderSavedTabsBar();
+      renderSortedFeed();
+      statusMsg.innerText = '';
+      updateScrollSentinelUI();
+      return true;
+    }
 
     function hasMoreFeedAvailable() {
-      if (!currentUser || currentFeedItems.length === 0 || currentFeedItems.length >= MAX_TAB_ITEMS) return false;
+      if (!currentUser || currentFeedItems.length === 0) return false;
+      if (currentFeedSourceMode === 'algo') {
+        return algoRenderedCount < algoFeedPool.length;
+      }
+      if (currentFeedSourceMode === 'search_mix') {
+        if (currentSearchCollected.length >= MAX_TAB_ITEMS) return false;
+        const q = String((activeSearchSession && activeSearchSession.query) || activeTabKeyword || '').trim();
+        if (!q) return false;
+        if (activeSearchSession && activeSearchSession.query === q && activeSearchSession.exhausted) return false;
+        return true;
+      }
+      if (currentFeedItems.length >= MAX_TAB_ITEMS) return false;
       if (currentFeedIsCache && currentFeedItems.length < Math.min(dbFeedPool.length, MAX_TAB_ITEMS)) return true;
       const q = String((activeSearchSession && activeSearchSession.query) || activeTabKeyword || '').trim();
       if (!q) return false;
@@ -9102,6 +9274,47 @@
       const cur = currentFeedItems.length;
       el.innerHTML = '';
       if (cur === 0) return;
+
+      if (currentFeedSourceMode === 'algo') {
+        if (hasMoreFeedAvailable()) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'load-more-50-btn';
+          btn.textContent = '🔎 추천 피드 다음 50개 더보기 (' + algoRenderedCount + ' / ' + algoFeedPool.length + ')';
+          btn.onclick = (e) => { e.stopPropagation(); loadMoreChunk50(); };
+          el.appendChild(btn);
+        } else {
+          el.textContent = '✓ 추천 피드 모두 표시 완료 (' + cur + '개)';
+        }
+        return;
+      }
+
+      if (currentFeedSourceMode === 'search_mix') {
+        const qName = String((activeSearchSession && activeSearchSession.query) || activeTabKeyword || '').trim();
+        const qCnt = currentSearchCollected.length;
+        if (isLoadingMore) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'load-more-50-btn';
+          btn.disabled = true;
+          btn.textContent = '⏳ "' + qName + '" 다음 50개 검색 중... (' + qCnt + ' / ' + MAX_TAB_ITEMS + ')';
+          el.appendChild(btn);
+          return;
+        }
+        if (hasMoreFeedAvailable()) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'load-more-50-btn';
+          btn.textContent = '🔎 "' + qName + '" 다음 50개 검색하기 (' + qCnt + ' / ' + MAX_TAB_ITEMS + ')';
+          btn.onclick = (e) => { e.stopPropagation(); loadMoreChunk50(); };
+          el.appendChild(btn);
+        } else if (qCnt >= MAX_TAB_ITEMS) {
+          el.textContent = '✓ "' + qName + '" 최대 ' + MAX_TAB_ITEMS + '개 모두 불러옴';
+        } else {
+          el.textContent = '✓ "' + qName + '" 모든 검색 결과 표시 완료 (' + qCnt + '개)';
+        }
+        return;
+      }
 
       if (isLoadingMore) {
         const btn = document.createElement('button');
@@ -9127,17 +9340,6 @@
       } else {
         el.textContent = '✓ 모든 검색 결과 표시 완료 (' + cur + '개)';
       }
-    }
-
-    // 스크롤/바닥드래그 자동 추가검색 완전 제거 (수동 버튼 터치 시에만 50개 추가 검색)
-    function initFeedScrollObserver() {
-      if (feedScrollObserver) {
-        try { feedScrollObserver.disconnect(); } catch (e) {}
-        feedScrollObserver = null;
-      }
-      const sentinel = document.getElementById('feedScrollSentinel');
-      if (sentinel) sentinel.onclick = null;
-      feedMoreListenersBound = true;
     }
 
     async function fetchNextSearchPageSafe(server, query, nextPage, filterType = 'videos') {
@@ -9221,19 +9423,25 @@
       const prevIsCache = currentFeedIsCache;
       const prevActiveKw = activeTabKeyword;
       const prevArmedId = tabArmedDocId;
+      const prevSourceMode = currentFeedSourceMode;
 
       isSearching = true;
       isLoadingMore = false;
       setWorkingState(true);
 
       try {
+        const docId = getSearchTabDocId(q);
         const seenIds = new Set();
         const collectedTemp = [];
         const feedTemp = [];
+        const bufferedItems = [];
         const collectIntoTemp = (items) => {
           if (!Array.isArray(items) || !items.length) return;
           items.forEach(item => {
-            if (feedTemp.length >= CHUNK_SIZE) return;
+            if (feedTemp.length >= INITIAL_SEARCH_CHUNK) {
+              bufferedItems.push(item);
+              return;
+            }
             if (isLikelyAdVideo(item)) return;
             if (!isKoreanVideoItem(item)) return;
             const videoId = extractVideoId(item);
@@ -9251,7 +9459,7 @@
             const quality = computeQualityScore(rawTitle, item);
             const compactObj = { id: videoId, t: cleanKoTitle, u: uploaded, d: duration, v: views, q: quality };
             collectedTemp.push(compactObj);
-            feedTemp.push({ ...compactObj, _clean: cleanKoTitle, _up: uploader, _sd: shortDesc, _idx: feedTemp.length });
+            feedTemp.push({ ...compactObj, _clean: cleanKoTitle, _up: uploader, _sd: shortDesc, _srcKw: q, _srcDocId: docId, _idx: feedTemp.length });
           });
         };
 
@@ -9260,7 +9468,7 @@
 
         let nextPage = data.nextpage || null;
         let pageGuard = 0;
-        while (nextPage && feedTemp.length < CHUNK_SIZE && pageGuard < 16) {
+        while (nextPage && feedTemp.length < INITIAL_SEARCH_CHUNK && pageGuard < 10) {
           pageGuard++;
           const nextRes = await fetchNextSearchPageSafe(server, q, nextPage, 'videos');
           if (!nextRes || !nextRes.data || !Array.isArray(nextRes.data.items) || nextRes.data.items.length === 0) {
@@ -9281,13 +9489,19 @@
           currentFeedIsCache = prevIsCache;
           activeTabKeyword = prevActiveKw;
           tabArmedDocId = prevArmedId;
+          currentFeedSourceMode = prevSourceMode;
           return;
         }
 
+        // 뒤쪽에 이어 붙일 자체 알고리즘 피드 생성 (앞 12개와 중복 제외, 50개 초과 시 그대로 배치)
+        const algoPack = await buildUserAlgorithmFeed({ excludeIds: seenIds, targetCount: ALGO_FEED_TARGET, allowCloudFetch: true });
+        const combinedFeed = [...feedTemp, ...algoPack.initialItems].map((it, idx) => ({ ...it, _idx: idx }));
+
         if (isInlinePlaying) stopInlinePlayer(true);
         currentSearchCollected = collectedTemp;
-        currentFeedItems = feedTemp;
+        currentFeedItems = combinedFeed;
         dbFeedPool = stripThumbField(collectedTemp);
+        currentFeedSourceMode = 'search_mix';
         currentFeedIsCache = false;
         activeTabKeyword = '';
         tabArmedDocId = '';
@@ -9296,15 +9510,15 @@
           server: server,
           filterType: 'videos',
           nextpage: nextPage || null,
+          bufferedItems: bufferedItems,
           fallbackStage: nextPage ? 0 : 1,
-          exhausted: currentFeedItems.length >= MAX_TAB_ITEMS
+          exhausted: currentSearchCollected.length >= MAX_TAB_ITEMS
         };
 
         renderSavedTabsBar();
         renderSortedFeed();
         statusMsg.innerText = '';
 
-        const docId = getSearchTabDocId(q);
         await saveSearchTab(q, currentSearchCollected);
         saveLastViewedFeed(docId, q);
       } catch (err) {
@@ -9318,14 +9532,150 @@
 
     async function loadMoreChunk50() {
       if (isSearching || isLoadingMore || !currentUser) return;
-      if (currentFeedItems.length === 0 || currentFeedItems.length >= MAX_TAB_ITEMS) {
+      if (currentFeedItems.length === 0) {
+        updateScrollSentinelUI();
+        return;
+      }
+
+      // 0) 초기 알고리즘 피드 모드: 잔여 추천 풀에서 다음 50개 묶음 즉시 노출
+      if (currentFeedSourceMode === 'algo') {
+        if (algoRenderedCount >= algoFeedPool.length) {
+          updateScrollSentinelUI();
+          return;
+        }
+        const stepCnt = getAlgoChunkTarget(CHUNK_SIZE);
+        const nextEnd = Math.min(algoFeedPool.length, algoRenderedCount + stepCnt);
+        const seenIds = new Set(currentFeedItems.map(it => it.id));
+        const nextSlice = algoFeedPool.slice(algoRenderedCount, nextEnd).filter(it => it && !seenIds.has(it.id));
+        algoRenderedCount = nextEnd;
+        nextSlice.forEach(it => {
+          currentFeedItems.push({ ...it, _idx: currentFeedItems.length });
+        });
+        renderSortedFeed(true);
+        updateScrollSentinelUI();
+        return;
+      }
+
+      // 1) 새 검색(12+알고리즘) 모드: 제일 마지막 50개 추가 불러오기에서 새 검색어(Q)를 수집
+      if (currentFeedSourceMode === 'search_mix') {
+        const q = String((activeSearchSession && activeSearchSession.query) || activeTabKeyword || '').trim();
+        if (!q || currentSearchCollected.length >= MAX_TAB_ITEMS) {
+          updateScrollSentinelUI();
+          return;
+        }
+        if (activeSearchSession && activeSearchSession.query === q && activeSearchSession.exhausted) {
+          updateScrollSentinelUI();
+          return;
+        }
+        const docId = getSearchTabDocId(q);
+        const batchTarget = Math.min(CHUNK_SIZE, MAX_TAB_ITEMS - currentSearchCollected.length);
+        isLoadingMore = true;
+        setWorkingState(true);
+        updateScrollSentinelUI();
+
+        try {
+          const seenIds = new Set(currentFeedItems.map(it => it.id));
+          const addedFeed = [];
+          const addedCompact = [];
+          const collectMoreForQ = (items) => {
+            if (!Array.isArray(items) || !items.length) return;
+            items.forEach(item => {
+              if (addedFeed.length >= batchTarget) return;
+              if (isLikelyAdVideo(item)) return;
+              if (!isKoreanVideoItem(item)) return;
+              const videoId = extractVideoId(item);
+              if (!videoId || seenIds.has(videoId)) return;
+              if (unembeddableVideoIds.has(videoId)) return;
+              seenIds.add(videoId);
+              const rawTitle = item.t !== undefined ? item.t : (item.title || '제목 없음');
+              const uploader = String(item.uploaderName || item.author || item._up || '').trim();
+              const shortDesc = String(item.shortDescription || item._sd || '').trim();
+              const cleanKoTitle = simplifyTitle(rawTitle, uploader, shortDesc);
+              if (!/[가-힣]/.test(cleanKoTitle)) return;
+              const uploaded = Number(item.u !== undefined ? item.u : (item.uploaded > 0 ? item.uploaded : 0)) || 0;
+              const duration = Number(item.d !== undefined ? item.d : (item.duration > 0 ? item.duration : 0)) || 0;
+              const views = Number(item.v !== undefined ? item.v : (item.views > 0 ? item.views : 0)) || 0;
+              const quality = computeQualityScore(rawTitle, item);
+              const compactObj = { id: videoId, t: cleanKoTitle, u: uploaded, d: duration, v: views, q: quality };
+              addedCompact.push(compactObj);
+              addedFeed.push({ ...compactObj, _clean: cleanKoTitle, _up: uploader, _sd: shortDesc, _srcKw: q, _srcDocId: docId, _idx: currentFeedItems.length + addedFeed.length });
+            });
+          };
+
+          if (!activeSearchSession || activeSearchSession.query !== q) {
+            activeSearchSession = { query: q, server: '', filterType: 'videos', nextpage: null, bufferedItems: [], fallbackStage: 0, exhausted: false };
+          }
+          if (Array.isArray(activeSearchSession.bufferedItems) && activeSearchSession.bufferedItems.length > 0) {
+            const buf = activeSearchSession.bufferedItems.splice(0);
+            collectMoreForQ(buf);
+          }
+
+          const collectPagesMix = async (srv, nextP, fType, maxGuards) => {
+            let curSrv = srv;
+            let curNext = nextP;
+            let guard = 0;
+            while (curNext && addedFeed.length < batchTarget && guard < maxGuards) {
+              guard++;
+              const nextRes = await fetchNextSearchPageSafe(curSrv, q, curNext, fType);
+              if (!nextRes || !nextRes.data || !Array.isArray(nextRes.data.items) || nextRes.data.items.length === 0) {
+                curNext = null;
+                break;
+              }
+              curSrv = nextRes.server;
+              collectMoreForQ(nextRes.data.items);
+              curNext = nextRes.data.nextpage || null;
+            }
+            return { server: curSrv, nextpage: curNext };
+          };
+
+          if (activeSearchSession.nextpage && addedFeed.length < batchTarget) {
+            const r = await collectPagesMix(activeSearchSession.server, activeSearchSession.nextpage, activeSearchSession.filterType || 'videos', 20);
+            activeSearchSession.server = r.server;
+            activeSearchSession.nextpage = r.nextpage;
+          }
+          while (addedFeed.length < batchTarget && activeSearchSession.fallbackStage < 2) {
+            const fType = activeSearchSession.fallbackStage === 0 ? 'videos' : 'all';
+            activeSearchSession.fallbackStage += 1;
+            try {
+              const first = await smartFetch('/search?q=' + encodeURIComponent(q) + '&filter=' + fType);
+              collectMoreForQ(first.data.items);
+              const r = await collectPagesMix(first.server, first.data.nextpage || null, fType, 22);
+              activeSearchSession.server = r.server;
+              activeSearchSession.filterType = fType;
+              activeSearchSession.nextpage = r.nextpage;
+              if (r.nextpage) break;
+            } catch (e) {}
+          }
+
+          if (addedFeed.length > 0) {
+            addedFeed.forEach(it => currentFeedItems.push(it));
+            const cleanAdded = stripThumbField(addedCompact);
+            dbFeedPool = mergeAndCapItems(dbFeedPool, cleanAdded);
+            currentSearchCollected = mergeAndCapItems(currentSearchCollected, cleanAdded);
+            renderSortedFeed(true);
+            await saveSearchTab(q, dbFeedPool);
+          }
+          if (currentSearchCollected.length >= MAX_TAB_ITEMS || (!activeSearchSession.nextpage && activeSearchSession.fallbackStage >= 2)) {
+            activeSearchSession.exhausted = true;
+          }
+        } catch (err) {
+          console.warn('[추가 50개 검색 실패]', err);
+        } finally {
+          isLoadingMore = false;
+          setWorkingState(false);
+          updateScrollSentinelUI();
+        }
+        return;
+      }
+
+      // 2) 기존 단일 탭 모드 100% 보존
+      if (currentFeedItems.length >= MAX_TAB_ITEMS) {
         updateScrollSentinelUI();
         return;
       }
 
       const targetTotal = Math.min(currentFeedItems.length + CHUNK_SIZE, MAX_TAB_ITEMS);
 
-      // 1) 저장된 DB 풀에 아직 화면에 표시되지 않은 항목이 있으면 즉시 50개 노출
       if (currentFeedIsCache && currentFeedItems.length < Math.min(dbFeedPool.length, MAX_TAB_ITEMS)) {
         isLoadingMore = true;
         updateScrollSentinelUI();
@@ -9385,7 +9735,6 @@
           return { server: curSrv, nextpage: curNext };
         };
 
-        // 2-A) 현재 세션의 nextpage가 살아있으면 이어서 수집
         if (activeSearchSession.nextpage) {
           const r = await collectPages(
             activeSearchSession.server,
@@ -9397,7 +9746,6 @@
           activeSearchSession.nextpage = r.nextpage;
         }
 
-        // 2-B) DB 탭 재진입(stage 0) 또는 videos nextpage 소진 시 filter=videos 새 세션 / filter=all 폴백 탐색
         while (currentFeedItems.length < targetTotal && activeSearchSession.fallbackStage < 2) {
           const fType = activeSearchSession.fallbackStage === 0 ? 'videos' : 'all';
           activeSearchSession.fallbackStage += 1;
@@ -9409,9 +9757,7 @@
             activeSearchSession.filterType = fType;
             activeSearchSession.nextpage = r.nextpage;
             if (r.nextpage) break;
-          } catch (e) {
-            // 다음 폴백 단계로 진행
-          }
+          } catch (e) {}
         }
 
         const addedCount = currentFeedItems.length - startLen;
@@ -9637,7 +9983,11 @@
         closePlayerModal();
       }
 
+      const badItem = currentFeedItems.find(it => it && it.id === badVideoId);
+      const badSrcDocId = badItem && badItem._srcDocId ? badItem._srcDocId : '';
+      const badSrcKw = (badItem && badItem._srcKw) || activeTabKeyword || '';
       currentFeedItems = currentFeedItems.filter(it => it.id !== badVideoId);
+      algoFeedPool = algoFeedPool.filter(it => it.id !== badVideoId);
       dbFeedPool = dbFeedPool.filter(it => it.id !== badVideoId);
       currentSearchCollected = currentSearchCollected.filter(it => it.id !== badVideoId);
       if (pinnedVideoIds.has(badVideoId)) {
@@ -9660,7 +10010,7 @@
       }
       renderSortedFeed();
 
-      const targetTab = cachedTabsMeta.find(t => t.keyword === activeTabKeyword);
+      const targetTab = cachedTabsMeta.find(t => (badSrcDocId && t.docId === badSrcDocId) || (badSrcKw && t.keyword === badSrcKw));
       if (targetTab && currentUser) {
         const docId = targetTab.docId;
         const cached = getCachedTab(docId);
@@ -10328,7 +10678,7 @@
     }
 
     function openInlinePlayer(cardEl, item) {
-      if (!cardEl || !item || !item.id) return;
+      if (!cardEl || !item || !isValidYoutubeVideoId(item.id)) return;
       if (isInlinePlaying && inlineVideoId === item.id && cardEl.classList.contains('inline-playing')) return;
 
       if (!isInlinePlaying && (currentVideoId || modal.style.display !== 'none')) {
@@ -10663,6 +11013,7 @@
     }
 
     function mountYoutubeEmbed(videoId, startSec = 0) {
+      if (!isValidYoutubeVideoId(videoId)) return;
       apply16by9Scale(modal.offsetWidth || lastPlayerWidth || getDefaultFullPlayerMetrics().fitWidth);
       clearYtAutoplayTimers();
 
@@ -11363,6 +11714,9 @@
 
     async function restoreLastViewedFeed(forceFromCloud = false) {
       if (!currentUser || isSearching) return;
+      const loadedAlgo = await loadUserAlgorithmFeed(true);
+      if (loadedAlgo) return;
+
       const target = lastViewedFeed || loadLocalLastViewedFeed() || (cachedTabsMeta[0] ? {
         docId: cachedTabsMeta[0].docId,
         keyword: cachedTabsMeta[0].keyword,
@@ -11404,11 +11758,10 @@
       updateSearchBtnState();
       initTuckedSlideBookmark();
 
-      if (lastViewedFeed) {
-        const fastCached = getCachedTab(lastViewedFeed.docId);
-        if (fastCached && fastCached.items.length > 0) {
-          renderDbTabItems(fastCached.items, lastViewedFeed.keyword);
-        }
+      const fastLocalMeta = loadLocalMetaBackup();
+      if (fastLocalMeta.length > 0) {
+        cachedTabsMeta = [...fastLocalMeta].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        await loadUserAlgorithmFeed(false);
       }
 
       await Promise.all([
@@ -11417,7 +11770,7 @@
         loadSavedTabsMeta()
       ]);
 
-      await restoreLastViewedFeed(currentFeedItems.length === 0);
+      await restoreLastViewedFeed(true);
     }
 
     function logoutUser() {
@@ -11440,6 +11793,9 @@
       cachedTabsMeta = [];
       currentFeedItems = [];
       dbFeedPool = [];
+      algoFeedPool = [];
+      algoRenderedCount = 0;
+      currentFeedSourceMode = 'tab';
       activeSearchSession = null;
       lastViewedFeed = null;
       pinnedVideoIds = new Set();
@@ -11741,8 +12097,12 @@
 
     function recordUserPlay(videoId, title = '') {
       pendingPlayTrack = null;
-      if (!currentUser || !videoId || !activeTabKeyword) return;
-      const tab = cachedTabsMeta.find(t => t.keyword === activeTabKeyword);
+      if (!currentUser || !videoId) return;
+      const feedMatch = currentFeedItems.find(it => it && it.id === videoId);
+      const srcDocId = feedMatch && feedMatch._srcDocId ? feedMatch._srcDocId : '';
+      const srcKw = (feedMatch && feedMatch._srcKw) || activeTabKeyword || '';
+      if (!srcDocId && !srcKw) return;
+      const tab = cachedTabsMeta.find(t => (srcDocId && t.docId === srcDocId) || (srcKw && t.keyword === srcKw));
       if (tab) {
         tab.plays = Number(tab.plays || 0) + 1;
         const cleanT = simplifyTitle(title || currentVideoTitle || '제목 없음').slice(0, 70);
@@ -12228,6 +12588,10 @@
 
     function renderDbTabItems(items, keyword) {
       if (isInlinePlaying) stopInlinePlayer(true);
+      const tabDocId = getSearchTabDocId(keyword);
+      currentFeedSourceMode = 'tab';
+      algoFeedPool = [];
+      algoRenderedCount = 0;
       activeTabKeyword = keyword;
       const qEl = document.getElementById('query');
       if (qEl) qEl.value = '';
@@ -12239,6 +12603,7 @@
       const firstChunk = dbFeedPool.slice(0, CHUNK_SIZE);
       const seenIds = new Set();
       appendChunkItems(firstChunk, CHUNK_SIZE, seenIds, true, false);
+      currentFeedItems.forEach(it => { it._srcKw = keyword; it._srcDocId = tabDocId; });
       renderSavedTabsBar();
       statusMsg.innerText = '';
       updateScrollSentinelUI();
@@ -12944,7 +13309,6 @@
       initSavedBgColor();
       updateFilterUI();
       initFeedLayoutMode();
-      initFeedScrollObserver();
       updateSearchBtnState();
       initSavedBlurConfig();
       initSavedBlockedWords();
