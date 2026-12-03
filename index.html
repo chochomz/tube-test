@@ -2555,26 +2555,34 @@
       width: 19px;
       height: 19px;
       display: block;
+      transform-origin: center center;
       filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.28));
     }
-    body.light-skin .fv-bible-svg {
-      filter: none;
+    @keyframes bibleBookBreath {
+      0%, 100% { transform: scale(0.88); }
+      50% { transform: scale(1.16); }
     }
     @keyframes bibleCrossPulse {
       0%, 100% { stroke: #ffffff; }
       50% { stroke: #dc2626; }
     }
-    @keyframes bibleCrossPulseLight {
-      0%, 100% { stroke: #3f3f46; }
-      50% { stroke: #dc2626; }
+    #faithBibleOpenBtn .fv-bible-svg {
+      will-change: transform;
+      animation: bibleBookBreath 6s ease-in-out infinite;
     }
     #faithBibleOpenBtn .fv-cross-stroke {
       stroke: #ffffff;
       animation: bibleCrossPulse 6s ease-in-out infinite;
     }
+    body.light-skin #faithBibleOpenBtn .fv-bible-svg {
+      filter: drop-shadow(0 0 1.4px rgba(0, 0, 0, 0.45));
+    }
+    body.light-skin #faithBibleOpenBtn .fv-bible-svg path:first-child {
+      fill: rgba(63, 63, 70, 0.24);
+    }
     body.light-skin #faithBibleOpenBtn .fv-cross-stroke {
-      stroke: #3f3f46;
-      animation-name: bibleCrossPulseLight;
+      stroke: #ffffff;
+      animation: bibleCrossPulse 6s ease-in-out infinite;
     }
     body.tablet-mode .fv-bible-ctrl {
       width: 44px;
@@ -5043,31 +5051,16 @@
       );
     }
 
-    function saveRememberedCred(name, code) {
+    function saveRememberedCred(name) {
       const n = _normName(name);
-      const c = String(code || '').trim();
       try {
-        if (n && c) {
+        localStorage.removeItem(REMEMBER_CRED_KEY);
+        if (n) {
           localStorage.setItem(REMEMBER_NAME_KEY, n);
-          localStorage.setItem(REMEMBER_CRED_KEY, JSON.stringify({ name: n, code: _p4(c) }));
         } else {
           localStorage.removeItem(REMEMBER_NAME_KEY);
-          localStorage.removeItem(REMEMBER_CRED_KEY);
         }
       } catch (e) {}
-    }
-
-    function loadRememberedCred() {
-      try {
-        const raw = localStorage.getItem(REMEMBER_CRED_KEY);
-        if (raw) {
-          const p = JSON.parse(raw);
-          if (p && p.name && p.code) {
-            return { name: _normName(p.name), code: _u4(p.code) };
-          }
-        }
-      } catch (e) {}
-      return null;
     }
 
     function clearRememberedCred() {
@@ -5075,15 +5068,6 @@
         localStorage.removeItem(REMEMBER_NAME_KEY);
         localStorage.removeItem(REMEMBER_CRED_KEY);
       } catch (e) {}
-    }
-
-    async function tryAutoLoginFromRemembered() {
-      const cred = loadRememberedCred();
-      if (!cred || !cred.name || !cred.code) return false;
-      const user = await findUserByNameAndCode(cred.name, cred.code);
-      if (!user) return false;
-      enterAppWithUser(user);
-      return true;
     }
     const PENDING_AUTH_SYNC_KEY = 'mytube_pending_auth_sync_v14';
     const VIEW_MODE_STORAGE_KEY = 'mytube_view_mode_v23';
@@ -13442,10 +13426,11 @@
       initFirebaseAlways();
       initSavedGeminiApiKey();
       await loadAuthConfigFromCloud();
-      try { localStorage.removeItem('tube_audio_lab_session_v7'); } catch (e) {}
-      if (!(await tryAutoLoginFromRemembered())) {
-        showAuthGate(false);
-      }
+      try {
+        localStorage.removeItem('tube_audio_lab_session_v7');
+        localStorage.removeItem(REMEMBER_CRED_KEY);
+      } catch (e) {}
+      showAuthGate(false);
     }
 
     bootstrapApp();
